@@ -13,6 +13,7 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - Beat FX: denyut, kilat, lompat warna, kaleido per bar, auto klip, auto fade, dan kuantisasi klip.
 - **Teks & logo 3D:** unggah logo (tersimpan di browser) dan/atau ketik teks. Keduanya tampil sebagai judul dengan kedalaman 3D (extrude), gerakan Diam, Putar 3D, Goyang 3D, Spin, Denyut, Melayang atau Glitch, material Plastik (warna asli logo), Pelangi, Ikut hue, Emas, Krom atau Neon. Render 3D-nya realistis, dengan bevel, cahaya studio, pantulan dan bayangan, serta bisa berkedip mengikuti beat.
 - **Overlay:** partikel, asap, api, percikan, salju dan hujan di atas semua visual. Bisa digabung, intensitasnya diatur, dan bereaksi pada musik.
+- **Overlay custom:** impor gambar (PNG/GIF/WebP) atau video (MP4/WebM) sendiri lewat tombol CUSTOM di panel Overlay. Atur blend (Normal, Add, Screen, Multiply, Hapus hitam, Green screen), opacity, ukuran, posisi, putaran, warna, batas key dan kecepatan video, plus opsi DENYUT mengikuti beat. Klik kanan item untuk menghapus.
 - 8 scene (F1–F8), MIDI learn, dan rekam ke WebM.
 - **Multi-display (DISPLAY):** satu output per layar atau proyektor. Layar yang terhubung terdeteksi otomatis (Chrome/Edge). Area tiap output bisa diatur dengan seret kotak di peta, dan ada preset Duplikat, Bentang ↔ dan Bentang ↕. Tersedia mode skala Regang, Pas atau Penuh, balik horizontal/vertikal, kecerahan per output, dan pola uji. Tiap output bisa memilih **sumber** sendiri: Program, Deck A, Deck B, Deck A + efek, atau Deck B + efek. Jadi tiap layar bisa menampilkan gambar yang berbeda. Resolusi **Span** mengikuti total ukuran semua layar.
 - **Remote HP (REMOTE):** scan QR, lalu kendalikan crossfader, klip, efek, beat FX, scene, strobo dan blackout dari HP. Ada juga preview video opsional. Koneksinya peer-to-peer lewat WebRTC (PeerJS), jadi tidak perlu server sendiri.
@@ -52,6 +53,7 @@ Remote memakai server sinyal publik PeerJS dan library dari jsDelivr, jadi kompu
 | G / Shift+G | Teks / logo tampil |
 | Shift+8 | Ganti gerakan teks & logo |
 | Shift+9 | Matikan semua overlay |
+| Shift+0 | Tampilkan/sembunyikan overlay custom |
 | Shift+1–7 | Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi |
 | F1–F8 / Shift+F1–F8 | Panggil / simpan scene |
 | D / Shift+D | Panel multi-display / buka semua output |
