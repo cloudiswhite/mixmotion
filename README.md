@@ -12,8 +12,9 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - Deteksi beat dari file musik atau mikrofon/line-in: onset detection (spectral flux), estimasi BPM, dan phase lock ke clock. Ada juga TAP, ÷2, ×2, SYNC dan LOCK.
 - Beat FX: denyut, kilat, lompat warna, kaleido per bar, auto klip, auto fade, dan kuantisasi klip.
 - Lapisan teks, 8 scene (F1–F8), MIDI learn, dan rekam ke WebM.
-- **Multi-display (DISPLAY):** satu output per layar atau proyektor. Layar yang terhubung terdeteksi otomatis (Chrome/Edge). Area tiap output bisa diatur dengan seret kotak di peta, dan ada preset Duplikat, Bentang ↔ dan Bentang ↕. Tersedia mode skala Regang, Pas atau Penuh, balik horizontal/vertikal, kecerahan per output, dan pola uji. Resolusi **Span** mengikuti total ukuran semua layar.
+- **Multi-display (DISPLAY):** satu output per layar atau proyektor. Layar yang terhubung terdeteksi otomatis (Chrome/Edge). Area tiap output bisa diatur dengan seret kotak di peta, dan ada preset Duplikat, Bentang ↔ dan Bentang ↕. Tersedia mode skala Regang, Pas atau Penuh, balik horizontal/vertikal, kecerahan per output, dan pola uji. Tiap output bisa memilih **sumber** sendiri: Program, Deck A, Deck B, Deck A + efek, atau Deck B + efek. Jadi tiap layar bisa menampilkan gambar yang berbeda. Resolusi **Span** mengikuti total ukuran semua layar.
 - **Remote HP (REMOTE):** scan QR, lalu kendalikan crossfader, klip, efek, beat FX, scene, strobo dan blackout dari HP. Ada juga preview video opsional. Koneksinya peer-to-peer lewat WebRTC (PeerJS), jadi tidak perlu server sendiri.
+- Kalau dibuka langsung di HP, muncul pemberitahuan bahwa MixMotion khusus desktop/laptop, beserta petunjuk memakai REMOTE.
 - Saat dibuka, kedua deck berisi klip **Hitam**, jadi output gelap sampai kamu memilih klip.
 - Resolusi otomatis mengikuti layar (atau 540p/720p/1080p). Kualitas render otomatis turun bila FPS turun, supaya tetap lancar di laptop biasa.
 
@@ -31,15 +32,30 @@ Remote memakai server sinyal publik PeerJS dan library dari jsDelivr, jadi kompu
 | Tombol | Fungsi |
 |---|---|
 | 1–9 / Q–O | Klip deck A / deck B |
+| , / . (Shift untuk deck B) | Klip sebelum / berikut |
 | Z / X / C | Crossfader ke A / tengah / B |
-| ← → | Geser crossfader |
-| Enter | Transisi AUTO |
+| ← → (Shift = halus) | Geser crossfader |
+| A / Enter | Transisi AUTO |
+| B (Shift = mundur) | Ganti mode blend |
+| V / Shift+V | Ganti jenis / durasi transisi |
 | Spasi | Tap tempo |
+| [ / ] (Shift = 0.1) | BPM −1 / +1 |
+| \ | SYNC (ketukan berikut = 1) |
+| L | Lock BPM |
 | S (tahan) | Strobo |
 | K | Blackout |
-| M | Cermin |
-| F | Layar penuh |
+| M / N | Cermin / invert |
+| ↑ ↓ | Kecerahan master |
+| 0 | Reset efek |
+| G | Teks tampil / sembunyi |
+| Shift+1–7 | Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi |
 | F1–F8 / Shift+F1–F8 | Panggil / simpan scene |
+| D / Shift+D | Panel multi-display / buka semua output |
+| P | Pola uji di semua output |
+| J | Remote HP |
+| Shift+R | Rekam mulai / berhenti |
+| F | Layar penuh |
+| H / ? | Bantuan |
 
 ## Struktur
 
