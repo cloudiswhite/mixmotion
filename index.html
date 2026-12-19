@@ -31,10 +31,11 @@ button:disabled{opacity:.4;cursor:default}
 #bar{font:600 14px "Barlow Semi Condensed";color:var(--dim);min-width:44px;text-align:right}
 #src{font:600 13px "Barlow Semi Condensed";color:var(--dim);letter-spacing:1px;min-width:52px}
 .sp{flex:1}
+#top button,#top select{padding:0 8px}
 #top>*{flex-shrink:0}#top>.sp{flex-shrink:1}
 .pill{display:flex;align-items:center;gap:6px;font:600 13px "Barlow Semi Condensed";color:var(--dim);letter-spacing:.5px}
 .pill b{width:9px;height:9px;border-radius:50%;background:#3a3f47}.pill.on b{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-#fps{font:600 13px "Barlow Semi Condensed";color:var(--dim);min-width:48px;text-align:right}
+#fps{left:auto;right:8px;color:var(--dim)}#mon:has(#tagR.on) #fps{right:110px}
 .pan{background:var(--pan);border:1px solid var(--line);border-radius:7px;display:flex;flex-direction:column;overflow:hidden}
 .ph2{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);min-height:38px}
 h2{margin:0;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
@@ -107,19 +108,19 @@ body.learn [data-midi].tgt{outline:2px solid #ffd400}
 #help dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;margin:0 0 12px}
 #help dt{font-family:"Barlow Semi Condensed";font-weight:700;color:var(--ink)}#help dd{margin:0;color:var(--dim)}
 #help pre{background:#0b0c0e;border-radius:5px;padding:8px;font-size:13px;overflow:auto;color:#b9c0c8}
-#disp>div{max-width:1100px}
+#disp>div{max-width:1280px}
 .mhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}.mhead h3{margin:0 auto 0 0}
 #scrInfo{color:var(--dim);margin:0 0 8px}
 #dmap{position:relative;width:100%;max-height:38vh;margin:0 auto 12px;background:#000 repeating-linear-gradient(0deg,#15171b 0 1px,transparent 1px 10%),repeating-linear-gradient(90deg,#15171b 0 1px,#050607 1px 10%);border:1px solid var(--line);border-radius:4px;touch-action:none}
 .orect{position:absolute;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);cursor:move;overflow:hidden}
 .orect b{position:absolute;left:4px;top:2px;font:700 13px "Barlow Semi Condensed";color:#fff;text-shadow:0 1px 2px #000}
 .orect i{position:absolute;right:0;bottom:0;width:16px;height:16px;background:var(--c);cursor:nwse-resize}
-.orow{display:grid;grid-template-columns:130px minmax(170px,1.6fr) 130px repeat(5,minmax(56px,1fr)) auto;gap:6px 10px;align-items:end;padding:8px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:5px;margin-bottom:6px}
+.orow{display:grid;grid-template-columns:120px minmax(160px,1.5fr) 130px 120px repeat(5,minmax(52px,1fr)) auto;gap:6px 10px;align-items:end;padding:8px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:5px;margin-bottom:6px}
 .orow label{display:flex;flex-direction:column;font-size:13px;color:var(--dim);gap:2px}
 .orow select,.orow input[type=text]{width:100%}
 .orow .acts{display:flex;gap:4px;flex-wrap:wrap}
 .orow button.on{background:var(--ok);border-color:var(--ok);color:#08090b}
-@media(max-width:1340px){.orow{grid-template-columns:repeat(4,minmax(0,1fr))}.orow .acts{grid-column:1/-1}}
+@media(max-width:1440px){.orow{grid-template-columns:repeat(4,minmax(0,1fr))}.orow .acts{grid-column:1/-1}}
 #rem>div{max-width:520px;text-align:center}
 #remQr{width:240px;height:240px;margin:8px auto;background:#fff;border-radius:6px;padding:6px}#remQr svg{width:100%;height:100%;display:block}
 #remUrl{font-size:13px;color:var(--dim);word-break:break-all;user-select:text}
@@ -155,7 +156,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
   <div class="grp"><button id="tap" data-midi title="Tap tempo (Spasi)">TAP</button><button id="half" title="Setengah BPM">÷2</button><button id="dbl" title="Dua kali BPM">×2</button><button id="sync" data-midi title="Jadikan ketukan berikut sebagai ketukan 1">SYNC</button><button data-t="lock" id="t-lock" title="Kunci BPM, deteksi audio hanya menyamakan fase">LOCK</button></div>
   <div class="grp"><div class="ph" id="ph"><span></span><span></span><span></span><span></span></div><span id="bar">1.1</span><span id="src">CLOCK</span></div>
   <div class="sp"></div>
-  <div class="grp"><span class="pill" id="lkPill" title="MixDeck Link"><b></b>LINK</span><span id="fps">60 FPS</span></div>
+  <div class="grp"><span class="pill" id="lkPill" title="MixDeck Link"><b></b>LINK</span></div>
   <div class="grp">
     <select id="resSel" title="Resolusi output. Auto mengikuti layar."><option value="auto">Auto</option><option value="span">Span</option><option value="1920x1080">1080p</option><option value="1280x720">720p</option><option value="960x540">540p</option></select><select id="qSel" title="Kualitas render deck. Auto menurunkan detail bila FPS turun."><option value="auto">Q auto</option><option value="1">Q tinggi</option><option value="0.75">Q sedang</option><option value="0.5">Q ringan</option></select>
     <button id="midiB" title="MIDI learn: klik tombol ini, klik kontrol, lalu gerakkan knob atau tombol controller">MIDI</button>
@@ -174,7 +175,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </section>
 
 <section id="center">
-  <div id="mon"><canvas id="out"></canvas><span class="tag" id="tagL">PROGRAM 1280×720</span><span class="tag" id="tagR">● REC 00:00</span><div id="msg"></div></div>
+  <div id="mon"><canvas id="out"></canvas><span class="tag" id="tagL">PROGRAM 1280×720</span><span class="tag" id="fps">60 FPS</span><span class="tag" id="tagR">● REC 00:00</span><div id="msg"></div></div>
   <div class="pan" id="mix">
     <div class="xrow"><button id="cutA" data-midi title="Cut ke A (Z)">A</button><input type="range" id="x" data-k="x" data-midi min="0" max="1" step="0.001" aria-label="Crossfader"><button id="cutB" data-midi title="Cut ke B (C)">B</button></div>
     <div class="xrow">
@@ -225,11 +226,21 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
   <h3 id="hT">MixMotion: pintasan dan koneksi</h3>
   <dl>
     <dt>1–9</dt><dd>Klip deck A</dd><dt>Q–O</dt><dd>Klip deck B</dd>
-    <dt>Z / X / C</dt><dd>Fader ke A / tengah / B</dd><dt>← →</dt><dd>Geser crossfader</dd>
-    <dt>Enter</dt><dd>Transisi AUTO</dd><dt>Spasi</dt><dd>Tap tempo</dd>
+    <dt>, / .</dt><dd>Klip deck A sebelum / berikut</dd><dt>Shift+, / .</dt><dd>Klip deck B sebelum / berikut</dd>
+    <dt>Z / X / C</dt><dd>Crossfader ke A / tengah / B</dd><dt>← →</dt><dd>Geser crossfader (Shift = halus)</dd>
+    <dt>A / Enter</dt><dd>Transisi AUTO</dd><dt>B</dt><dd>Ganti mode blend (Shift = mundur)</dd>
+    <dt>V</dt><dd>Ganti jenis transisi</dd><dt>Shift+V</dt><dd>Ganti durasi transisi</dd>
+    <dt>Spasi</dt><dd>Tap tempo</dd><dt>[ / ]</dt><dd>BPM −1 / +1 (Shift = 0.1)</dd>
+    <dt>\</dt><dd>SYNC, ketukan berikut jadi 1</dd><dt>L</dt><dd>Lock BPM</dd>
     <dt>S (tahan)</dt><dd>Strobo</dd><dt>K</dt><dd>Blackout</dd>
-    <dt>M</dt><dd>Cermin</dd><dt>F</dt><dd>Layar penuh</dd>
+    <dt>M / N</dt><dd>Cermin / invert</dd><dt>↑ ↓</dt><dd>Kecerahan master</dd>
+    <dt>0</dt><dd>Reset efek</dd><dt>G</dt><dd>Tampilkan / sembunyikan teks</dd>
+    <dt>Shift+1–7</dt><dd>Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi</dd>
     <dt>F1–F8</dt><dd>Panggil scene</dd><dt>Shift+F1–F8</dt><dd>Simpan scene</dd>
+    <dt>D</dt><dd>Panel multi-display</dd><dt>Shift+D</dt><dd>Buka semua output</dd>
+    <dt>P</dt><dd>Pola uji di semua output</dd><dt>J</dt><dd>Remote HP</dd>
+    <dt>Shift+R</dt><dd>Rekam mulai / berhenti</dd><dt>F</dt><dd>Layar penuh</dd>
+    <dt>H / ?</dt><dd>Bantuan ini</dd><dt>Esc</dt><dd>Tutup panel</dd>
   </dl>
   <p class="note">Video dan gambar bisa diseret langsung ke deck. Klik kanan klip media untuk menghapusnya. Semua diproses di perangkatmu, tidak ada yang diunggah.</p>
   <p class="note" style="margin-top:8px">MixDeck Link memakai BroadcastChannel bernama "mixdeck" (dan window.postMessage) dengan pesan JSON. Aplikasi MixDeck lain di domain yang sama bisa mengirim:</p>
@@ -256,7 +267,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
   <p id="scrInfo"></p>
   <div id="dmap"></div>
   <div id="dlist"></div>
-  <p class="note">Seret kotak untuk memindah area, seret sudut kanan bawah untuk mengubah ukuran. Setiap output mengambil area itu dari PROGRAM lalu menyesuaikannya dengan resolusi layarnya. Setelah jendela output terbuka di layar tujuan, klik dua kali atau tekan F di jendela itu untuk layar penuh. Biarkan jendela kontrol ini tetap terlihat di layar laptop.</p>
+  <p class="note">Seret kotak untuk memindah area, seret sudut kanan bawah untuk mengubah ukuran. Setiap output mengambil area itu dari sumbernya (Program, Deck A, Deck B, atau deck dengan efek master) lalu menyesuaikannya dengan resolusi layarnya. Setelah jendela output terbuka di layar tujuan, klik dua kali atau tekan F di jendela itu untuk layar penuh. Biarkan jendela kontrol ini tetap terlihat di layar laptop.</p>
 </div></div>
 
 <div id="rem" class="modal" role="dialog" aria-modal="true" aria-labelledby="rT"><div>
@@ -269,6 +280,13 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </div></div>
 
 <div id="rmt" hidden></div>
+
+<div id="mob" class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div style="max-width:420px;text-align:center">
+  <h3 id="mT">MixMotion khusus desktop / laptop</h3>
+  <p class="note">MixMotion dirancang untuk dijalankan di komputer yang tersambung ke layar atau proyektor. Buka halaman ini di desktop atau laptop.</p>
+  <p class="note" style="margin-top:8px">Ingin mengendalikan dari HP? Buka MixMotion di laptop, tekan <b>REMOTE</b>, lalu scan QR-nya dengan HP ini.</p>
+  <div style="margin-top:14px"><button id="mobGo">TETAP BUKA DI PERANGKAT INI</button></div>
+</div></div>
 
 <input type="file" id="mf" accept="video/*,image/*" multiple hidden>
 <input type="file" id="af" accept="audio/*" hidden>
@@ -551,7 +569,7 @@ function frame(nowMs){requestAnimationFrame(frame);const t=nowMs/1000,dt=Math.mi
   audio(t,dt);
   if(trans){const k=Math.min(1,(t-trans.t0)/trans.dur),e=k*k*(3-2*k);setX(trans.from+(trans.to-trans.from)*e);if(k>=1){trans=null;linkState()}}
   for(const d of[0,1])dTime[d]+=dt*S.sp[d]*(1+Math.min(1,L.b)*S.re[d]*.6);
-  const vis=[S.x<.999,S.x>.001];
+  const need=outsOpen?outNeeds():null,vis=[S.x<.999||!!need?.a,S.x>.001||!!need?.b];
   for(const d of[0,1])if(vis[d]){gl.bindFramebuffer(gl.FRAMEBUFFER,deckF[d].f);gl.viewport(0,0,DW,DH);drawDeck(d)}
   const nx=fbF[cur],pv=fbF[1-cur],pr=compPr;gl.bindFramebuffer(gl.FRAMEBUFFER,nx.f);gl.viewport(0,0,W,H);gl.useProgram(pr.p);
   bindT(pr,'A',0,deckF[0].t);bindT(pr,'B',1,deckF[1].t);bindT(pr,'P',2,pv.t);bindT(pr,'T',3,txtTex);gl.uniform2f(pr.u.res,W,H);
@@ -561,12 +579,16 @@ function frame(nowMs){requestAnimationFrame(frame);const t=nowMs/1000,dt=Math.mi
   for(const k in vals)U1(pr,k,vals[k]);
   gl.drawArrays(gl.TRIANGLES,0,3);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(need){gl.viewport(0,0,W,H);
+    /* deck + master effects, no feedback: composite again straight into the canvas */
+    for(const [k,xv] of[['afx',0],['bfx',1]])if(need[k]){U1(pr,'x',xv);U1(pr,'fb',0);U1(pr,'mode',0);U1(pr,'tt',0);gl.drawArrays(gl.TRIANGLES,0,3);drawOuts(k)}
+    for(const [k,d] of[['a',0],['b',1]])if(need[k]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[d].t);gl.drawArrays(gl.TRIANGLES,0,3);drawOuts(k)}}
   /* deck previews: drawn small into the canvas, copied to 2D, then overwritten by the program (no GPU readback) */
   if(fr%3===0&&!document.fullscreenElement)for(const d of[0,1]){gl.viewport(0,0,PW,PH);
     if(vis[d]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[d].t);gl.drawArrays(gl.TRIANGLES,0,3)}else drawDeck(d);
     pvCtx[d].drawImage(cv,0,H-PH,PW,PH,0,0,PW,PH)}
   gl.viewport(0,0,W,H);gl.useProgram(copyPr.p);bindT(copyPr,'s',0,nx.t);gl.drawArrays(gl.TRIANGLES,0,3);
-  if(outsOpen)drawOuts();
+  if(outsOpen)drawOuts('pgm');
   cur=1-cur;
   if(fr%2)drawMeters();
   if(rec)$('tagR').textContent='● REC '+fmt(t-recT0)}
@@ -599,10 +621,11 @@ $('helpB').addEventListener('click',()=>$('help').classList.add('show'));$('help
 /* ---------- Multi-display ---------- */
 let stream=null,rec=null,recT0=0,chunks=[],pstream=null,scrDet=null,outsOpen=0;
 const getStream=()=>stream||(stream=cv.captureStream(60));
+const SRCS=[['pgm','Program'],['a','Deck A'],['b','Deck B'],['afx','Deck A + efek'],['bfx','Deck B + efek']],srcName2=k=>(SRCS.find(s=>s[0]===k)||SRCS[0])[1];
 const OCOL=['#3d9bff','#ff8a3d','#3ddc84','#c77dff','#ffd400','#ff3346'],OUTS=[];
 const c01=v=>Math.max(0,Math.min(1,+v||0));
 function normOut(o){const cr=Array.isArray(o.crop)&&o.crop.length===4?o.crop.map(c01):[0,0,1,1];
-  return{id:Math.max(1,o.id|0),name:String(o.name||'Output').slice(0,24),screen:Math.max(0,o.screen|0),crop:cr,fit:['stretch','fit','fill'].includes(o.fit)?o.fit:'stretch',fh:o.fh?1:0,fv:o.fv?1:0,br:o.br==null?1:c01(o.br),test:0,win:null,cv:null,ctx:null}}
+  return{id:Math.max(1,o.id|0),name:String(o.name||'Output').slice(0,24),screen:Math.max(0,o.screen|0),crop:cr,fit:['stretch','fit','fill'].includes(o.fit)?o.fit:'stretch',src:SRCS.some(([k])=>k===o.src)?o.src:'pgm',fh:o.fh?1:0,fv:o.fv?1:0,br:o.br==null?1:c01(o.br),test:0,win:null,cv:null,ctx:null}}
 try{JSON.parse(localStorage.getItem('mixmotion-outputs')||'[]').forEach(o=>OUTS.push(normOut(o)))}catch(_){}
 let outSeq=OUTS.reduce((m,o)=>Math.max(m,o.id),0)+1;
 function saveOuts(){try{localStorage.setItem('mixmotion-outputs',JSON.stringify(OUTS.map(({win,cv,ctx,test,...o})=>o)))}catch(_){}}
@@ -630,7 +653,8 @@ function openOut(o){if(o.win&&!o.win.closed){o.win.focus();return}
   try{w.moveTo(s.l,s.t);w.resizeTo(s.aw||s.w,s.ah||s.h)}catch(_){}
   o.win=w;o.cv=c;o.ctx=c.getContext('2d',{alpha:false});countOpen();renderDisp()}
 function closeOut(o){try{o.win?.close()}catch(_){}o.win=null;countOpen();renderDisp()}
-function drawOuts(){for(const o of OUTS){const w=o.win;if(!w)continue;if(w.closed){o.win=null;countOpen();renderDisp();continue}
+function outNeeds(){const n={};for(const o of OUTS)if(o.win&&!o.win.closed){n[o.src]=1;if(o.src[0]==='a')n.a=1;if(o.src[0]==='b')n.b=1}return n}
+function drawOuts(src){for(const o of OUTS){const w=o.win;if(!w||o.src!==src)continue;if(w.closed){o.win=null;countOpen();renderDisp();continue}
   const r=w.devicePixelRatio||1,dw=Math.max(1,Math.round(w.innerWidth*r)),dh=Math.max(1,Math.round(w.innerHeight*r)),c=o.cv,g=o.ctx;
   if(c.width!==dw||c.height!==dh){c.width=dw;c.height=dh}
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,dw,dh);
@@ -651,7 +675,7 @@ function preset(kind){if(!OUTS.length)addOut();const sl=screensList();
   saveOuts();renderDisp()}
 const pct=v=>(v*100).toFixed(1)+'%';
 function renderMap(){const m=$('dmap');m.style.aspectRatio=`${W}/${H}`;m.style.maxWidth=`calc(38vh*${W/H})`;
-  m.innerHTML=OUTS.map((o,i)=>`<div class="orect" data-o="${i}" style="--c:${OCOL[(o.id-1)%OCOL.length]};left:${pct(o.crop[0])};top:${pct(o.crop[1])};width:${pct(o.crop[2])};height:${pct(o.crop[3])}"><b>${esc(o.name)}</b><i data-rz="1"></i></div>`).join('')}
+  m.innerHTML=OUTS.map((o,i)=>`<div class="orect" data-o="${i}" style="--c:${OCOL[(o.id-1)%OCOL.length]};left:${pct(o.crop[0])};top:${pct(o.crop[1])};width:${pct(o.crop[2])};height:${pct(o.crop[3])}"><b>${esc(o.name)} · ${srcName2(o.src)}</b><i data-rz="1"></i></div>`).join('')}
 function renderDisp(){if(!$('disp').classList.contains('show'))return;const sl=screensList();
   $('scrInfo').textContent=(scrDet?'Layar terhubung: ':'Belum dideteksi. Tekan DETEKSI LAYAR untuk membaca semua layar. Sekarang: ')+sl.map((s,i)=>`${i+1}. ${s.label} ${s.w}×${s.h}${s.primary?' (utama)':''}`).join(' · ')+` · PROGRAM ${W}×${H}`;
   renderMap();
@@ -659,6 +683,7 @@ function renderDisp(){if(!$('disp').classList.contains('show'))return;const sl=s
   $('dlist').innerHTML=OUTS.length?OUTS.map((o,i)=>{const open=o.win&&!o.win.closed;return`<div class="orow" data-o="${i}" style="--c:${OCOL[(o.id-1)%OCOL.length]}">
     <label>Nama<input type="text" data-f="name" maxlength="24" value="${esc(o.name)}"></label>
     <label>Layar<select data-f="screen">${sl.map((s,j)=>`<option value="${j}"${j===o.screen?' selected':''}>${j+1}. ${esc(s.label)} ${s.w}×${s.h}</option>`).join('')}</select></label>
+    <label>Sumber<select data-f="src">${SRCS.map(([k,l])=>`<option value="${k}"${o.src===k?' selected':''}>${l}</option>`).join('')}</select></label>
     <label>Skala<select data-f="fit"><option value="stretch"${o.fit==='stretch'?' selected':''}>Regang</option><option value="fit"${o.fit==='fit'?' selected':''}>Pas (letterbox)</option><option value="fill"${o.fit==='fill'?' selected':''}>Penuh (crop)</option></select></label>
     ${rng('c0','X',o.crop[0])}${rng('c1','Y',o.crop[1])}${rng('c2','Lebar',o.crop[2])}${rng('c3','Tinggi',o.crop[3])}${rng('br','Kecerahan',o.br)}
     <div class="acts"><button data-act="fh" class="${o.fh?'on':''}" title="Balik kiri-kanan">⇋</button><button data-act="fv" class="${o.fv?'on':''}" title="Balik atas-bawah">⇵</button>
@@ -678,6 +703,7 @@ $('disp').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,row=el.c
   if(f==='name'){o.name=el.value.slice(0,24);const r=$('dmap').querySelector(`[data-o="${i}"] b`);if(r)r.textContent=o.name;if(o.win)o.win.document.title='MixMotion · '+o.name}
   else if(f==='screen'){o.screen=+el.value;if(o.win){const s=screensList()[o.screen];try{o.win.moveTo(s.l,s.t);o.win.resizeTo(s.aw||s.w,s.ah||s.h)}catch(_){}}if(S.res==='span')setRes()}
   else if(f==='fit')o.fit=el.value;
+  else if(f==='src'){o.src=SRCS.some(([k])=>k===el.value)?el.value:'pgm';renderMap()}
   else if(f==='br'){o.br=c01(el.value);fill(el)}
   else{const k=+f[1];o.crop[k]=c01(el.value);if(o.crop[0]+o.crop[2]>1)o.crop[k===0?0:2]=1-o.crop[k===0?2:0];if(o.crop[1]+o.crop[3]>1)o.crop[k===1?1:3]=1-o.crop[k===1?3:1];fill(el);renderMap()}
   saveOuts()});
@@ -718,20 +744,45 @@ $('sSave').addEventListener('click',()=>{if(document.body.classList.contains('le
 $('scenes').addEventListener('click',e=>{if(document.body.classList.contains('learn'))return;const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s;(saving||e.shiftKey)?saveScene(i):loadScene(i)});
 
 /* ---------- Keyboard ---------- */
-addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;
-  if(/^Digit[1-9]$/.test(c))launch(0,+c.slice(5)-1);
+const BFX=[['bZoom','Denyut'],['bFlash','Kilat'],['bHue','Lompat warna'],['bKal','Kaleido beat'],['bClip','Auto klip'],['bFade','Auto fade'],['quant','Kuantisasi']];
+const TGN={inv:'Invert',lock:'Lock BPM',tOn:'Teks',mir:'Cermin',black:'Blackout'};
+function tgl(k,label){S[k]=S[k]?0:1;$('t-'+k)?.setAttribute('aria-pressed',!!S[k]);if(k==='bKal'&&!S[k])kalStep=0;toast(`${label||TGN[k]||k}: ${S[k]?'ON':'OFF'}`,1200)}
+function cycleSel(id,dir){const el=$(id),n=el.options.length;el.selectedIndex=(el.selectedIndex+dir+n)%n;S[el.dataset.k]=+el.value;toast(el.options[el.selectedIndex].text,1000)}
+function stepClip(d,dir){const n=CLIPS.length;launch(d,((pend[d]??S.clip[d])+dir+n)%n)}
+function setMaster(v){S.master=Math.round(Math.max(0,Math.min(1.5,v))*100)/100;const el=$('f-master');el.value=S.master;fill(el);toast('Master '+S.master.toFixed(2),800)}
+addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code,sh=e.shiftKey;
+  if(sh&&/^Digit[1-7]$/.test(c)){const [k,l]=BFX[+c.slice(5)-1];tgl(k,l)}
+  else if(/^Digit[1-9]$/.test(c))launch(0,+c.slice(5)-1);
+  else if(c==='Digit0')$('reset').click();
+  else if(sh&&c==='KeyR')$('recB').click();
   else if(c.startsWith('Key')&&KB.includes(c.slice(3)))launch(1,KB.indexOf(c.slice(3)));
-  else if(/^F[1-8]$/.test(c)){e.preventDefault();const i=+c.slice(1)-1;e.shiftKey?saveScene(i):loadScene(i)}
+  else if(/^F[1-8]$/.test(c)){e.preventDefault();const i=+c.slice(1)-1;sh?saveScene(i):loadScene(i)}
   else if(c==='Space'){e.preventDefault();if(!e.repeat)tap()}
-  else if(c==='ArrowLeft'){e.preventDefault();cut(Math.max(0,S.x-.05))}
-  else if(c==='ArrowRight'){e.preventDefault();cut(Math.min(1,S.x+.05))}
+  else if(c==='ArrowLeft'){e.preventDefault();cut(Math.max(0,S.x-(sh?.01:.05)))}
+  else if(c==='ArrowRight'){e.preventDefault();cut(Math.min(1,S.x+(sh?.01:.05)))}
+  else if(c==='ArrowUp'){e.preventDefault();setMaster(S.master+.05)}
+  else if(c==='ArrowDown'){e.preventDefault();setMaster(S.master-.05)}
   else if(c==='KeyZ')cut(0);else if(c==='KeyX')cut(.5);else if(c==='KeyC')cut(1);
-  else if(c==='Enter'&&!e.target.matches('button')){e.preventDefault();startTrans()}
+  else if((c==='Enter'&&!e.target.matches('button'))||c==='KeyA'){e.preventDefault();startTrans()}
+  else if(c==='KeyB')cycleSel('mode',sh?-1:1);
+  else if(c==='KeyV')cycleSel(sh?'tb':'tt',1);
   else if(c==='KeyS'){if(!e.repeat)sOn()}
-  else if(c==='KeyK'){S.black^=1;syncUI()}
-  else if(c==='KeyM'){S.mir^=1;syncUI()}
+  else if(c==='KeyK')tgl('black');
+  else if(c==='KeyM')tgl('mir');
+  else if(c==='KeyN')tgl('inv');
+  else if(c==='KeyL')tgl('lock');
+  else if(c==='KeyG')tgl('tOn');
   else if(c==='KeyF')fullscreen();
-  else if(c==='Escape'){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'));if(document.body.classList.contains('learn'))toggleLearn()}});
+  else if(c==='KeyD'){if(sh){if(!OUTS.length)addOut();OUTS.forEach(openOut)}else $('dispB').click()}
+  else if(c==='KeyP'){const on=!OUTS.some(o=>o.test);OUTS.forEach(o=>o.test=on?1:0);renderDisp();toast('Pola uji '+(on?'ON':'OFF'),1200)}
+  else if(c==='KeyJ')$('remB').click();
+  else if(c==='KeyH'||(c==='Slash'&&sh))$('help').classList.toggle('show');
+  else if(c==='BracketLeft')setBpm(S.bpm-(sh?.1:1));
+  else if(c==='BracketRight')setBpm(S.bpm+(sh?.1:1));
+  else if(c==='Backslash'){beatN=-1;nextBeat=performance.now()/1000;toast('SYNC: ketukan berikut = 1',1000)}
+  else if(c==='Comma')stepClip(sh?1:0,-1);
+  else if(c==='Period')stepClip(sh?1:0,1);
+  else if(c==='Escape'){document.querySelectorAll('.modal:not(#mob)').forEach(m=>m.classList.remove('show'));if(document.body.classList.contains('learn'))toggleLearn()}});
 addEventListener('keyup',e=>{if(e.code==='KeyS')sOff()});
 
 /* ---------- MIDI learn ---------- */
@@ -819,10 +870,12 @@ function remoteCmd(d,c){if(!d||typeof d!=='object')return;
   remoteSync()}
 $('remB').addEventListener('click',()=>startRemote());$('remX').addEventListener('click',()=>$('rem').classList.remove('show'));
 $('remNew').addEventListener('click',()=>startRemote(true));
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='mob')m.classList.remove('show')}));
 
 /* ---------- Boot ---------- */
-function start(data){if(data?.S){const s=data.S;for(const k in DEF)if(k in s)S[k]=s[k];S.clip=S.clip.map(c=>c<GENS.length?c:0);if(!/^(auto|span|\d+x\d+)$/.test(S.res))S.res='auto'}
+const isPhone=()=>/iPhone|iPod|Android.+Mobile|Windows Phone|Mobi/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
+function start(data){if(isPhone()){$('mob').classList.add('show');$('mobGo').addEventListener('click',()=>{$('mob').classList.remove('show');boot(data)},{once:true});return}boot(data)}
+function boot(data){if(data?.S){const s=data.S;for(const k in DEF)if(k in s)S[k]=s[k];S.clip=S.clip.map(c=>c<GENS.length?c:0);if(!/^(auto|span|\d+x\d+)$/.test(S.res))S.res='auto'}
   window.claude?.hot?.snapshot?.(()=>({S}));scale=S.q==='auto'?1:+S.q;setRes();syncUI();renderScenes();linkSend('hello',{bpm:+S.bpm});requestAnimationFrame(frame);
   setTimeout(()=>toast('Pilih klip di deck A dan B, geser crossfader, tekan AUTO untuk transisi. Tekan ? untuk pintasan.',6000),400)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
