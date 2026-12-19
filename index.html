@@ -126,7 +126,8 @@ body.learn [data-midi].tgt{outline:2px solid #ffd400}
 .orow button.on{background:var(--ok);border-color:var(--ok);color:#08090b}
 @media(max-width:1440px){.orow{grid-template-columns:repeat(4,minmax(0,1fr))}.orow .acts{grid-column:1/-1}}
 #rem>div{max-width:520px;text-align:center}
-#cov{background:rgba(0,0,0,.25);place-items:end center;padding-bottom:12px}#cov>div{max-width:920px}
+#cov,#cin{background:rgba(0,0,0,.25);place-items:end center;padding-bottom:12px}#cov>div,#cin>div{max-width:920px}
+#cin .xrow{flex-wrap:wrap}#cin .btns{grid-template-columns:repeat(4,minmax(0,1fr))}
 .clib{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:150px;overflow:auto}
 .clib .clip{height:62px}.clib .empty{color:var(--dim);font-size:13px;padding:8px 0}
 #remQr{width:240px;height:240px;margin:8px auto;background:#fff;border-radius:6px;padding:6px}#remQr svg{width:100%;height:100%;display:block}
@@ -204,7 +205,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 .li .tags em{opacity:.55}.li .tags em.on{opacity:1;box-shadow:0 0 0 1px #fff}
 .clip.med b::before{content:"▸ ";color:var(--ac)}
 .clip.new{animation:flashIn .9s}@keyframes flashIn{0%{border-color:#fff;filter:brightness(1.8)}100%{filter:none}}
-#mv{display:none;background:#000}#mon.mvon #mv{display:block}#mon.mvon #tagL{display:none}
+#mon #mv{display:none;background:#000}#mon.mvon #mv{display:block}#mon.mvon #tagL{display:none}
 #mvB{position:absolute;right:8px;bottom:8px;height:26px;font-size:13px;padding:0 8px;z-index:2;background:rgba(20,22,26,.85)}
 #mvB[aria-pressed=true]{background:#e8ebef;color:#0b0c0e}#mon:fullscreen #mvB{display:none}
 #mvBtns{position:absolute;inset:0;pointer-events:none;display:none;z-index:2}#mon.mvon #mvBtns{display:block}
@@ -277,7 +278,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
       <div class="meters"><div class="mt">Low<i><u id="m0"></u></i></div><div class="mt">Mid<i><u id="m1"></u></i></div><div class="mt">High<i><u id="m2"></u></i></div></div>
       <div class="fds" id="auf" style="padding:0"></div>
       <p class="note" id="trk">Tanpa audio, beat mengikuti clock BPM.</p></div></div>
-  <div class="pan"><div class="ph2"><h2>Overlay</h2><div class="sp"></div><button id="covB" title="Overlay dari file gambar atau video sendiri">CUSTOM</button></div>
+  <div class="pan"><div class="ph2"><h2>Overlay</h2><div class="sp"></div><button id="cinB" title="Efek sinematik ala konser untuk master dan semua program (Shift+C)">SINEMA</button><button id="covB" title="Overlay dari file gambar atau video sendiri">CUSTOM</button></div>
     <div class="body"><div class="btns">
       <button data-t="oP" data-midi id="t-oP">PARTIKEL</button><button data-t="oS" data-midi id="t-oS">ASAP</button><button data-t="oF" data-midi id="t-oF">API</button>
       <button data-t="oK" data-midi id="t-oK">PERCIKAN</button><button data-t="oN" data-midi id="t-oN">SALJU</button><button data-t="oR" data-midi id="t-oR">HUJAN</button></div>
@@ -306,7 +307,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
     <dt>S (tahan)</dt><dd>Strobo</dd><dt>K</dt><dd>Blackout semua display</dd>
     <dt>M / N</dt><dd>Cermin / invert</dd><dt>↑ ↓</dt><dd>Kecerahan master</dd>
     <dt>0</dt><dd>Reset efek</dd><dt>G / Shift+G</dt><dd>Tampilkan teks / logo</dd>
-    <dt>Shift+M</dt><dd>Multiview di monitor tengah</dd><dt>Shift+L</dt><dd>Impor media ke Library</dd><dt>Shift+P</dt><dd>Panel program output</dd>
+    <dt>Shift+C</dt><dd>Efek sinematik tampil / sembunyi</dd><dt>Shift+M</dt><dd>Multiview di monitor tengah</dd><dt>Shift+L</dt><dd>Impor media ke Library</dd><dt>Shift+P</dt><dd>Panel program output</dd>
     <dt>Shift+0</dt><dd>Overlay custom tampil / sembunyi</dd><dt>Shift+8</dt><dd>Ganti gerakan teks &amp; logo</dd><dt>Shift+9</dt><dd>Matikan semua overlay</dd>
     <dt>Shift+1–7</dt><dd>Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi</dd>
     <dt>F1–F8</dt><dd>Panggil scene</dd><dt>Shift+F1–F8</dt><dd>Simpan scene</dd>
@@ -394,6 +395,16 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
   <p class="note">Program tambahan berjalan sendiri, terpisah dari master. Pilih sumbernya di sini atau dari Library (tombol P1, P2 …), lalu pilih program itu sebagai sumber output di DISPLAY sehingga tiap layar bisa menampilkan gambar berbeda. Nyalakan EFEK MASTER agar program ikut efek master (kaleido, warna, strobo, blackout dan lainnya).</p>
 </div></div>
 
+<div id="cin" class="modal" role="dialog" aria-modal="true" aria-labelledby="cnT"><div>
+  <div class="mhead"><h3 id="cnT">Efek sinematik</h3><button data-t="cnOn" data-midi id="t-cnOn" class="red" title="Shift+C">TAMPIL</button><button data-t="cnAll" data-midi id="t-cnAll" title="Terapkan juga ke semua program tambahan">SEMUA PROGRAM</button><button id="cnX">TUTUP</button></div>
+  <div class="xrow" style="margin-bottom:8px"><span class="lab">PRESET</span><button data-cp="konser">KONSER</button><button data-cp="sinema">SINEMA</button><button data-cp="led">LED WALL</button><button data-cp="neon">NEON</button><button data-cp="kamera">KAMERA</button><button data-cp="bersih">BERSIH</button><div class="sp"></div>
+    <span class="lab">FRAME</span><select id="cnFr" data-k="cnFr"><option value="0">Tanpa frame</option><option value="1">Letterbox 2.39:1</option><option value="2">Neon frame</option><option value="3">Panel LED</option><option value="4">Viewfinder kamera</option><option value="5">Film</option></select></div>
+  <div class="btns"><button data-t="cnBm" data-midi id="t-cnBm">LAMPU PANGGUNG</button><button data-t="cnLz" data-midi id="t-cnLz">LASER</button><button data-t="cnFl" data-midi id="t-cnFl">FLARE</button><button data-t="cnLk" data-midi id="t-cnLk">LIGHT LEAK</button>
+    <button data-t="cnCa" data-midi id="t-cnCa">ABERASI</button><button data-t="cnLd" data-midi id="t-cnLd">PIKSEL LED</button><button data-t="cnVig" data-midi id="t-cnVig">VIGNETTE</button><button data-t="cnGr" data-midi id="t-cnGr">GRAIN</button></div>
+  <div class="fds" id="cnf" style="padding:0;margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+  <p class="note" style="margin-top:6px">Efek ini bekerja di atas semua visual, teks dan logo. Lampu panggung, laser, flare dan neon frame ikut berdenyut dengan beat (bila DENYUT menyala). SEMUA PROGRAM menerapkan efek yang sama ke program tambahan; master selalu ikut saat TAMPIL menyala.</p>
+</div></div>
+
 <div id="rmt" hidden></div>
 
 <div id="mob" class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div style="max-width:420px;text-align:center">
@@ -418,7 +429,7 @@ const BLOCK='diblokir di halaman pratinjau ini. Buka file HTML langsung di Chrom
 
 const DEF={x:0,mode:0,tt:0,tb:4,kal:0,mir:0,rot:0,zoom:1,warp:0,rgb:0,pix:0,fb:0,hue:0,sat:1,inv:0,master:1,black:0,
   clip:[0,0],sp:[1,1],hu:[0,0],lv:[1,1],re:[1,1],
-  bZoom:1,bFlash:0,bHue:0,bKal:0,bClip:0,bFade:0,quant:0,text:'',tOn:0,lOn:0,tBeat:0,tSize:1,tAnim:0,tCol:0,tDepth:.25,tSpd:1,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,ovI:1,cOn:0,cMode:0,cFit:0,cOp:1,cSc:1,cX:0,cY:0,cRot:0,cSpd:1,cKey:.15,cHue:0,cBeat:0,
+  bZoom:1,bFlash:0,bHue:0,bKal:0,bClip:0,bFade:0,quant:0,text:'',tOn:0,lOn:0,tBeat:0,tSize:1,tAnim:0,tCol:0,tDepth:.25,tSpd:1,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,ovI:1,cOn:0,cMode:0,cFit:0,cOp:1,cSc:1,cX:0,cY:0,cRot:0,cSpd:1,cKey:.15,cHue:0,cBeat:0,cnOn:0,cnAll:1,cnFr:0,cnVig:1,cnGr:1,cnFl:0,cnBm:0,cnLz:0,cnLd:0,cnCa:0,cnLk:0,cnI:1,cnHue:.58,cnSpd:1,
   gain:1,sens:1,bpm:120,lock:0,res:'auto',spanDir:'h',q:'auto',lkBpm:1,lkBeat:1,lkXf:0,lkSend:1};
 const S=JSON.parse(JSON.stringify(DEF));
 let UIZ=1;
@@ -515,7 +526,8 @@ void main(){
  o=vec4(clamp(c*master,0.,1.),1);}`;
 const FINAL_FS=`#version 300 es
 precision highp float;in vec2 uv;out vec4 o;
-uniform sampler2D s,T,C;uniform float cA,cMode,cFit,cSc,cX,cY,cRot,cAsp,cKey,cHue;uniform vec2 res;uniform float time,bass,beat,mst,hue,oP,oS,oF,oK,oN,oR,tA,tSize,tDepth,tCol,yaw,pitch,roll,ty,gli;
+uniform sampler2D s,T,C;uniform float cA,cMode,cFit,cSc,cX,cY,cRot,cAsp,cKey,cHue;uniform vec2 res;uniform float time,bass,beat,mst,hue,oP,oS,oF,oK,oN,oR,tA,tSize,tDepth,tCol,yaw,pitch,roll,ty,gli,aa;
+uniform float cn,cnFr,cnVig,cnGr,cnFl,cnBm,cnLz,cnLd,cnCa,cnLk,cnI,cnHue,cnSpd;
 vec3 hsv(float h,float s,float v){vec3 k=clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);return v*mix(vec3(1),k,s);}
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
@@ -556,9 +568,9 @@ vec3 title(vec3 c,vec2 p){
      below-right and only its silhouette follows the rotation (thin when the title is edge-on) */
   {vec3 Ls=normalize(vec3(-.22,.32,1.));float zb=.35+.9*tSize;vec3 P=ro+rd*((-zb-ro.z)/rd.z);float ln=dot(Ls,NN),occ=0.;
    if(abs(ln)>.02){float sf=-dot(P,NN)/ln,sb=(-D-dot(P,NN))/ln,s0=max(min(sf,sb),0.),s1=max(max(sf,sb),0.);
-     if(s1>0.){int k=solid?12:1;float js=h21(gl_FragCoord.yx+fract(time)*37.);for(int i=0;i<12;i++){if(i>=k)break;float sm=k>1?mix(s0,s1,(float(i)+js)/12.):sf;vec2 u=uvAt(P+Ls*sm);if(inb(u))occ=max(occ,ta(u,4.));}}
+     if(s1>0.){int k=solid?12:1;float js=h21(gl_FragCoord.yx+fract(time)*37.);for(int i=0;i<12;i++){if(i>=k)break;float sm=k>1?mix(s0,s1,(float(i)+js)/12.):sf;vec2 u=uvAt(P+Ls*sm);if(inb(u))occ=max(occ,ta(u,4.6));}}
      occ*=smoothstep(.02,.25,abs(ln));}
-   c*=1.-.5*smoothstep(.05,.7,occ)*tA*mst;}
+   c*=1.-.42*smoothstep(0.,.9,occ)*tA*mst;}
   if(abs(dn)<1e-4)return c;
   float tf=dot(-ro,NN)/dn,tb=dot(-NN*D-ro,NN)/dn,t0=max(min(tf,tb),0.),t1=max(tf,tb);bool front=tf<tb;
   vec2 fu=uvAt(ro+rd*tf);
@@ -567,17 +579,17 @@ vec3 title(vec3 c,vec2 p){
   if(!solid)t1=t0;
   vec2 ua=uvAt(ro+rd*t0),ub=uvAt(ro+rd*t1);
   if(max(ua.x,ub.x)<0.||min(ua.x,ub.x)>1.||max(ua.y,ub.y)<0.||min(ua.y,ub.y)>1.)return c;
-  float hit=-1.,cov=1.;int hs=0;vec2 hu=vec2(0);float pt=t0;const int ST=48;int n=solid?ST:1;float jt=h21(gl_FragCoord.xy+fract(time)*61.);
+  float hit=-1.,cov=1.;int hs=0;vec2 hu=vec2(0);float pt=t0;const int ST=48;int n=solid?ST:1;float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   for(int i=0;i<ST;i++){if(i>=n)break;float t=n>1?mix(t0,t1,min(1.,(float(i)+(i>0?jt:0.))/float(n-1))):t0;vec2 u=uvAt(ro+rd*t);
     if(inb(u)){float a=ta(u,0.);if(a>(solid?.5:.3)){hs=i;
-      if(i>0){float lo=pt,hi=t;for(int j=0;j<5;j++){float m=(lo+hi)*.5;if(ta(uvAt(ro+rd*m),0.)>.5)hi=m;else lo=m;}t=hi;u=uvAt(ro+rd*t);}
+      if(i>0){float lo=pt,hi=t;for(int j=0;j<7;j++){float m=(lo+hi)*.5;if(ta(uvAt(ro+rd*m),0.)>.5)hi=m;else lo=m;}t=hi;u=uvAt(ro+rd*t);}
       else if(!solid)cov=smoothstep(.3,.6,a);
       hit=t;hu=u;break;}}
     pt=t;}
   if(hit<0.)return c;
   vec3 h=ro+rd*hit;float df=clamp(-dot(h,NN)/D,0.,1.);
   /* normal: face (with bevel toward the outline) or side wall from the outline gradient */
-  vec3 N;bool face=hs==0;float l=face?1.5:2.8;vec2 ex=vec2((face?2.:5.)/1024.,0.),ey=vec2(0.,(face?2.:5.)/512.);
+  vec3 N;bool face=hs==0;float l=face?2.2:3.;vec2 ex=vec2((face?3.:6.)/1024.,0.),ey=vec2(0.,(face?3.:6.)/512.);
   float gx=ta(hu+ex,l)-ta(hu-ex,l),gy=ta(hu-ey,l)-ta(hu+ey,l);vec3 sd=-(gx*EX+gy*EY);float gl=length(sd);sd=gl>1e-5?sd/gl:NN;
   if(face){vec3 fn=front?NN:-NN;float bev=1.-smoothstep(.55,.97,ta(hu,2.5));N=normalize(mix(fn,sd,bev*(solid?.8:.35)));}
   else N=normalize(sd+NN*.08*(1.-2.*df));
@@ -599,6 +611,36 @@ vec3 title(vec3 c,vec2 p){
   if(met>.5)col*=.62+.38*lum;
   if(tCol>3.5&&tCol<4.5)col+=alb*.55;
   return mix(c,col,cov*tA*mst);}
+/* concert / cinema look: frames, stage beams, lasers, flare, leak, LED, aberration, vignette, grain */
+float sdBox(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
+vec3 cine(vec3 c,vec2 q,vec2 p){float I=cnI,T=time*cnSpd,ra=res.x/res.y,px=2./res.y;
+  if(cnCa>0.){vec2 d=(q-.5)*.012*cnCa*I*(1.+beat*.6);vec3 b0=texture(s,q).rgb;c.r+=texture(s,q+d).r-b0.r;c.b+=texture(s,q-d).b-b0.b;}
+  if(cnFl>0.){vec3 a=vec3(0);for(float i=-7.;i<=7.;i++){vec3 x=texture(s,vec2(q.x+i*.02,q.y)).rgb;a+=max(x-.6,0.)*exp(-abs(i)*.25);}
+    c+=a*vec3(.45,.7,1.)*.24*cnFl*I*(1.+beat*.8);}
+  if(cnBm>0.){vec3 a=vec3(0);for(float i=0.;i<6.;i++){vec2 o=vec2((i-2.5)*.3*ra,1.12);float an=sin(T*.55+i*1.7)*.5+(i-2.5)*.07;
+      vec2 dr=vec2(sin(an),-cos(an)),v=p-o;float al=dot(v,dr),pe=abs(v.x*dr.y-v.y*dr.x),w=.025+max(al,0.)*.15;
+      a+=hsv(cnHue+i*.035,.5,1.)*exp(-pe*pe/(w*w))*smoothstep(0.,.3,al)*exp(-max(al,0.)*.5);}
+    float hz=.55+.45*fbm(p*2.2+vec2(T*.15,-T*.05));c+=a*hz*.8*cnBm*I*(.6+beat*.9);}
+  if(cnLz>0.){vec3 a=vec3(0);vec2 o=vec2(sin(T*.4)*.3,-1.08);for(float i=0.;i<9.;i++){float an=(i/8.-.5)*1.7*(.65+.35*sin(T*.7))+sin(T*1.3)*.22;
+      vec2 dr=vec2(sin(an),cos(an)),v=p-o;float al=dot(v,dr),pe=abs(v.x*dr.y-v.y*dr.x),k=step(0.,al);
+      a+=hsv(cnHue+.5+i*.025,.9,1.)*(exp(-pe*pe/(px*px*2.2))*1.3+exp(-pe*pe*700.)*.22)*k;}
+    float on=mix(1.,step(.35,fract(T*.5+.1)),.6);c+=a*cnLz*I*on*(.6+beat*.8);}
+  if(cnLk>0.){vec2 lp=vec2(sin(T*.23)*ra*.8,cos(T*.17)*.6);float l=exp(-dot(p-lp,p-lp)*.9);
+    c=1.-(1.-c)*(1.-vec3(1.,.42,.15)*l*.55*cnLk*I);c+=vec3(1.,.55,.25)*smoothstep(.55,1.,q.x)*.1*cnLk*I*(.5+.5*sin(T*.4));}
+  if(cnLd>0.){vec2 g=fract(gl_FragCoord.xy/max(3.,res.y/200.))-.5;float m=1.-smoothstep(.22,.5,length(g));c*=mix(1.,m*1.75,.85*cnLd*min(I,1.));}
+  if(cnVig>0.)c*=1.-cnVig*min(I,1.2)*.65*smoothstep(.35,1.5,length(p*vec2(1.2/ra,1.)));
+  if(cnFr>.5&&cnFr<1.5){float hb=(1.-ra/2.39)*.5;if(hb>0.)c*=smoothstep(hb-.002,hb+.001,q.y)*smoothstep(hb-.002,hb+.001,1.-q.y);}
+  else if(cnFr>1.5&&cnFr<2.5){float e=sdBox(p,vec2(ra,1.)-.07),r=abs(e);vec3 nc=hsv(cnHue+time*.03,.85,1.);
+    c*=mix(1.,.2,smoothstep(0.,.015,e));c+=nc*(exp(-r*r/(px*px*4.))*1.5+exp(-r*55.)*.4)*min(I,1.2)*(.7+beat*.8);}
+  else if(cnFr>2.5&&cnFr<3.5){vec2 f=fract(q*vec2(8.,4.5)),id=floor(q*vec2(8.,4.5));vec2 sm=vec2(1.5/res.x*8.,1.5/res.y*4.5);
+    c*=step(sm.x,f.x)*step(sm.y,f.y)*(.9+.2*h21(id+1.));}
+  else if(cnFr>3.5&&cnFr<4.5){vec2 a=abs(p),b=vec2(ra,1.)*.86;float th=px*1.4,L=.14;
+    float br=max(step(abs(a.x-b.x),th)*step(b.y-L,a.y)*step(a.y,b.y+th),step(abs(a.y-b.y),th)*step(b.x-L,a.x)*step(a.x,b.x+th));
+    br=max(br,max(step(a.x,th)*step(a.y,.05),step(a.y,th)*step(a.x,.05)));c=mix(c,vec3(1.),br*.9);
+    float dd=length(p-vec2(-b.x+.08,b.y-.08));c=mix(c,vec3(1.,.12,.12),(1.-smoothstep(.02,.026,dd))*step(.5,fract(time*.8)));}
+  else if(cnFr>4.5){float e=sdBox(p,vec2(ra,1.)*.95-.07)-.07;c*=1.-smoothstep(-px,px,e);c*=.95+.05*h21(vec2(floor(time*24.),3.));}
+  if(cnGr>0.)c+=(h21(gl_FragCoord.xy+fract(time*7.)*vec2(91.,37.))-.5)*.1*cnGr*min(I,1.2);
+  return c;}
 void main(){
  vec3 c=texture(s,uv).rgb;float ra=res.x/res.y;vec2 p=(uv*2.-1.)*vec2(ra,1.);vec3 ad=vec3(0);
  if(oS>0.){vec2 q=vec2(p.x*1.1,p.y-time*.18);float f=fbm(q*1.4+fbm(q*2.2+vec2(time*.15,-time*.2))*.9);
@@ -614,7 +656,8 @@ void main(){
    float line=(1.-smoothstep(0.,.18,abs(fract(q.x)-.5)))*smoothstep(.82,1.,y)*step(.55,h);c=mix(c,c*.82,oR*.35);ad+=vec3(.65,.75,.9)*line*oR*.7;}
  c+=ad*mst;
  if(cA>0.)c=custom(c,p,ra);
- if(tA>0.)c=title(c,p);
+ if(tA>0.){if(aa>.5){float px=2./res.y;c=(title(c,p+vec2(.25,-.25)*px)+title(c,p+vec2(-.25,.25)*px))*.5;}else c=title(c,p);}
+ if(cn>.5)c=cine(c,uv,p);
  o=vec4(c,1);}`;
 const COPY_FS=`#version 300 es
 precision highp float;in vec2 uv;out vec4 o;uniform sampler2D s;void main(){o=texture(s,uv);}`;
@@ -810,12 +853,25 @@ function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
 function drawDeck(d){drawSrc(CLIPS[S.clip[d]],dTime[d],S.sp[d],S.hu[d],S.re[d])}
 /* draws program p into the canvas at vw×vh; with master effects it goes through the composite shader */
 function renderProg(p,vw,vh){
+  if(S.cnOn&&S.cnAll){renderProgCine(p,vw,vh);return}
   if(p.fx&&lastVals){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p.fbo);p.fbo=mkFbo(DW,DH)}
     if(p.ff!==fr){p.ff=fr;gl.bindFramebuffer(gl.FRAMEBUFFER,p.fbo.f);gl.viewport(0,0,DW,DH);drawSrc(p.src,p.t,p.sp,p.hu,p.re)}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,vw,vh);const pr=compPr;gl.useProgram(pr.p);
     bindT(pr,'A',0,p.fbo.t);bindT(pr,'B',1,p.fbo.t);bindT(pr,'P',2,p.fbo.t);gl.uniform2f(pr.u.res,W,H);
     for(const k in lastVals)U1(pr,k,lastVals[k]);U1(pr,'x',0);U1(pr,'fb',0);U1(pr,'mode',0);U1(pr,'tt',0);U1(pr,'gA',1);gl.drawArrays(gl.TRIANGLES,0,3)}
   else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,vw,vh);drawSrc(p.src,p.t,p.sp,p.hu,p.re)}}
+/* program with the cinematic look: source (and master effects) into textures, then the final shader with only the cinematic part */
+function renderProgCine(p,vw,vh){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p.fbo);p.fbo=mkFbo(DW,DH);p.ff=-1}
+  if(p.ff!==fr){p.ff=fr;gl.bindFramebuffer(gl.FRAMEBUFFER,p.fbo.f);gl.viewport(0,0,DW,DH);drawSrc(p.src,p.t,p.sp,p.hu,p.re)}
+  let src=p.fbo.t;
+  if(p.fx&&lastVals){if(!p.fb2||p.fb2.w!==DW||p.fb2.h!==DH){delFbo(p.fb2);p.fb2=mkFbo(DW,DH);p.f2=-1}
+    if(p.f2!==fr){p.f2=fr;gl.bindFramebuffer(gl.FRAMEBUFFER,p.fb2.f);gl.viewport(0,0,DW,DH);const pr=compPr;gl.useProgram(pr.p);
+      bindT(pr,'A',0,p.fbo.t);bindT(pr,'B',1,p.fbo.t);bindT(pr,'P',2,p.fbo.t);gl.uniform2f(pr.u.res,W,H);
+      for(const k in lastVals)U1(pr,k,lastVals[k]);U1(pr,'x',0);U1(pr,'fb',0);U1(pr,'mode',0);U1(pr,'tt',0);U1(pr,'gA',1);gl.drawArrays(gl.TRIANGLES,0,3)}
+    src=p.fb2.t}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,vw,vh);const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,src);gl.uniform2f(f.u.res,W,H);
+  const v={time:performance.now()/1000,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:1,hue:S.hue+hueJ,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,cA:0,tA:0,aa:0,...cineU()};
+  for(const k in v)U1(f,k,v[k]);gl.drawArrays(gl.TRIANGLES,0,3)}
 /* The control window can be covered by a fullscreen output window; the browser then pauses its animation frames.
    Every open output window therefore also drives the same tick, which renders at most once per ~6 ms. */
 let lastTick=-1;
@@ -857,7 +913,7 @@ function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.m
     mvX.drawImage(cv,0,H-th,tw,th,tl.x,tl.y,tl.w,tl.h)}}
   gl.viewport(0,0,W,H);
   tT+=dt*S.tSpd;const cv2=S.cOn&&COVS[covSel],ov=S.oP||S.oS||S.oF||S.oK||S.oN||S.oR||cv2,ti=titleHas;
-  if(ov||ti){const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,nx.t);bindT(f,'T',1,txtTex);gl.uniform2f(f.u.res,W,H);
+  if(ov||ti||S.cnOn){const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,nx.t);bindT(f,'T',1,txtTex);gl.uniform2f(f.u.res,W,H);
     if(cv2){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cTex);covUpload(cv2);gl.uniform1i(f.u.C,2)}
     let yaw=0,pitch=0,roll=0,sc=1,ty=0,gli=0;const a=+S.tAnim,T=tT;
     if(a===1)yaw=T*1.2;else if(a===2){yaw=Math.sin(T*1.3)*.65;pitch=Math.sin(T*.9)*.28}else if(a===3)roll=T;else if(a===4)sc=1+beatEnv*.28;
@@ -866,7 +922,7 @@ function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.m
     const I=S.ovI,tAv=ti?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
     const v={time:t,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:S.black?0:1,hue:S.hue+hueJ,oP:S.oP*I,oS:S.oS*I,oF:S.oF*I,oK:S.oK*I,oN:S.oN*I,oR:S.oR*I,
       cA:cv2?S.cOp:0,cMode:+S.cMode,cFit:+S.cFit,cSc:S.cSc*(1+(S.cBeat?beatEnv*.15:0)),cX:S.cX,cY:S.cY,cRot:S.cRot*Math.PI/180,cAsp:cv2?cv2.w/cv2.h:1,cKey:S.cKey,cHue:S.cHue,
-      tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli};for(const k in v)U1(f,k,v[k])}
+      tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli,aa:W*H<=2.2e6?1:0,...cineU()};for(const k in v)U1(f,k,v[k])}
   else{gl.useProgram(copyPr.p);bindT(copyPr,'s',0,nx.t)}
   gl.drawArrays(gl.TRIANGLES,0,3);
   if(outsOpen)drawOuts('pgm');
@@ -887,6 +943,7 @@ for(const d of[0,1])$('dp'+d).innerHTML=DP.map(([k,l,a,b,s])=>fd(`${k}.${d}`,l,a
 $('auf').innerHTML=fd('gain','Gain input',0,4,.01,'f-gain')+fd('sens','Sensitif beat',.3,2,.01,'f-sens');
 $('txf').innerHTML=fd('tSize','Ukuran',.2,2.5,.01,'f-tSize')+fd('tDepth','3D',0,.6,.01,'f-tDepth')+fd('tSpd','Kecepatan',0,3,.01,'f-tSpd');
 $('ovf').innerHTML=fd('ovI','Intensitas',0,1.5,.01,'f-ovI');
+$('cnf').innerHTML=fd('cnI','Intensitas',0,1.5,.01,'f-cnI')+fd('cnHue','Warna lampu',0,1,.005,'f-cnHue')+fd('cnSpd','Kecepatan',0,3,.01,'f-cnSpd');
 function fill(el){if(el.type!=='range')return;const p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%');const o=$(el.id+'-v');if(o)o.textContent=+el.step>=1?el.value:(+el.value).toFixed(2)}
 function syncUI(){document.querySelectorAll('[data-k]').forEach(el=>{el.value=get(el.dataset.k);fill(el)});
   document.querySelectorAll('[data-t]').forEach(el=>el.setAttribute('aria-pressed',!!S[el.dataset.t]));
@@ -936,7 +993,7 @@ progSeq=PROGS.reduce((m,p)=>Math.max(m,p.id),0)+1;
 function saveProgs(){try{localStorage.setItem('mixmotion-progs',JSON.stringify(PROGS.map(p=>({id:p.id,name:p.name,gen:p.src.type==='gen'?CLIPS.indexOf(p.src):0,sp:p.sp,hu:p.hu,re:p.re,fx:p.fx}))))}catch(_){}}
 const pShort=p=>'P'+(PROGS.indexOf(p)+1);
 function addProg(){if(PROGS.length>=8){toast('Maksimal 8 program tambahan');return}const p=mkProg({id:progSeq++,name:'Program '+(PROGS.length+1)});PROGS.push(p);saveProgs();renderProgs();renderLib();renderDisp();return p}
-function delProg(i){const p=PROGS[i];if(!p)return;delFbo(p.fbo);PROGS.splice(i,1);OUTS.forEach(o=>{if(o.src==='p'+p.id)o.src='pgm'});saveOuts();saveProgs();syncPlay();renderProgs();renderLib();renderDisp()}
+function delProg(i){const p=PROGS[i];if(!p)return;delFbo(p.fbo);delFbo(p.fb2);PROGS.splice(i,1);OUTS.forEach(o=>{if(o.src==='p'+p.id)o.src='pgm'});saveOuts();saveProgs();syncPlay();renderProgs();renderLib();renderDisp()}
 function progBlk(p,v){p.blk=v==null?(p.blk?0:1):v;prgEl.querySelector(`.prow[data-p="${PROGS.indexOf(p)}"] [data-pa=blk]`)?.setAttribute('aria-pressed',!!p.blk);mvSig='';toast(`${pShort(p)} · ${p.name}: ${p.blk?'HITAM':'tampil'}`,1200)}
 function setProgSrc(p,c){if(!p||!c)return;p.src=c;trig(c);syncPlay();saveProgs();renderProgs();renderLib();toast(`${pShort(p)} · ${p.name}: ${c.name}`,1500)}
 function openPrg(){$('pvM').width=PW;$('pvM').height=PH;prgEl.classList.add('show');renderProgs()}
@@ -1030,6 +1087,15 @@ function mvLabels(){const d=mvS,fs=Math.round(13*d),pad=4*d;mvX.textBaseline='to
     if(outs.length){const txt='→ '+outs.map(o=>(o.win&&!o.win.closed?'● ':'○ ')+o.name+(o.src!==t.k&&o.src!=='pgm'?' (+efek)':'')).join('  ');mvX.font=`600 ${fs}px "Barlow Semi Condensed",sans-serif`;
       const w2=Math.min(t.w-2*pad,mvX.measureText(txt).width+2*pad),y2=t.y+t.h-pad-fs-pad*1.5;mvX.fillStyle='rgba(0,0,0,.7)';mvX.fillRect(t.x+pad,y2,w2,fs+pad*1.5);
       mvX.fillStyle='#3ddc84';mvX.save();mvX.beginPath();mvX.rect(t.x+pad,y2,w2,fs+pad*1.5);mvX.clip();mvX.fillText(txt,t.x+2*pad,y2+pad*.6);mvX.restore()}}}
+
+/* ---------- Cinematic look ---------- */
+const CNK=['cnFr','cnVig','cnGr','cnFl','cnBm','cnLz','cnLd','cnCa','cnLk'];
+const CNP={konser:{cnFr:0,cnBm:1,cnLz:1,cnFl:1,cnVig:1,cnGr:1,cnHue:.6},sinema:{cnFr:1,cnFl:1,cnLk:1,cnCa:1,cnVig:1,cnGr:1},led:{cnFr:3,cnLd:1},
+  neon:{cnFr:2,cnLz:1,cnFl:1,cnVig:1,cnHue:.83},kamera:{cnFr:4,cnVig:1,cnGr:1},bersih:{}};
+function cinePreset(k){for(const x of CNK)S[x]=0;Object.assign(S,CNP[k]);S.cnOn=k==='bersih'?0:1;syncUI();toast('Preset sinematik: '+k.toUpperCase(),1200)}
+const cineU=()=>({cn:S.cnOn?1:0,cnFr:+S.cnFr,cnVig:S.cnVig,cnGr:S.cnGr,cnFl:S.cnFl,cnBm:S.cnBm,cnLz:S.cnLz,cnLd:S.cnLd,cnCa:S.cnCa,cnLk:S.cnLk,cnI:S.cnI,cnHue:S.cnHue,cnSpd:S.cnSpd});
+$('cinB').addEventListener('click',()=>$('cin').classList.add('show'));$('cnX').addEventListener('click',()=>$('cin').classList.remove('show'));
+$('cin').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)cinePreset(b.dataset.cp)});
 
 /* ---------- Live safety and UI scale ---------- */
 let wl=null;async function keepAwake(){if(wl||!navigator.wakeLock||document.visibilityState!=='visible')return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(_){}}
@@ -1194,7 +1260,7 @@ $('recB').addEventListener('click',()=>{if(rec){rec.stop();return}
   catch(_){rec=null;toast('Rekam '+BLOCK,6000)}});
 
 /* ---------- Scenes ---------- */
-const SK=['x','mode','tt','tb','kal','mir','rot','zoom','warp','rgb','pix','fb','hue','sat','inv','clip','hu','sp','lv','re','bZoom','bFlash','bHue','bKal','tOn','lOn','tBeat','tSize','tAnim','tCol','tDepth','tSpd','oP','oS','oF','oK','oN','oR','ovI','cOn','cMode','cFit','cOp','cSc','cX','cY','cRot','cSpd','cKey','cHue','cBeat'];
+const SK=['cnOn','cnAll','cnFr','cnVig','cnGr','cnFl','cnBm','cnLz','cnLd','cnCa','cnLk','cnI','cnHue','cnSpd','x','mode','tt','tb','kal','mir','rot','zoom','warp','rgb','pix','fb','hue','sat','inv','clip','hu','sp','lv','re','bZoom','bFlash','bHue','bKal','tOn','lOn','tBeat','tSize','tAnim','tCol','tDepth','tSpd','oP','oS','oF','oK','oN','oR','ovI','cOn','cMode','cFit','cOp','cSc','cX','cY','cRot','cSpd','cKey','cHue','cBeat'];
 let scenes=[];try{scenes=JSON.parse(localStorage.getItem('mixdeck-vj-scenes')||'[]')}catch(_){}
 let saving=false;
 function renderScenes(){$('scenes').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<button id="sc${i}" data-midi data-s="${i}" class="${scenes[i]?'has':''}" title="F${i+1}">${i+1}</button>`).join('')}
@@ -1227,6 +1293,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e
   else if(c==='ArrowRight'){e.preventDefault();cut(Math.min(1,S.x+(sh?.01:.05)))}
   else if(c==='ArrowUp'){e.preventDefault();setMaster(S.master+.05)}
   else if(c==='ArrowDown'){e.preventDefault();setMaster(S.master-.05)}
+  else if(sh&&c==='KeyC')tgl('cnOn','Sinematik');
   else if(c==='KeyZ')cut(0);else if(c==='KeyX')cut(.5);else if(c==='KeyC')cut(1);
   else if((c==='Enter'&&!e.target.matches('button'))||c==='KeyA'){e.preventDefault();startTrans()}
   else if(c==='KeyB')cycleSel('mode',sh?-1:1);
@@ -1297,7 +1364,7 @@ window.MixMotion={send:m=>linkRecv({app:'mixdeck-api',...m}),state:()=>JSON.pars
 
 /* ---------- Phone remote (WebRTC via PeerJS) ---------- */
 const PEER_JS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',QR_JS='https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js';
-const RFX=['kal','fb','zoom','rot','warp','rgb','pix','hue','sat','master'],RTG=['mir','inv','bZoom','bFlash','bHue','bKal','bClip','bFade','quant','tOn','lOn','tBeat','oP','oS','oF','oK','oN','oR','cOn'];
+const RFX=['kal','fb','zoom','rot','warp','rgb','pix','hue','sat','master'],RTG=['mir','inv','bZoom','bFlash','bHue','bKal','bClip','bFade','quant','tOn','lOn','tBeat','oP','oS','oF','oK','oN','oR','cOn','cnOn'];
 let peer=null,rconns=[];
 function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function remoteId(fresh){let id=null;try{id=localStorage.getItem('mixmotion-remote-id')}catch(_){}
@@ -1354,7 +1421,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const host='mixmotion-'+location.hash.slice(8).replace(/[^a-z0-9]/g,'').slice(0,10);
 const FX=[['kal','Kaleido',0,12,1],['fb','Feedback',0,.96,.01],['zoom','Zoom',.5,2.5,.01],['rot','Putar',-1,1,.01],['warp','Warp',0,1,.01],['rgb','RGB',0,1,.01],['pix','Piksel',0,1,.01],['hue','Hue',0,1,.005],['sat','Saturasi',0,2,.01],['master','Master',0,1.5,.01]];
-const TG=[['bZoom','Denyut'],['bFlash','Kilat'],['bHue','Warna'],['bKal','Kaleido'],['bClip','Auto klip'],['bFade','Auto fade'],['quant','Kuantisasi'],['mir','Cermin'],['inv','Invert'],['oP','Partikel'],['oS','Asap'],['oF','Api'],['oK','Percikan'],['oN','Salju'],['oR','Hujan'],['tOn','Teks'],['lOn','Logo'],['tBeat','Kedip teks'],['cOn','Overlay custom']];
+const TG=[['cnOn','Sinematik'],['bZoom','Denyut'],['bFlash','Kilat'],['bHue','Warna'],['bKal','Kaleido'],['bClip','Auto klip'],['bFade','Auto fade'],['quant','Kuantisasi'],['mir','Cermin'],['inv','Invert'],['oP','Partikel'],['oS','Asap'],['oF','Api'],['oK','Percikan'],['oN','Salju'],['oR','Hujan'],['tOn','Teks'],['lOn','Logo'],['tBeat','Kedip teks'],['cOn','Overlay custom']];
 document.getElementById('app').remove();document.body.classList.add('rm');document.title='MixMotion Remote';
 const R=$('rmt');R.hidden=false;
 R.innerHTML=`<header class="rh"><span class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3346'/%3E%3Cpath d='M13 46V19l19 17 19-17v27' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 54h48' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="" width="24" height="24">MIXMOTION<i>REMOTE</i></span><span id="rDot"></span><span id="rBpm">—</span></header>
