@@ -7,7 +7,10 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 ## Fitur
 
 - Dua deck (A/B) dengan crossfader, 5 mode blend, dan transisi Fade, Wipe, Dissolve dan Iris yang durasinya mengikuti beat (1–16 beat).
-- 9 generator visual bawaan, ditambah video, gambar dan kamera milikmu sendiri (seret file ke deck).
+- 9 generator visual bawaan di bank klip tiap deck.
+- **Library media:** impor video, gambar atau kamera dari komputer (+ MEDIA, CAM, Shift+L, atau seret file ke Library). Dari Library, media dikirim ke deck A, deck B atau program tambahan (tombol A, B, P1, P2 … saat kursor di atas media), atau diseret ke deck. Label kecil di tiap media menunjukkan di mana media itu sedang dipakai.
+- **Pengaturan media (⚙ / klik dua kali):** LOOP, MUTE (suara video), timeline dengan putar/jeda dan geser posisi, serta crop (seret kotak kuning atau atur Kiri/Atas/Lebar/Tinggi). Timeline video juga tampil di bawah preview deck A dan B, dan bisa diklik untuk pindah posisi.
+- **Multi program (PROGRAM, Shift+P):** selain Program master (mix A/B dengan efek), kamu bisa membuat sampai 8 program tambahan, masing-masing dengan sumber sendiri (generator atau media Library), kecepatan, warna, reaksi audio, dan opsi ikut efek master. Setiap program bisa dipilih sebagai sumber output di DISPLAY.
 - Efek master: kaleidoskop, feedback, zoom, putar, warp, RGB split, piksel, hue, saturasi, cermin, invert, strobo dan blackout.
 - Deteksi beat dari file musik atau mikrofon/line-in: onset detection (spectral flux), estimasi BPM, dan phase lock ke clock. Ada juga TAP, ÷2, ×2, SYNC dan LOCK.
 - Beat FX: denyut, kilat, lompat warna, kaleido per bar, auto klip, auto fade, dan kuantisasi klip.
@@ -54,6 +57,8 @@ Remote memakai server sinyal publik PeerJS dan library dari jsDelivr, jadi kompu
 | Shift+8 | Ganti gerakan teks & logo |
 | Shift+9 | Matikan semua overlay |
 | Shift+0 | Tampilkan/sembunyikan overlay custom |
+| Shift+L | Impor media ke Library |
+| Shift+P | Panel program output |
 | Shift+1–7 | Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi |
 | F1–F8 / Shift+F1–F8 | Panggil / simpan scene |
 | D / Shift+D | Panel multi-display / buka semua output |
