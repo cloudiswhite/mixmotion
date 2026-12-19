@@ -11,7 +11,9 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - Efek master: kaleidoskop, feedback, zoom, putar, warp, RGB split, piksel, hue, saturasi, cermin, invert, strobo dan blackout.
 - Deteksi beat dari file musik atau mikrofon/line-in: onset detection (spectral flux), estimasi BPM, dan phase lock ke clock. Ada juga TAP, ÷2, ×2, SYNC dan LOCK.
 - Beat FX: denyut, kilat, lompat warna, kaleido per bar, auto klip, auto fade, dan kuantisasi klip.
-- Lapisan teks, 8 scene (F1–F8), MIDI learn, dan rekam ke WebM.
+- **Teks & logo 3D:** unggah logo (tersimpan di browser) dan/atau ketik teks. Keduanya tampil sebagai judul dengan kedalaman 3D (extrude), gerakan Diam, Putar 3D, Goyang 3D, Spin, Denyut, Melayang atau Glitch, warna Asli, Pelangi, Ikut hue, Emas atau Neon (glow), serta bisa berkedip mengikuti beat.
+- **Overlay:** partikel, asap, api, percikan, salju dan hujan di atas semua visual. Bisa digabung, intensitasnya diatur, dan bereaksi pada musik.
+- 8 scene (F1–F8), MIDI learn, dan rekam ke WebM.
 - **Multi-display (DISPLAY):** satu output per layar atau proyektor. Layar yang terhubung terdeteksi otomatis (Chrome/Edge). Area tiap output bisa diatur dengan seret kotak di peta, dan ada preset Duplikat, Bentang ↔ dan Bentang ↕. Tersedia mode skala Regang, Pas atau Penuh, balik horizontal/vertikal, kecerahan per output, dan pola uji. Tiap output bisa memilih **sumber** sendiri: Program, Deck A, Deck B, Deck A + efek, atau Deck B + efek. Jadi tiap layar bisa menampilkan gambar yang berbeda. Resolusi **Span** mengikuti total ukuran semua layar.
 - **Remote HP (REMOTE):** scan QR, lalu kendalikan crossfader, klip, efek, beat FX, scene, strobo dan blackout dari HP. Ada juga preview video opsional. Koneksinya peer-to-peer lewat WebRTC (PeerJS), jadi tidak perlu server sendiri.
 - Kalau dibuka langsung di HP, muncul pemberitahuan bahwa MixMotion khusus desktop/laptop, beserta petunjuk memakai REMOTE.
@@ -47,7 +49,9 @@ Remote memakai server sinyal publik PeerJS dan library dari jsDelivr, jadi kompu
 | M / N | Cermin / invert |
 | ↑ ↓ | Kecerahan master |
 | 0 | Reset efek |
-| G | Teks tampil / sembunyi |
+| G / Shift+G | Teks / logo tampil |
+| Shift+8 | Ganti gerakan teks & logo |
+| Shift+9 | Matikan semua overlay |
 | Shift+1–7 | Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi |
 | F1–F8 / Shift+F1–F8 | Panggil / simpan scene |
 | D / Shift+D | Panel multi-display / buka semua output |
