@@ -11,7 +11,10 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - Efek master: kaleidoskop, feedback, zoom, putar, warp, RGB split, piksel, hue, saturasi, cermin, invert, strobo dan blackout.
 - Deteksi beat dari file musik atau mikrofon/line-in: onset detection (spectral flux), estimasi BPM, dan phase lock ke clock. Ada juga TAP, ÷2, ×2, SYNC dan LOCK.
 - Beat FX: denyut, kilat, lompat warna, kaleido per bar, auto klip, auto fade, dan kuantisasi klip.
-- Lapisan teks, 8 scene (F1–F8), MIDI learn, output kedua untuk proyektor, dan rekam ke WebM.
+- Lapisan teks, 8 scene (F1–F8), MIDI learn, dan rekam ke WebM.
+- **Multi-display (DISPLAY):** satu output per layar atau proyektor. Layar yang terhubung terdeteksi otomatis (Chrome/Edge). Area tiap output bisa diatur dengan seret kotak di peta, dan ada preset Duplikat, Bentang ↔ dan Bentang ↕. Tersedia mode skala Regang, Pas atau Penuh, balik horizontal/vertikal, kecerahan per output, dan pola uji. Resolusi **Span** mengikuti total ukuran semua layar.
+- **Remote HP (REMOTE):** scan QR, lalu kendalikan crossfader, klip, efek, beat FX, scene, strobo dan blackout dari HP. Ada juga preview video opsional. Koneksinya peer-to-peer lewat WebRTC (PeerJS), jadi tidak perlu server sendiri.
+- Saat dibuka, kedua deck berisi klip **Hitam**, jadi output gelap sampai kamu memilih klip.
 - Resolusi otomatis mengikuti layar (atau 540p/720p/1080p). Kualitas render otomatis turun bila FPS turun, supaya tetap lancar di laptop biasa.
 
 ## Menjalankan
@@ -19,7 +22,9 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - **Lokal:** buka `index.html` di Chrome atau Edge.
 - **GitHub Pages:** buka Settings → Pages, pilih branch `main` dan folder `/ (root)`, lalu buka URL yang diberikan.
 
-Kamera, mikrofon, MIDI dan jendela output butuh halaman yang dibuka langsung, atau dihosting lewat HTTPS seperti GitHub Pages. Fitur ini tidak jalan di dalam iframe yang dibatasi.
+Kamera, mikrofon, MIDI, DISPLAY dan REMOTE butuh halaman yang dibuka langsung, atau dihosting lewat HTTPS seperti GitHub Pages. Untuk remote HP, pakai GitHub Pages (atau hosting HTTPS lain) supaya link di QR bisa dibuka dari HP. Remote dan multi-display tidak jalan di dalam iframe yang dibatasi.
+
+Remote memakai server sinyal publik PeerJS dan library dari jsDelivr, jadi komputer dan HP perlu internet. Di jaringan yang sangat ketat (tanpa TURN), koneksi peer-to-peer bisa gagal.
 
 ## Pintasan keyboard
 
