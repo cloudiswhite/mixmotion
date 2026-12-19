@@ -207,6 +207,9 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 #mv{display:none;background:#000}#mon.mvon #mv{display:block}#mon.mvon #tagL{display:none}
 #mvB{position:absolute;right:8px;bottom:8px;height:26px;font-size:13px;padding:0 8px;z-index:2;background:rgba(20,22,26,.85)}
 #mvB[aria-pressed=true]{background:#e8ebef;color:#0b0c0e}#mon:fullscreen #mvB{display:none}
+#mvBtns{position:absolute;inset:0;pointer-events:none;display:none;z-index:2}#mon.mvon #mvBtns{display:block}
+#mvBtns button{position:absolute;pointer-events:auto;height:22px;font-size:12px;padding:0 7px;transform:translateX(-100%);background:rgba(20,22,26,.88)}
+#mvBtns button[aria-pressed=true]{background:var(--live);border-color:var(--live);color:#fff}
 </style>
 </head>
 <body>
@@ -237,7 +240,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </section>
 
 <section id="center">
-  <div id="mon"><canvas id="out"></canvas><canvas id="mv"></canvas><button id="mvB" aria-pressed="false" title="Multiview: lihat master dan semua program sekaligus, beserta display yang memakainya (Shift+M)">MULTIVIEW</button><span class="tag" id="tagL">PROGRAM 1280×720</span><span class="tag" id="fps">60 FPS</span><span class="tag" id="tagR">● REC 00:00</span><div id="msg"></div></div>
+  <div id="mon"><canvas id="out"></canvas><canvas id="mv"></canvas><button id="mvB" aria-pressed="false" title="Multiview: lihat master dan semua program sekaligus, beserta display yang memakainya (Shift+M)">MULTIVIEW</button><div id="mvBtns"></div><span class="tag" id="tagL">PROGRAM 1280×720</span><span class="tag" id="fps">60 FPS</span><span class="tag" id="tagR">● REC 00:00</span><div id="msg"></div></div>
   <div class="pan" id="mix">
     <div class="xrow"><button id="cutA" data-midi title="Cut ke A (Z)">A</button><input type="range" id="x" data-k="x" data-midi min="0" max="1" step="0.001" aria-label="Crossfader"><button id="cutB" data-midi title="Cut ke B (C)">B</button></div>
     <div class="xrow">
@@ -300,7 +303,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
     <dt>V</dt><dd>Ganti jenis transisi</dd><dt>Shift+V</dt><dd>Ganti durasi transisi</dd>
     <dt>Spasi</dt><dd>Tap tempo</dd><dt>[ / ]</dt><dd>BPM −1 / +1 (Shift = 0.1)</dd>
     <dt>\</dt><dd>SYNC, ketukan berikut jadi 1</dd><dt>L</dt><dd>Lock BPM</dd>
-    <dt>S (tahan)</dt><dd>Strobo</dd><dt>K</dt><dd>Blackout</dd>
+    <dt>S (tahan)</dt><dd>Strobo</dd><dt>K</dt><dd>Blackout semua display</dd>
     <dt>M / N</dt><dd>Cermin / invert</dd><dt>↑ ↓</dt><dd>Kecerahan master</dd>
     <dt>0</dt><dd>Reset efek</dd><dt>G / Shift+G</dt><dd>Tampilkan teks / logo</dd>
     <dt>Shift+M</dt><dd>Multiview di monitor tengah</dd><dt>Shift+L</dt><dd>Impor media ke Library</dd><dt>Shift+P</dt><dd>Panel program output</dd>
@@ -840,7 +843,7 @@ function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.m
     /* deck + master effects, no feedback: composite again straight into the canvas */
     for(const [k,xv] of[['afx',0],['bfx',1]])if(need[k]){U1(pr,'x',xv);U1(pr,'fb',0);U1(pr,'mode',0);U1(pr,'tt',0);gl.drawArrays(gl.TRIANGLES,0,3);drawOuts(k)}
     for(const [k,d] of[['a',0],['b',1]])if(need[k]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[d].t);gl.drawArrays(gl.TRIANGLES,0,3);drawOuts(k)}
-    for(const p of PROGS)if(need['p'+p.id]){renderProg(p,W,H);drawOuts('p'+p.id)}}
+    for(const p of PROGS)if(need['p'+p.id]){if(!p.blk&&!S.black)renderProg(p,W,H);drawOuts('p'+p.id)}}
   /* deck previews: drawn small into the canvas, copied to 2D, then overwritten by the program (no GPU readback) */
   if(fr%3===0&&!document.fullscreenElement)for(const d of[0,1]){gl.viewport(0,0,PW,PH);
     if(vis[d]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[d].t);gl.drawArrays(gl.TRIANGLES,0,3)}else drawDeck(d);
@@ -927,13 +930,14 @@ $('cff').innerHTML=fd('cOp','Opacity',0,1,.01,'f-cOp')+fd('cSc','Ukuran',.05,3,.
 /* ---------- Programs: extra outputs with their own source ---------- */
 let progSeq=1,lastVals=null;const prgEl=$('prg'),pvM=$('pvM').getContext('2d');
 function mkProg(o){const g=CLIPS[o.gen|0];return{id:Math.max(1,o.id|0),name:String(o.name||'Program').slice(0,24),src:g&&g.type==='gen'?g:CLIPS[0],
-  sp:isFinite(+o.sp)?+o.sp:1,hu:+o.hu||0,re:isFinite(+o.re)?+o.re:1,fx:o.fx?1:0,t:0,fbo:null,ff:-1,ctx:null}}
+  sp:isFinite(+o.sp)?+o.sp:1,hu:+o.hu||0,re:isFinite(+o.re)?+o.re:1,fx:o.fx?1:0,blk:0,t:0,fbo:null,ff:-1,ctx:null}}
 try{JSON.parse(localStorage.getItem('mixmotion-progs')||'[]').slice(0,8).forEach(o=>PROGS.push(mkProg(o)))}catch(_){}
 progSeq=PROGS.reduce((m,p)=>Math.max(m,p.id),0)+1;
 function saveProgs(){try{localStorage.setItem('mixmotion-progs',JSON.stringify(PROGS.map(p=>({id:p.id,name:p.name,gen:p.src.type==='gen'?CLIPS.indexOf(p.src):0,sp:p.sp,hu:p.hu,re:p.re,fx:p.fx}))))}catch(_){}}
 const pShort=p=>'P'+(PROGS.indexOf(p)+1);
 function addProg(){if(PROGS.length>=8){toast('Maksimal 8 program tambahan');return}const p=mkProg({id:progSeq++,name:'Program '+(PROGS.length+1)});PROGS.push(p);saveProgs();renderProgs();renderLib();renderDisp();return p}
 function delProg(i){const p=PROGS[i];if(!p)return;delFbo(p.fbo);PROGS.splice(i,1);OUTS.forEach(o=>{if(o.src==='p'+p.id)o.src='pgm'});saveOuts();saveProgs();syncPlay();renderProgs();renderLib();renderDisp()}
+function progBlk(p,v){p.blk=v==null?(p.blk?0:1):v;prgEl.querySelector(`.prow[data-p="${PROGS.indexOf(p)}"] [data-pa=blk]`)?.setAttribute('aria-pressed',!!p.blk);mvSig='';toast(`${pShort(p)} · ${p.name}: ${p.blk?'HITAM':'tampil'}`,1200)}
 function setProgSrc(p,c){if(!p||!c)return;p.src=c;trig(c);syncPlay();saveProgs();renderProgs();renderLib();toast(`${pShort(p)} · ${p.name}: ${c.name}`,1500)}
 function openPrg(){$('pvM').width=PW;$('pvM').height=PH;prgEl.classList.add('show');renderProgs()}
 function renderProgs(){if(!prgEl.classList.contains('show'))return;
@@ -942,7 +946,7 @@ function renderProgs(){if(!prgEl.classList.contains('show'))return;
     <label>Nama (${pShort(p)})<input type="text" data-pf="name" maxlength="24" value="${esc(p.name)}"></label>
     <label>Sumber<select data-pf="src">${CLIPS.map((c,j)=>`<option value="${j}"${c===p.src?' selected':''}>${c.type==='gen'?'':'▸ '}${esc(c.name)}</option>`).join('')}</select></label>
     ${rng('sp','Kecepatan',0,3,p.sp)}${rng('hu','Warna',0,1,p.hu)}${rng('re','Reaksi audio',0,2,p.re)}
-    <div class="acts"><button data-pa="fx" aria-pressed="${!!p.fx}" title="Ikut efek master">EFEK MASTER</button><button data-pa="del" title="Hapus program">✕</button></div></div>`).join('')
+    <div class="acts"><button data-pa="blk" class="red" aria-pressed="${!!p.blk}" title="Hitamkan semua display yang memakai program ini">HITAM</button><button data-pa="fx" aria-pressed="${!!p.fx}" title="Ikut efek master">EFEK MASTER</button><button data-pa="del" title="Hapus program">✕</button></div></div>`).join('')
     :'<p class="note" style="margin-bottom:8px">Belum ada program tambahan. Tekan + PROGRAM untuk membuat satu.</p>';
   $('plist').querySelectorAll('.prow').forEach(r=>{PROGS[+r.dataset.p].ctx=r.querySelector('canvas').getContext('2d')});
   $('plist').querySelectorAll('input[type=range]').forEach(fill)}
@@ -952,7 +956,7 @@ $('plist').addEventListener('input',e=>{const r=e.target.closest('[data-p]'),k=e
   if(k==='name'){p.name=e.target.value.slice(0,24)||'Program';renderLib()}else{p[k]=+e.target.value;fill(e.target)}saveProgs()});
 $('plist').addEventListener('change',e=>{const r=e.target.closest('[data-p]');if(r&&e.target.dataset.pf==='src')setProgSrc(PROGS[+r.dataset.p],CLIPS[+e.target.value])});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pa]'),r=e.target.closest('[data-p]');if(!b||!r)return;const i=+r.dataset.p,p=PROGS[i];
-  if(b.dataset.pa==='del')delProg(i);else{p.fx=p.fx?0:1;b.setAttribute('aria-pressed',!!p.fx);saveProgs()}});
+  if(b.dataset.pa==='del')delProg(i);else if(b.dataset.pa==='blk')progBlk(p);else{p.fx=p.fx?0:1;b.setAttribute('aria-pressed',!!p.fx);saveProgs()}});
 
 /* ---------- Library ---------- */
 let libSel=null,medC=null,libBars=[],mDrag=false;
@@ -1011,7 +1015,14 @@ function mvLayout(){const d=Math.min(devicePixelRatio||1,2)*UIZ,cw=Math.max(2,Ma
   const {cols,rows,tw}=best,th=tw/ar,ox=(cw-cols*(tw+g)+g)/2,oy=(ch-rows*(th+g)+g)/2;
   T.forEach((t,i)=>{const c=i%cols,r=Math.floor(i/cols);t.x=ox+c*(tw+g);t.y=oy+r*(th+g);t.w=tw;t.h=th});mvT=T;
   mvX.fillStyle='#000';mvX.fillRect(0,0,cw,ch)}
-function mvLabels(){const d=mvS,fs=Math.round(13*d),pad=4*d;mvX.textBaseline='top';
+let mvSig='';
+function mvButtons(){const sig=mvT.map(t=>t.k+':'+Math.round(t.x)+','+Math.round(t.y)+','+Math.round(t.w)+(t.p?.blk?'b':'')).join('|');if(sig===mvSig)return;mvSig=sig;
+  $('mvBtns').innerHTML=mvT.filter(t=>t.p).map(t=>`<button data-pb="${t.p.id}" aria-pressed="${!!t.p.blk}" style="left:${(t.x+t.w)/mvS-6}px;top:${(t.y+t.h)/mvS-28}px" title="Hitamkan display ${esc(t.p.name)}">HITAM</button>`).join('')}
+$('mvBtns').addEventListener('click',e=>{const b=e.target.closest('[data-pb]');if(!b)return;e.stopPropagation();const p=PROGS.find(q=>q.id===+b.dataset.pb);if(p)progBlk(p)});
+$('mvBtns').addEventListener('dblclick',e=>e.stopPropagation());
+function mvLabels(){const d=mvS,fs=Math.round(13*d),pad=4*d;mvX.textBaseline='top';mvButtons();
+  for(const t of mvT){const bk=S.black||t.p?.blk;if(!bk)continue;mvX.fillStyle='rgba(0,0,0,.78)';mvX.fillRect(t.x,t.y,t.w,t.h);
+    mvX.font=`700 ${Math.round(Math.min(t.h*.16,30*d))}px "Barlow Semi Condensed",sans-serif`;mvX.textAlign='center';mvX.fillStyle='#ff3346';mvX.fillText(S.black?'BLACKOUT':'HITAM',t.x+t.w/2,t.y+t.h/2-Math.min(t.h*.08,15*d));mvX.textAlign='left'}
   for(const t of mvT){const outs=OUTS.filter(o=>mvKey(o.src)===t.k),live=t.k==='pgm'||(t.d===0&&S.x<.999)||(t.d===1&&S.x>.001);
     mvX.lineWidth=Math.max(1,(t.k==='pgm'?3:2)*d);mvX.strokeStyle=t.col;mvX.globalAlpha=t.k==='pgm'||live&&t.d!=null?1:.7;mvX.strokeRect(t.x+mvX.lineWidth/2,t.y+mvX.lineWidth/2,t.w-mvX.lineWidth,t.h-mvX.lineWidth);mvX.globalAlpha=1;
     mvX.font=`700 ${fs}px "Barlow Semi Condensed",sans-serif`;const lab=(t.d!=null&&live?'● ':'')+t.n,lw=Math.min(t.w-2*pad,mvX.measureText(lab).width+2*pad);
@@ -1108,6 +1119,7 @@ function drawOuts(src){for(const o of OUTS){const w=o.win;if(!w||o.src!==src)con
   const r=w.devicePixelRatio||1,dw=Math.max(1,Math.round(w.innerWidth*r)),dh=Math.max(1,Math.round(w.innerHeight*r)),c=o.cv,g=o.ctx;
   if(c.width!==dw||c.height!==dh){c.width=dw;c.height=dh}
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,dw,dh);
+  if(S.black||PROGS.find(p=>'p'+p.id===o.src)?.blk)continue;
   if(o.test){testPat(g,dw,dh,o);continue}
   let sx=o.crop[0]*W,sy=o.crop[1]*H,sw=Math.max(1,o.crop[2]*W),sh=Math.max(1,o.crop[3]*H),dx=0,dy=0,ww=dw,hh=dh;
   if(o.fit==='fit'){const k=Math.min(dw/sw,dh/sh);ww=sw*k;hh=sh*k;dx=(dw-ww)/2;dy=(dh-hh)/2}
