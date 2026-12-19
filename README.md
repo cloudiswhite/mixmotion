@@ -22,7 +22,9 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - **Remote HP (REMOTE):** scan QR, lalu kendalikan crossfader, klip, efek, beat FX, scene, strobo dan blackout dari HP. Ada juga preview video opsional. Koneksinya peer-to-peer lewat WebRTC (PeerJS), jadi tidak perlu server sendiri.
 - Kalau dibuka langsung di HP, muncul pemberitahuan bahwa MixMotion khusus desktop/laptop, beserta petunjuk memakai REMOTE.
 - Saat dibuka, kedua deck berisi klip **Hitam**, jadi output gelap sampai kamu memilih klip.
-- Resolusi otomatis mengikuti layar (atau 540p/720p/1080p). Kualitas render otomatis turun bila FPS turun, supaya tetap lancar di laptop biasa.
+- **Dukungan 4K:** resolusi Auto mengikuti layar sampai 4K (3840×2160), atau pilih 4K/1440p/1080p/720p/540p. Bila FPS turun, kualitas render deck turun dulu, lalu resolusi auto turun bertahap. Span multi-display bisa sampai ±8 MP. Tekstur teks/logo 3D otomatis jadi 2048 px di resolusi tinggi.
+- **Skala tampilan:** UI otomatis membesar di layar 1440p (125%) dan 4K (200%), atau atur manual di panel bantuan (H).
+- **Siap dipakai live:** label LIVE/PREVIEW di tiap deck menunjukkan deck mana yang sedang tampil di program; BLACKOUT darurat ada di samping AUTO; layar tidak tidur selama aplikasi dipakai (Wake Lock); browser meminta konfirmasi sebelum tab ditutup saat ada output, rekaman atau media terbuka.
 
 ## Menjalankan
 
