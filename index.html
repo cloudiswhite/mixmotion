@@ -201,6 +201,9 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 #t-black{min-width:96px}
 #mix{flex:none}
 @media(max-width:1500px){.brand i{display:none}}
+.li .tags em{opacity:.55}.li .tags em.on{opacity:1;box-shadow:0 0 0 1px #fff}
+.clip.med b::before{content:"▸ ";color:var(--ac)}
+.clip.new{animation:flashIn .9s}@keyframes flashIn{0%{border-color:#fff;filter:brightness(1.8)}100%{filter:none}}
 </style>
 </head>
 <body>
@@ -242,7 +245,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
       <button data-t="black" data-midi id="t-black" class="red" title="Blackout darurat (K)">BLACKOUT</button><button id="auto" data-midi title="Transisi otomatis (Enter)">AUTO</button>
     </div>
   </div>
-  <div class="pan" id="libp"><div class="ph2"><h2>Library</h2><span class="note" id="libInfo">Arahkan kursor ke media lalu pilih A, B atau program, atau seret ke deck.</span><label class="btn" for="mf" title="Impor video atau gambar dari komputer (Shift+L)">+ MEDIA</label><button id="libCam" title="Tambah kamera ke library">CAM</button><button id="progB" title="Program output tambahan (Shift+P)">PROGRAM</button></div>
+  <div class="pan" id="libp"><div class="ph2"><h2>Library</h2><span class="note" id="libInfo">Arahkan kursor ke media: +A/+B memasukkan ke list deck, P1/P2… langsung ke program. Bisa juga diseret ke deck.</span><label class="btn" for="mf" title="Impor video atau gambar dari komputer (Shift+L)">+ MEDIA</label><button id="libCam" title="Tambah kamera ke library">CAM</button><button id="progB" title="Program output tambahan (Shift+P)">PROGRAM</button></div>
     <div id="lib"></div></div>
 </section>
 
@@ -260,7 +263,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
     <div class="btns"><button data-t="mir" data-midi id="t-mir">CERMIN</button><button data-t="inv" data-midi id="t-inv">INVERT</button><button id="strobe" data-midi class="red" title="Tahan (S)">STROBO</button></div></div></div>
   <div class="pan"><div class="ph2"><h2>Beat FX</h2></div>
     <div class="body"><div class="btns">
-      <button data-t="bZoom" data-midi id="t-bZoom">DENYUT</button><button data-t="bFlash" data-midi id="t-bFlash">KILAT</button><button data-t="bHue" data-midi id="t-bHue">WARNA</button>
+      <button data-t="bZoom" data-midi id="t-bZoom" title="Denyut mengikuti beat di semua visual. Matikan agar visual tidak berdenyut (Shift+1)">DENYUT</button><button data-t="bFlash" data-midi id="t-bFlash">KILAT</button><button data-t="bHue" data-midi id="t-bHue">WARNA</button>
       <button data-t="bKal" data-midi id="t-bKal">KALEIDO</button><button data-t="bClip" data-midi id="t-bClip" title="Ganti klip deck tersembunyi tiap 8 beat">AUTO KLIP</button><button data-t="bFade" data-midi id="t-bFade" title="Transisi otomatis tiap 16 beat">AUTO FADE</button>
       <button data-t="quant" data-midi id="t-quant" title="Klip berganti tepat di ketukan berikutnya">KUANTISASI</button></div></div></div>
   <div class="pan"><div class="ph2"><h2>Audio</h2><div class="sp"></div><label class="btn" for="af">FILE</label><button id="play" disabled title="Putar / jeda musik" style="min-width:34px">▶</button><button id="mic">MIC</button></div>
@@ -361,7 +364,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </div></div>
 
 <div id="med" class="modal" role="dialog" aria-modal="true" aria-labelledby="medT"><div>
-  <div class="mhead"><h3 id="medT">Media</h3><button data-ma="a" style="color:var(--a)">KE DECK A</button><button data-ma="b" style="color:var(--b)">KE DECK B</button><span id="medP" style="display:contents"></span><button data-ma="del" title="Hapus dari library">HAPUS</button><button id="medX">TUTUP</button></div>
+  <div class="mhead"><h3 id="medT">Media</h3><button data-ma="a" style="color:var(--a)">+ LIST A</button><button data-ma="b" style="color:var(--b)">+ LIST B</button><span id="medP" style="display:contents"></span><button data-ma="del" title="Hapus dari library">HAPUS</button><button id="medX">TUTUP</button></div>
   <div class="medb">
     <div class="medv" id="medV"><canvas id="medC" width="480" height="270"></canvas><div id="medR"><i></i></div></div>
     <div>
@@ -663,10 +666,14 @@ document.fonts?.ready.then(drawText);
 /* ---------- Clips ---------- */
 const CLIPS=GENS.map(g=>({...g,type:'gen'})),PROGS=[];
 const KB='QWERTYUIO',pend=[null,null];
+/* a deck list holds the generators plus the library media added to that deck (or now playing on it) */
+function bankOf(d){const r=[];CLIPS.forEach((c,i)=>{if(c.type==='gen'||c.dk?.[d]||S.clip[d]===i)r.push(i)});return r}
+function toDeck(c,d){if(!c||c.type==='gen')return;c.dk??=[0,0];if(c.dk[d]){toast(`${c.name} sudah ada di list deck ${'AB'[d]}`,1500);return}c.dk[d]=1;renderClips();remoteSync(1);
+  toast(`${c.name} masuk list deck ${'AB'[d]}`,1500);const el=$('clips'+d).querySelector(`[data-i="${CLIPS.indexOf(c)}"]`);el?.scrollIntoView({block:'nearest'});el?.classList.add('new');setTimeout(()=>el?.classList.remove('new'),900)}
 function renderClips(){for(const d of[0,1]){
-  $('clips'+d).innerHTML=CLIPS.map((c,i)=>c.type!=='gen'?'':`<button class="clip${pend[d]===i?' pend':''}" id="c${d}-${i}" data-midi data-d="${d}" data-i="${i}" aria-pressed="${S.clip[d]===i}" title="${esc(c.name)}"><span class="sw" style="background:${c.sw}"></span><b>${esc(c.name)}</b>${i<9?`<kbd>${d?KB[i]:i+1}</kbd>`:''}</button>`).join('');
+  $('clips'+d).innerHTML=bankOf(d).map((i,n)=>{const c=CLIPS[i];return`<button class="clip${pend[d]===i?' pend':''}${c.type!=='gen'?' med':''}" id="c${d}-${i}" data-midi data-d="${d}" data-i="${i}" aria-pressed="${S.clip[d]===i}" title="${esc(c.name)}${c.type!=='gen'?' · klik kanan untuk keluarkan dari list':''}"><span class="sw" style="background:${c.sw}"></span><b>${esc(c.name)}</b>${n<9?`<kbd>${d?KB[n]:n+1}</kbd>`:''}</button>`}).join('');
   $('cn'+d).textContent=(CLIPS[S.clip[d]]||CLIPS[0]).name}renderLib()}
-function launch(d,i){if(i<0||i>=CLIPS.length)return;if(S.quant){pend[d]=i;renderClips();return}pick(d,i)}
+function launch(d,i){if(i==null||i<0||i>=CLIPS.length)return;if(S.quant){pend[d]=i;renderClips();return}pick(d,i)}
 function pick(d,i){if(i<0||i>=CLIPS.length)return;S.clip[d]=i;pend[d]=null;trig(CLIPS[i]);syncPlay();renderClips();linkState()}
 /* a video that ended without loop starts again when it is sent to a deck or program */
 function trig(c){if(c?.type==='video'&&!c.cam){const v=c.el;if(v.ended||(!v.loop&&v.duration&&v.currentTime>=v.duration-.05))v.currentTime=0;c.hold=0}}
@@ -676,9 +683,10 @@ function syncPlay(){const used=new Set([CLIPS[S.clip[0]],CLIPS[S.clip[1]],...PRO
 for(const d of[0,1]){const dk=$('deck'+d);
   dk.addEventListener('click',e=>{if(document.body.classList.contains('learn'))return;const b=e.target.closest('.clip');if(b){launch(d,+b.dataset.i);return}
 });
-  dk.addEventListener('contextmenu',e=>{const b=e.target.closest('.clip');if(!b)return;const i=+b.dataset.i;if(CLIPS[i].type==='gen')return;e.preventDefault();removeClip(i)});
+  dk.addEventListener('contextmenu',e=>{const b=e.target.closest('.clip');if(!b)return;const i=+b.dataset.i,c=CLIPS[i];if(c.type==='gen')return;e.preventDefault();
+    if(S.clip[d]===i){toast('Sedang tayang di deck '+'AB'[d]+'. Pilih klip lain dulu, lalu keluarkan dari list.',3000);return}c.dk[d]=0;if(pend[d]===i)pend[d]=null;renderClips();remoteSync(1)});
   dk.addEventListener('dragover',e=>{e.preventDefault();dk.classList.add('drop')});dk.addEventListener('dragleave',()=>dk.classList.remove('drop'));
-  dk.addEventListener('drop',e=>{e.preventDefault();dk.classList.remove('drop');const li=e.dataTransfer.getData('text/x-mm-clip');if(li!==''&&!e.dataTransfer.files.length){pick(d,+li);return}
+  dk.addEventListener('drop',e=>{e.preventDefault();dk.classList.remove('drop');const li=e.dataTransfer.getData('text/x-mm-clip');if(li!==''&&!e.dataTransfer.files.length){toDeck(CLIPS[+li],d);return}
     [...e.dataTransfer.files].forEach((f,k)=>addMedia(f,k===0?d:-1))})}
 function removeClip(i){const c=CLIPS[i];if(!c||c.type==='gen')return;if(c.el){c.el.pause?.();if(c.cam)c.el.srcObject?.getTracks().forEach(t=>t.stop())}CLIPS.splice(i,1);
   if(c.tex)gl.deleteTexture(c.tex);if(c.url)URL.revokeObjectURL(c.url);if(libSel===c)libSel=null;if(medC===c)closeMed();
@@ -695,7 +703,7 @@ function addMedia(f,deck){const url=URL.createObjectURL(f),name=f.name.replace(/
      if(v.duration>.6){v.addEventListener('seeked',()=>{th();v.currentTime=0;renderLib()},{once:true});v.currentTime=Math.min(1.5,v.duration*.25)}},{once:true});
    v.onerror=()=>toast('Video tidak bisa diputar browser ini: '+f.name+'. Gunakan MP4 (H.264) atau WebM.')}
   else toast('Format tidak didukung: '+f.name)}
-function push(c,deck){CLIPS.push(c);renderClips();remoteSync(1);if(deck>=0)pick(deck,CLIPS.length-1);toast('Masuk library: '+c.name+(deck>=0?' → deck '+'AB'[deck]:''))}
+function push(c,deck){CLIPS.push(c);renderClips();remoteSync(1);c.dk=[0,0];if(deck>=0)c.dk[deck]=1;renderClips();toast('Masuk library: '+c.name+(deck>=0?' → list deck '+'AB'[deck]:''))}
 async function addCam(d){try{const st=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720}});
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=st;await v.play();
   push({type:'video',cam:1,name:'Kamera',el:v,w:v.videoWidth,h:v.videoHeight,crop:[0,0,1,1],sw:'linear-gradient(135deg,#2a2f37,#111)'},d)}catch(e){toast('Kamera '+BLOCK,6000)}}
@@ -723,7 +731,7 @@ function onBeat(t,n){beatN=n??beatN+1;beatEnv=1;if(S.bFlash)flashEnv=1;if(S.bHue
   $('bar').textContent=`${Math.floor(beatN/4)+1}.${p+1}`;
   for(const d of[0,1])if(pend[d]!=null)pick(d,pend[d]);
   if(S.bKal&&p===0)kalStep=[0,4,6,8,3][Math.floor(beatN/4)%5];
-  if(S.bClip&&beatN%8===0&&CLIPS.length>2){const d=S.x<.5?1:0;let i;do{i=1+Math.floor(Math.random()*(CLIPS.length-1))}while(i===S.clip[d]);pick(d,i)}
+  if(S.bClip&&beatN%8===0){const d=S.x<.5?1:0,bk=bankOf(d).filter(i=>i>0&&i!==S.clip[d]);if(bk.length)pick(d,bk[Math.floor(Math.random()*bk.length)])}
   if(S.bFade&&beatN%16===8)startTrans(t);
   if(S.lkSend)linkSend('beat',{n:p,bpm:+S.bpm});
   if(rconns.length)remSend({type:'beat',n:p})}
@@ -756,8 +764,8 @@ function audio(t,dt){let b,m,h;const live=an&&((audioEl&&!audioEl.paused)||micSr
     const agc=(k,v)=>{PK[k]=Math.max(v,PK[k]*Math.exp(-dt*.25),.06);return Math.min(1.5,(v/PK[k])**2*S.gain)};
     b=agc('b',band(1,7));m=agc('m',band(7,60));h=agc('h',band(60,300));
     for(let i=0;i<256;i++){const v=fq[i];fftData[i]=v>fftData[i]?v:fftData[i]*.88}}
-  else{b=beatEnv*.7;m=.25+.15*Math.sin(t*.7);h=beatEnv*.3;
-    for(let i=0;i<256;i++)fftData[i]=Math.min(255,255*(beatEnv*.8+.2)*Math.exp(-i/70)*(.55+.45*Math.sin(i*.35+t*3)))}
+  else{const be=S.bZoom?beatEnv:0;b=be*.7;m=.25+.15*Math.sin(t*.7);h=be*.3;
+    for(let i=0;i<256;i++)fftData[i]=Math.min(255,255*(be*.8+.2)*Math.exp(-i/70)*(.55+.45*Math.sin(i*.35+t*3)))}
   if(!linked&&t>=nextBeat){if(t-nextBeat>1)nextBeat=t;nextBeat+=60/S.bpm;onBeat(t)}
   const sn=linked?'LINK':live?'AUDIO':'CLOCK';if(sn!==srcName){srcName=sn;$('src').textContent=sn}
   L.b+=(b-L.b)*Math.min(1,dt*25);L.m+=(m-L.m)*Math.min(1,dt*15);L.h+=(h-L.h)*Math.min(1,dt*20);beatEnv*=Math.exp(-dt*6);flashEnv*=Math.exp(-dt*12);
@@ -787,7 +795,7 @@ function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
       if(c.cam?c.uf!==fr:v.currentTime!==c.lt){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);c.lt=v.currentTime;c.uf=fr;c.w=v.videoWidth||c.w;c.h=v.videoHeight||c.h}}}
     else if(!c.up){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c.el);c.up=1}
     const cr=c.crop||[0,0,1,1];gl.uniform1i(pr.u.src,1);gl.uniform2f(pr.u.sres,(c.w||16)*cr[2],(c.h||9)*cr[3]);if(pr.u.crop)gl.uniform4f(pr.u.crop,cr[0],cr[1],cr[2],cr[3]);U1(pr,'mir',c.cam?1:0)}
-  gl.uniform2f(pr.u.res,W,H);U1(pr,'bass',L.b*re);U1(pr,'mid',L.m*re);U1(pr,'high',L.h*re);U1(pr,'beat',beatEnv*re);U1(pr,'hue',hu);
+  gl.uniform2f(pr.u.res,W,H);U1(pr,'bass',L.b*re);U1(pr,'mid',L.m*re);U1(pr,'high',L.h*re);U1(pr,'beat',(S.bZoom?beatEnv:0)*re);U1(pr,'hue',hu);
   gl.drawArrays(gl.TRIANGLES,0,3)}
 /* draws deck d with the current framebuffer and viewport */
 function drawDeck(d){drawSrc(CLIPS[S.clip[d]],dTime[d],S.sp[d],S.hu[d],S.re[d])}
@@ -842,7 +850,7 @@ function frame(nowMs){const t=nowMs/1000,dt=Math.min(.1,Math.max(0,t-last));last
     else if(a===5){ty=Math.sin(T*1.1)*.14;yaw=Math.sin(T*.6)*.35;pitch=Math.sin(T*.8)*.15}else if(a===6)gli=Math.min(1,beatEnv*1.4+.15);
     if(S.tDepth>.005&&a===0){yaw=-.35;pitch=.18}
     const I=S.ovI,tAv=ti?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
-    const v={time:t,bass:Math.min(1.2,L.b),beat:beatEnv,mst:S.black?0:1,hue:S.hue+hueJ,oP:S.oP*I,oS:S.oS*I,oF:S.oF*I,oK:S.oK*I,oN:S.oN*I,oR:S.oR*I,
+    const v={time:t,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:S.black?0:1,hue:S.hue+hueJ,oP:S.oP*I,oS:S.oS*I,oF:S.oF*I,oK:S.oK*I,oN:S.oN*I,oR:S.oR*I,
       cA:cv2?S.cOp:0,cMode:+S.cMode,cFit:+S.cFit,cSc:S.cSc*(1+(S.cBeat?beatEnv*.15:0)),cX:S.cX,cY:S.cY,cRot:S.cRot*Math.PI/180,cAsp:cv2?cv2.w/cv2.h:1,cKey:S.cKey,cHue:S.cHue,
       tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli};for(const k in v)U1(f,k,v[k])}
   else{gl.useProgram(copyPr.p);bindT(copyPr,'s',0,nx.t)}
@@ -937,17 +945,17 @@ $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pa]'),r=
 /* ---------- Library ---------- */
 let libSel=null,medC=null,libBars=[],mDrag=false;
 const isVid=c=>c?.type==='video'&&!c.cam;
-function usedBy(c){let t='';if(CLIPS[S.clip[0]]===c)t+='<em class="a">A</em>';if(CLIPS[S.clip[1]]===c)t+='<em class="b">B</em>';PROGS.forEach(p=>{if(p.src===c)t+=`<em>${pShort(p)}</em>`});return t}
+function usedBy(c){let t='';for(const d of[0,1]){const on=CLIPS[S.clip[d]]===c;if(on||c.dk?.[d])t+=`<em class="${'ab'[d]}${on?' on':''}" title="${on?'Sedang dipakai':'Ada di list'} deck ${'AB'[d]}">${'AB'[d]}</em>`}PROGS.forEach(p=>{if(p.src===c)t+=`<em>${pShort(p)}</em>`});return t}
 function renderLib(){const el=$('lib'),items=CLIPS.map((c,i)=>[c,i]).filter(([c])=>c.type!=='gen');
   el.innerHTML=items.length?items.map(([c,i])=>`<div class="li${c===libSel?' sel':''}" data-i="${i}" draggable="true" tabindex="0" title="${esc(c.name)} · klik dua kali untuk pengaturan, klik kanan untuk hapus"><span class="sw" style="background:${c.sw}"></span><b>${esc(c.name)}</b>${isVid(c)?'<u></u>':''}<span class="tags">${usedBy(c)}</span>
-    <span class="la"><button data-to="a" title="Kirim ke deck A">A</button><button data-to="b" title="Kirim ke deck B">B</button>${PROGS.map(p=>`<button data-to="p${p.id}" title="Kirim ke ${esc(p.name)}">${pShort(p)}</button>`).join('')}<button data-to="set" title="Loop, mute, crop, timeline">⚙</button></span></div>`).join('')
+    <span class="la"><button data-to="a" title="Masukkan ke list deck A">+A</button><button data-to="b" title="Masukkan ke list deck B">+B</button>${PROGS.map(p=>`<button data-to="p${p.id}" title="Kirim ke ${esc(p.name)}">${pShort(p)}</button>`).join('')}<button data-to="set" title="Loop, mute, crop, timeline">⚙</button></span></div>`).join('')
     :'<p class="empty">Library kosong. Tekan + MEDIA untuk memilih video atau gambar dari komputer, atau seret file ke sini.</p>';
   libBars=[...el.querySelectorAll('.li')].map(e=>({c:CLIPS[+e.dataset.i],u:e.querySelector('u')})).filter(x=>x.u)}
 function libInfo(c){const e=c.el,dur=isVid(c)&&isFinite(e.duration)?' · '+fmt(e.duration):'';
   $('libInfo').textContent=`${c.name} · ${c.cam?'kamera':c.type==='video'?'video':'gambar'} ${c.w}×${c.h}${dur}${isVid(c)?(e.loop?' · loop':' · sekali')+(e.muted?'':' · suara'):''}`}
 const libItem=e=>{const b=e.target.closest('.li');return b?CLIPS[+b.dataset.i]:null};
 $('lib').addEventListener('click',e=>{const c=libItem(e);if(!c)return;const b=e.target.closest('[data-to]'),i=CLIPS.indexOf(c);
-  if(b){const to=b.dataset.to;if(to==='a'||to==='b')launch(to==='a'?0:1,i);else if(to==='set')openMed(c);else setProgSrc(PROGS.find(p=>'p'+p.id===to),c);return}
+  if(b){const to=b.dataset.to;if(to==='a'||to==='b')toDeck(c,to==='a'?0:1);else if(to==='set')openMed(c);else setProgSrc(PROGS.find(p=>'p'+p.id===to),c);return}
   libSel=c;libInfo(c);renderLib()});
 $('lib').addEventListener('dblclick',e=>{const c=libItem(e);if(c&&!e.target.closest('[data-to]'))openMed(c)});
 $('lib').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('li')){e.stopPropagation();openMed(CLIPS[+e.target.dataset.i])}});
@@ -1016,7 +1024,7 @@ $('mPos').addEventListener('input',e=>{const c=medC;if(!isVid(c)||!(c.el.duratio
 $('mPos').addEventListener('change',()=>{mDrag=false});
 $('medX').addEventListener('click',closeMed);
 $('med').addEventListener('click',e=>{const b=e.target.closest('[data-ma]');if(!b||!medC)return;const a=b.dataset.ma,i=CLIPS.indexOf(medC);
-  if(a==='a'||a==='b')launch(a==='a'?0:1,i);else if(a==='del')removeClip(i);else setProgSrc(PROGS.find(p=>'p'+p.id===a),medC)});
+  if(a==='a'||a==='b')toDeck(medC,a==='a'?0:1);else if(a==='del')removeClip(i);else setProgSrc(PROGS.find(p=>'p'+p.id===a),medC)});
 $('dProg').addEventListener('click',()=>{$('disp').classList.remove('show');openPrg()});
 
 /* ---------- Multi-display ---------- */
@@ -1107,7 +1115,7 @@ $('disp').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,row=el.c
   if(f==='name'){o.name=el.value.slice(0,24);const r=$('dmap').querySelector(`[data-o="${i}"] b`);if(r)r.textContent=o.name;if(o.win)o.win.document.title='MixMotion · '+o.name}
   else if(f==='screen'){o.screen=+el.value;if(o.win){const s=screensList()[o.screen];try{o.win.moveTo(s.l,s.t);o.win.resizeTo(s.aw||s.w,s.ah||s.h)}catch(_){}}if(S.res==='span')setRes()}
   else if(f==='fit')o.fit=el.value;
-  else if(f==='src'){o.src=SRCS.some(([k])=>k===el.value)?el.value:'pgm';renderMap()}
+  else if(f==='src'){o.src=srcList().some(([k])=>k===el.value)?el.value:'pgm';saveOuts();renderMap()}
   else if(f==='br'){o.br=c01(el.value);fill(el)}
   else{const k=+f[1];o.crop[k]=c01(el.value);if(o.crop[0]+o.crop[2]>1)o.crop[k===0?0:2]=1-o.crop[k===0?2:0];if(o.crop[1]+o.crop[3]>1)o.crop[k===1?1:3]=1-o.crop[k===1?3:1];fill(el);renderMap()}
   saveOuts()});
@@ -1152,17 +1160,17 @@ const BFX=[['bZoom','Denyut'],['bFlash','Kilat'],['bHue','Lompat warna'],['bKal'
 const TGN={inv:'Invert',lock:'Lock BPM',tOn:'Teks',lOn:'Logo',mir:'Cermin',black:'Blackout'};
 function tgl(k,label){S[k]=S[k]?0:1;if(k==='tOn'||k==='lOn')drawText();$('t-'+k)?.setAttribute('aria-pressed',!!S[k]);if(k==='bKal'&&!S[k])kalStep=0;toast(`${label||TGN[k]||k}: ${S[k]?'ON':'OFF'}`,1200)}
 function cycleSel(id,dir){const el=$(id),n=el.options.length;el.selectedIndex=(el.selectedIndex+dir+n)%n;S[el.dataset.k]=+el.value;toast(el.options[el.selectedIndex].text,1000)}
-function stepClip(d,dir){const n=CLIPS.length;launch(d,((pend[d]??S.clip[d])+dir+n)%n)}
+function stepClip(d,dir){const bk=bankOf(d),n=bk.length,k=Math.max(0,bk.indexOf(pend[d]??S.clip[d]));launch(d,bk[(k+dir+n)%n])}
 function setMaster(v){S.master=Math.round(Math.max(0,Math.min(1.5,v))*100)/100;const el=$('f-master');el.value=S.master;fill(el);toast('Master '+S.master.toFixed(2),800)}
 addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code,sh=e.shiftKey;
   if(sh&&/^Digit[1-9]$/.test(c)){const n=+c.slice(5);if(n<=7){const [k,l]=BFX[n-1];tgl(k,l)}else if(n===8)cycleSel('tAnim',1);else{for(const k of['oP','oS','oF','oK','oN','oR']){S[k]=0;$('t-'+k).setAttribute('aria-pressed','false')}toast('Overlay OFF',1000)}}
-  else if(/^Digit[1-9]$/.test(c))launch(0,+c.slice(5)-1);
+  else if(/^Digit[1-9]$/.test(c))launch(0,bankOf(0)[+c.slice(5)-1]);
   else if(sh&&c==='Digit0')tgl('cOn','Overlay custom');
   else if(c==='Digit0')$('reset').click();
   else if(sh&&c==='KeyR')$('recB').click();
   else if(sh&&c==='KeyL')$('mf').click();
   else if(sh&&c==='KeyP'){prgEl.classList.contains('show')?prgEl.classList.remove('show'):openPrg()}
-  else if(c.startsWith('Key')&&KB.includes(c.slice(3)))launch(1,KB.indexOf(c.slice(3)));
+  else if(c.startsWith('Key')&&KB.includes(c.slice(3)))launch(1,bankOf(1)[KB.indexOf(c.slice(3))]);
   else if(/^F[1-8]$/.test(c)){e.preventDefault();const i=+c.slice(1)-1;sh?saveScene(i):loadScene(i)}
   else if(c==='Space'){e.preventDefault();if(!e.repeat)tap()}
   else if(c==='ArrowLeft'){e.preventDefault();cut(Math.max(0,S.x-(sh?.01:.05)))}
@@ -1259,7 +1267,7 @@ async function startRemote(fresh){$('rem').classList.add('show');if(peer&&!peer.
   peer.on('error',e=>{$('remStat').textContent='Remote error ('+(e.type||'?')+'). '+(e.type==='unavailable-id'?'Tekan LINK BARU.':e.type==='network'||e.type==='server-error'?'Cek koneksi internet.':'')})}
 function remState(full){const st={type:'state',bpm:+S.bpm,x:+(+S.x).toFixed(3),clip:S.clip.slice(),black:S.black?1:0,strobe:strobe?1:0,src:srcName,
   fx:Object.fromEntries(RFX.map(k=>[k,+S[k]])),tg:Object.fromEntries(RTG.map(k=>[k,S[k]?1:0])),scenes:[0,1,2,3,4,5,6,7].map(i=>scenes[i]?1:0)};
-  if(full)st.clips=CLIPS.map(c=>c.name);return st}
+  if(full){st.clips=CLIPS.map(c=>c.name);st.banks=[bankOf(0),bankOf(1)]}return st}
 function remSend(m){for(const c of rconns)try{if(c.open)c.send(m)}catch(_){}}
 function remoteSync(full){if(rconns.length)remSend(remState(full))}
 setInterval(()=>remoteSync(),500);
@@ -1307,10 +1315,10 @@ R.innerHTML=`<header class="rh"><span class="brand"><img src="data:image/svg+xml
 <div class="rtabs"><button data-tab="a" aria-pressed="true">DECK A</button><button data-tab="b" aria-pressed="false">DECK B</button><button data-tab="fx" aria-pressed="false">EFEK</button><button data-tab="sc" aria-pressed="false">SCENE</button></div>
 <div id="rPane"></div>
 <div class="rbot"><button id="rStrobe" class="red">STROBO (tahan)</button><button id="rBlack" class="red">BLACKOUT</button></div>`;
-let st=null,clips=[],conn=null,peer=null,tab='a',xT=0,lastX=-1,pv=false;
+let st=null,clips=[],banks=null,conn=null,peer=null,tab='a',xT=0,lastX=-1,pv=false;
 const send=m=>{try{if(conn&&conn.open)conn.send(m)}catch(_){}};
 function pane(){const p=$('rPane');
-  if(tab==='a'||tab==='b'){const d=tab==='a'?0:1;p.innerHTML=`<div class="rgrid ${d?'db':'da'}">${clips.map((n,i)=>`<button class="clip" data-clip="${i}" data-d="${d}" aria-pressed="false"><b>${esc(n)}</b></button>`).join('')}</div>`}
+  if(tab==='a'||tab==='b'){const d=tab==='a'?0:1;p.innerHTML=`<div class="rgrid ${d?'db':'da'}">${(banks?.[d]||clips.map((_,i)=>i)).filter(i=>clips[i]!=null).map(i=>`<button class="clip" data-clip="${i}" data-d="${d}" aria-pressed="false"><b>${esc(clips[i])}</b></button>`).join('')}</div>`}
   else if(tab==='fx')p.innerHTML=FX.map(([k,l,a,b,s])=>`<label class="rf">${l}<input type="range" data-fx="${k}" min="${a}" max="${b}" step="${s}"></label>`).join('')+`<div class="rgrid" style="margin-top:10px">${TG.map(([k,l])=>`<button data-tg="${k}" aria-pressed="false">${l}</button>`).join('')}</div>`;
   else p.innerHTML=`<div class="rgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[0,1,2,3,4,5,6,7].map(i=>`<button data-sc="${i}">${i+1}</button>`).join('')}</div><p class="note" style="margin-top:8px">Scene disimpan dari layar utama.</p>`;
   upd()}
@@ -1322,7 +1330,7 @@ function upd(){if(!st)return;$('rBpm').textContent=(+st.bpm).toFixed(1);
   document.querySelectorAll('[data-tg]').forEach(b=>b.setAttribute('aria-pressed',!!st.tg[b.dataset.tg]));
   document.querySelectorAll('[data-sc]').forEach(b=>b.disabled=!st.scenes[+b.dataset.sc])}
 function onData(d){if(!d||typeof d!=='object')return;
-  if(d.type==='state'){if(Array.isArray(d.clips)){const n=d.clips.map(v=>String(v).slice(0,40));const ch=n.join('\n')!==clips.join('\n');clips=n;st=d;if(ch&&(tab==='a'||tab==='b'))pane()}st=d;upd()}
+  if(d.type==='state'){if(Array.isArray(d.clips)){const n=d.clips.map(v=>String(v).slice(0,40)),bk=Array.isArray(d.banks)?d.banks.map(a=>Array.isArray(a)?a.map(Number).filter(Number.isInteger):[]):null;const ch=n.join('\n')!==clips.join('\n')||JSON.stringify(bk)!==JSON.stringify(banks);clips=n;banks=bk;st=d;if(ch&&(tab==='a'||tab==='b'))pane()}st=d;upd()}
   else if(d.type==='beat'){const b=$('rBpm');b.style.color='var(--live)';setTimeout(()=>b.style.color='',90)}}
 function msg(t){$('rMsg').textContent=t}
 async function connect(){
