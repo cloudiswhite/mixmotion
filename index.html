@@ -126,6 +126,9 @@ body.learn [data-midi].tgt{outline:2px solid #ffd400}
 .orow button.on{background:var(--ok);border-color:var(--ok);color:#08090b}
 @media(max-width:1440px){.orow{grid-template-columns:repeat(4,minmax(0,1fr))}.orow .acts{grid-column:1/-1}}
 #rem>div{max-width:520px;text-align:center}
+#cov{background:rgba(0,0,0,.25);place-items:end center;padding-bottom:12px}#cov>div{max-width:920px}
+.clib{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:150px;overflow:auto}
+.clib .clip{height:62px}.clib .empty{color:var(--dim);font-size:13px;padding:8px 0}
 #remQr{width:240px;height:240px;margin:8px auto;background:#fff;border-radius:6px;padding:6px}#remQr svg{width:100%;height:100%;display:block}
 #remUrl{font-size:13px;color:var(--dim);word-break:break-all;user-select:text}
 #remB.on{background:var(--ok);border-color:var(--ok);color:#08090b}
@@ -213,7 +216,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
       <div class="meters"><div class="mt">Low<i><u id="m0"></u></i></div><div class="mt">Mid<i><u id="m1"></u></i></div><div class="mt">High<i><u id="m2"></u></i></div></div>
       <div class="fds" id="auf" style="padding:0"></div>
       <p class="note" id="trk">Tanpa audio, beat mengikuti clock BPM.</p></div></div>
-  <div class="pan"><div class="ph2"><h2>Overlay</h2></div>
+  <div class="pan"><div class="ph2"><h2>Overlay</h2><div class="sp"></div><button id="covB" title="Overlay dari file gambar atau video sendiri">CUSTOM</button></div>
     <div class="body"><div class="btns">
       <button data-t="oP" data-midi id="t-oP">PARTIKEL</button><button data-t="oS" data-midi id="t-oS">ASAP</button><button data-t="oF" data-midi id="t-oF">API</button>
       <button data-t="oK" data-midi id="t-oK">PERCIKAN</button><button data-t="oN" data-midi id="t-oN">SALJU</button><button data-t="oR" data-midi id="t-oR">HUJAN</button></div>
@@ -242,7 +245,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
     <dt>S (tahan)</dt><dd>Strobo</dd><dt>K</dt><dd>Blackout</dd>
     <dt>M / N</dt><dd>Cermin / invert</dd><dt>↑ ↓</dt><dd>Kecerahan master</dd>
     <dt>0</dt><dd>Reset efek</dd><dt>G / Shift+G</dt><dd>Tampilkan teks / logo</dd>
-    <dt>Shift+8</dt><dd>Ganti gerakan teks &amp; logo</dd><dt>Shift+9</dt><dd>Matikan semua overlay</dd>
+    <dt>Shift+0</dt><dd>Overlay custom tampil / sembunyi</dd><dt>Shift+8</dt><dd>Ganti gerakan teks &amp; logo</dd><dt>Shift+9</dt><dd>Matikan semua overlay</dd>
     <dt>Shift+1–7</dt><dd>Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi</dd>
     <dt>F1–F8</dt><dd>Panggil scene</dd><dt>Shift+F1–F8</dt><dd>Simpan scene</dd>
     <dt>D</dt><dd>Panel multi-display</dd><dt>Shift+D</dt><dd>Buka semua output</dd>
@@ -295,6 +298,15 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
   <div style="margin-top:12px;text-align:right"><button id="lnkX">TUTUP</button></div>
 </div></div>
 
+<div id="cov" class="modal" role="dialog" aria-modal="true" aria-labelledby="cT"><div>
+  <div class="mhead"><h3 id="cT">Overlay custom</h3><label class="btn" for="cf">IMPORT…</label><button data-t="cOn" data-midi id="t-cOn">TAMPIL</button><button data-t="cBeat" data-midi id="t-cBeat" title="Membesar mengikuti beat">DENYUT</button><button id="cX">TUTUP</button></div>
+  <div id="clib" class="clib"></div>
+  <div class="xrow" style="margin:8px 0"><span class="lab">BLEND</span><select id="cMode" data-k="cMode"><option value="0">Normal (alpha)</option><option value="1">Add</option><option value="2">Screen</option><option value="3">Multiply</option><option value="4">Hapus hitam</option><option value="5">Green screen</option></select>
+    <span class="lab">UKURAN</span><select id="cFit" data-k="cFit"><option value="0">Pas tinggi</option><option value="1">Penuhi layar</option><option value="2">Regang</option></select></div>
+  <div class="fds" id="cff" style="padding:0;grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+  <p class="note" style="margin-top:6px">Pakai PNG transparan, atau video efek berlatar hitam dengan blend "Hapus hitam"/Add, atau video berlatar hijau dengan "Green screen". Klik kanan item untuk menghapusnya. File tidak diunggah ke mana pun dan perlu diimpor lagi setelah halaman dibuka ulang.</p>
+</div></div>
+
 <div id="rmt" hidden></div>
 
 <div id="mob" class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div style="max-width:420px;text-align:center">
@@ -307,6 +319,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 <input type="file" id="mf" accept="video/*,image/*" multiple hidden>
 <input type="file" id="af" accept="audio/*" hidden>
 <input type="file" id="lf" accept="image/*" hidden>
+<input type="file" id="cf" accept="image/*,video/*" multiple hidden>
 
 <script>
 if(!/^#remote-/.test(location.hash)){
@@ -318,7 +331,7 @@ const BLOCK='diblokir di halaman pratinjau ini. Buka file HTML langsung di Chrom
 
 const DEF={x:0,mode:0,tt:0,tb:4,kal:0,mir:0,rot:0,zoom:1,warp:0,rgb:0,pix:0,fb:0,hue:0,sat:1,inv:0,master:1,black:0,
   clip:[0,0],sp:[1,1],hu:[0,0],lv:[1,1],re:[1,1],
-  bZoom:1,bFlash:0,bHue:0,bKal:0,bClip:0,bFade:0,quant:0,text:'',tOn:0,lOn:0,tBeat:0,tSize:1,tAnim:0,tCol:0,tDepth:.25,tSpd:1,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,ovI:1,
+  bZoom:1,bFlash:0,bHue:0,bKal:0,bClip:0,bFade:0,quant:0,text:'',tOn:0,lOn:0,tBeat:0,tSize:1,tAnim:0,tCol:0,tDepth:.25,tSpd:1,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,ovI:1,cOn:0,cMode:0,cFit:0,cOp:1,cSc:1,cX:0,cY:0,cRot:0,cSpd:1,cKey:.15,cHue:0,cBeat:0,
   gain:1,sens:1,bpm:120,lock:0,res:'auto',spanDir:'h',q:'auto',lkBpm:1,lkBeat:1,lkXf:0,lkSend:1};
 const S=JSON.parse(JSON.stringify(DEF));
 const get=k=>{const [a,i]=k.split('.');return i==null?S[a]:S[a][+i]};
@@ -414,7 +427,7 @@ void main(){
  o=vec4(clamp(c*master,0.,1.),1);}`;
 const FINAL_FS=`#version 300 es
 precision highp float;in vec2 uv;out vec4 o;
-uniform sampler2D s,T;uniform vec2 res;uniform float time,bass,beat,mst,hue,oP,oS,oF,oK,oN,oR,tA,tSize,tDepth,tCol,yaw,pitch,roll,ty,gli;
+uniform sampler2D s,T,C;uniform float cA,cMode,cFit,cSc,cX,cY,cRot,cAsp,cKey,cHue;uniform vec2 res;uniform float time,bass,beat,mst,hue,oP,oS,oF,oK,oN,oR,tA,tSize,tDepth,tCol,yaw,pitch,roll,ty,gli;
 vec3 hsv(float h,float s,float v){vec3 k=clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);return v*mix(vec3(1),k,s);}
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
@@ -424,6 +437,21 @@ mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,s,0,-s,c);}
 mat3 ry(float a){float c=cos(a),s=sin(a);return mat3(c,0,-s,0,1,0,s,0,c);}
 mat3 rz(float a){float c=cos(a),s=sin(a);return mat3(c,s,0,-s,c,0,0,0,1);}
 float ta(vec2 u,float l){return textureLod(T,u,l).a;}
+vec3 hrot(vec3 c,float a){a*=6.2832;vec3 k=vec3(.57735);float ca=cos(a);return c*ca+cross(k,c)*sin(a)+k*dot(k,c)*(1.-ca);}
+vec3 custom(vec3 c,vec2 p,float ra){
+  vec2 q=p-vec2(cX*ra,cY);float cs=cos(-cRot),sn=sin(-cRot);q=mat2(cs,sn,-sn,cs)*q;
+  float sc=cSc*(1.+beat*.15*step(.5,cA*0.+1.));vec2 u;
+  if(cFit>1.5)u=vec2(q.x/ra,q.y)/cSc;
+  else{float k=cFit>.5?max(1.,ra/cAsp):1.;u=vec2(q.x/cAsp,q.y)/(cSc*k);}
+  u=u*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return c;
+  vec4 o=texture(C,vec2(u.x,1.-u.y));vec3 oc=cHue>0.?hrot(o.rgb,cHue):o.rgb;float a=o.a;
+  if(cMode>3.5&&cMode<4.5)a*=smoothstep(cKey,cKey+.12,max(oc.r,max(oc.g,oc.b)));
+  else if(cMode>4.5){float gs=o.g-max(o.r,o.b);a*=1.-smoothstep(cKey*.5,cKey*.5+.12,gs);oc.g=min(oc.g,max(oc.r,oc.b)+.05);}
+  a*=cA;
+  if(cMode>.5&&cMode<1.5)return c+oc*a;
+  if(cMode>1.5&&cMode<2.5)return 1.-(1.-c)*(1.-oc*a);
+  if(cMode>2.5&&cMode<3.5)return mix(c,c*oc,a);
+  return mix(c,oc,a);}
 bool inb(vec2 u){return u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.;}
 vec3 EX,EY,NN;vec2 SZ;
 vec2 uvAt(vec3 h){vec2 u=vec2(dot(h,EX),dot(h,EY))/SZ*.5+.5;u.y=1.-u.y;
@@ -494,6 +522,7 @@ void main(){
  if(oR>0.){vec2 q=vec2((p.x+p.y*.18)*70.,p.y);float col=floor(q.x),h=h21(vec2(col,3.));float y=fract(q.y*.45+time*(1.8+h*1.4)+h*9.);
    float line=(1.-smoothstep(0.,.18,abs(fract(q.x)-.5)))*smoothstep(.82,1.,y)*step(.55,h);c=mix(c,c*.82,oR*.35);ad+=vec3(.65,.75,.9)*line*oR*.7;}
  c+=ad*mst;
+ if(cA>0.)c=custom(c,p,ra);
  if(tA>0.)c=title(c,p);
  o=vec4(c,1);}`;
 const COPY_FS=`#version 300 es
@@ -574,7 +603,7 @@ function addMedia(f,deck){const url=URL.createObjectURL(f),name=f.name.replace(/
   if(f.type.startsWith('image/')){const img=new Image();img.onload=()=>push({type:'image',name,el:img,w:img.naturalWidth,h:img.naturalHeight,sw:`url("${url}") center/cover`,dirty:[1,1]},deck);img.onerror=()=>toast('Gambar tidak bisa dibuka: '+f.name);img.src=url}
   else if(f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src=url;
    v.addEventListener('loadeddata',()=>{const c={type:'video',name,el:v,w:v.videoWidth,h:v.videoHeight,sw:'#222'};
-     try{const k=document.createElement('canvas');k.width=192;k.height=108;k.getContext('2d').drawImage(v,0,0,192,108);c.sw=`url("${k.toDataURL('image/jpeg',.7)}") center/cover`}catch(_){}
+     try{const k=document.createElement('canvas');k.width=192;k.height=108;k.getContext('2d').drawImage(v,0,0,192,108);c.sw=`url('${k.toDataURL('image/jpeg',.7)}') center/cover`}catch(_){}
      push(c,deck)},{once:true});
    v.onerror=()=>toast('Video tidak bisa diputar browser ini: '+f.name+'. Gunakan MP4 (H.264) atau WebM.')}
   else toast('Format tidak didukung: '+f.name)}
@@ -702,14 +731,16 @@ function frame(nowMs){const t=nowMs/1000,dt=Math.min(.1,Math.max(0,t-last));last
     if(vis[d]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[d].t);gl.drawArrays(gl.TRIANGLES,0,3)}else drawDeck(d);
     pvCtx[d].drawImage(cv,0,H-PH,PW,PH,0,0,PW,PH)}
   gl.viewport(0,0,W,H);
-  tT+=dt*S.tSpd;const ov=S.oP||S.oS||S.oF||S.oK||S.oN||S.oR,ti=titleHas;
+  tT+=dt*S.tSpd;const cv2=S.cOn&&COVS[covSel],ov=S.oP||S.oS||S.oF||S.oK||S.oN||S.oR||cv2,ti=titleHas;
   if(ov||ti){const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,nx.t);bindT(f,'T',1,txtTex);gl.uniform2f(f.u.res,W,H);
+    if(cv2){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cTex);covUpload(cv2);gl.uniform1i(f.u.C,2)}
     let yaw=0,pitch=0,roll=0,sc=1,ty=0,gli=0;const a=+S.tAnim,T=tT;
     if(a===1)yaw=T*1.2;else if(a===2){yaw=Math.sin(T*1.3)*.65;pitch=Math.sin(T*.9)*.28}else if(a===3)roll=T;else if(a===4)sc=1+beatEnv*.28;
     else if(a===5){ty=Math.sin(T*1.1)*.14;yaw=Math.sin(T*.6)*.35;pitch=Math.sin(T*.8)*.15}else if(a===6)gli=Math.min(1,beatEnv*1.4+.15);
     if(S.tDepth>.005&&a===0){yaw=-.35;pitch=.18}
     const I=S.ovI,tAv=ti?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
     const v={time:t,bass:Math.min(1.2,L.b),beat:beatEnv,mst:S.black?0:1,hue:S.hue+hueJ,oP:S.oP*I,oS:S.oS*I,oF:S.oF*I,oK:S.oK*I,oN:S.oN*I,oR:S.oR*I,
+      cA:cv2?S.cOp:0,cMode:+S.cMode,cFit:+S.cFit,cSc:S.cSc*(1+(S.cBeat?beatEnv*.15:0)),cX:S.cX,cY:S.cY,cRot:S.cRot*Math.PI/180,cAsp:cv2?cv2.w/cv2.h:1,cKey:S.cKey,cHue:S.cHue,
       tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli};for(const k in v)U1(f,k,v[k])}
   else{gl.useProgram(copyPr.p);bindT(copyPr,'s',0,nx.t)}
   gl.drawArrays(gl.TRIANGLES,0,3);
@@ -743,6 +774,30 @@ $('qSel').addEventListener('change',e=>{S.q=e.target.value;scale=S.q==='auto'?1:
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else mon.requestFullscreen?.().catch(()=>toast('Layar penuh ditolak browser.'))}
 $('fsB').addEventListener('click',fullscreen);mon.addEventListener('dblclick',fullscreen);
 $('helpB').addEventListener('click',()=>$('help').classList.add('show'));$('helpX').addEventListener('click',()=>$('help').classList.remove('show'));
+
+/* ---------- Custom overlay ---------- */
+const COVS=[],cTex=mkTex(gl.CLAMP_TO_EDGE);let covSel=-1,covUp=null;
+function covUpload(c){const e=c.el;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cTex);
+  if(c.type==='video'){if(e.readyState<2)return;const r=Math.max(.1,Math.min(4,S.cSpd||.1));if(Math.abs(e.playbackRate-r)>.01)e.playbackRate=r;if(S.cSpd<.05){if(!e.paused)e.pause()}else if(e.paused)e.play().catch(()=>{});
+    if(covUp===c&&e.currentTime===c.lt)return;c.lt=e.currentTime;c.w=e.videoWidth||c.w;c.h=e.videoHeight||c.h}
+  else if(covUp===c)return;
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,e);covUp=c}
+function renderCov(){$('clib').innerHTML=COVS.length?COVS.map((c,i)=>`<button class="clip" data-ci="${i}" aria-pressed="${i===covSel}" title="${esc(c.name)}"><span class="sw" style="background:${c.sw}"></span><b>${esc(c.name)}</b></button>`).join('')
+  :'<p class="empty">Belum ada overlay. Tekan IMPORT… untuk memilih gambar (PNG/GIF/WebP) atau video (MP4/WebM).</p>';remoteSync()}
+function pickCov(i){covSel=i;covUp=null;COVS.forEach((c,j)=>{if(c.type==='video'){if(j===i)c.el.play().catch(()=>{});else c.el.pause()}});if(i>=0&&!S.cOn){S.cOn=1;$('t-cOn').setAttribute('aria-pressed','true')}renderCov()}
+$('cf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';fs.forEach(f=>{const url=URL.createObjectURL(f),name=f.name.replace(/\.[^.]+$/,'').slice(0,40);
+  if(f.type.startsWith('image/')){const im=new Image();im.onload=()=>{COVS.push({type:'image',name,el:im,w:im.naturalWidth,h:im.naturalHeight,sw:`url('${url}') center/contain no-repeat #111`});pickCov(COVS.length-1)};im.onerror=()=>toast('Gambar tidak bisa dibuka: '+f.name);im.src=url}
+  else if(f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src=url;
+    v.addEventListener('loadeddata',()=>{const c={type:'video',name,el:v,w:v.videoWidth,h:v.videoHeight,sw:'#222',lt:-1};
+      try{const k=document.createElement('canvas');k.width=160;k.height=90;k.getContext('2d').drawImage(v,0,0,160,90);c.sw=`url('${k.toDataURL('image/jpeg',.7)}') center/cover`}catch(_){}
+      COVS.push(c);pickCov(COVS.length-1)},{once:true});v.onerror=()=>toast('Video tidak bisa diputar: '+f.name)}
+  else toast('Format tidak didukung: '+f.name)})});
+$('clib').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(b)pickCov(+b.dataset.ci)});
+$('clib').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-ci]');if(!b)return;e.preventDefault();const i=+b.dataset.ci,c=COVS[i];c.el.pause?.();URL.revokeObjectURL(c.el.src);COVS.splice(i,1);
+  covSel=covSel===i?(COVS.length?0:-1):covSel>i?covSel-1:covSel;covUp=null;renderCov()});
+$('covB').addEventListener('click',()=>{renderCov();$('cov').classList.add('show')});$('cX').addEventListener('click',()=>$('cov').classList.remove('show'));
+$('cff').innerHTML=fd('cOp','Opacity',0,1,.01,'f-cOp')+fd('cSc','Ukuran',.05,3,.01,'f-cSc')+fd('cX','Posisi X',-1,1,.005,'f-cX')+fd('cY','Posisi Y',-1,1,.005,'f-cY')
+  +fd('cRot','Putar (°)',-180,180,1,'f-cRot')+fd('cHue','Warna',0,1,.005,'f-cHue')+fd('cKey','Batas key',0,1,.01,'f-cKey')+fd('cSpd','Kecepatan video',0,3,.01,'f-cSpd');
 
 /* ---------- Multi-display ---------- */
 let stream=null,rec=null,recT0=0,chunks=[],pstream=null,scrDet=null,outsOpen=0;
@@ -859,7 +914,7 @@ $('recB').addEventListener('click',()=>{if(rec){rec.stop();return}
   catch(_){rec=null;toast('Rekam '+BLOCK,6000)}});
 
 /* ---------- Scenes ---------- */
-const SK=['x','mode','tt','tb','kal','mir','rot','zoom','warp','rgb','pix','fb','hue','sat','inv','clip','hu','sp','lv','re','bZoom','bFlash','bHue','bKal','tOn','lOn','tBeat','tSize','tAnim','tCol','tDepth','tSpd','oP','oS','oF','oK','oN','oR','ovI'];
+const SK=['x','mode','tt','tb','kal','mir','rot','zoom','warp','rgb','pix','fb','hue','sat','inv','clip','hu','sp','lv','re','bZoom','bFlash','bHue','bKal','tOn','lOn','tBeat','tSize','tAnim','tCol','tDepth','tSpd','oP','oS','oF','oK','oN','oR','ovI','cOn','cMode','cFit','cOp','cSc','cX','cY','cRot','cSpd','cKey','cHue','cBeat'];
 let scenes=[];try{scenes=JSON.parse(localStorage.getItem('mixdeck-vj-scenes')||'[]')}catch(_){}
 let saving=false;
 function renderScenes(){$('scenes').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<button id="sc${i}" data-midi data-s="${i}" class="${scenes[i]?'has':''}" title="F${i+1}">${i+1}</button>`).join('')}
@@ -880,6 +935,7 @@ function setMaster(v){S.master=Math.round(Math.max(0,Math.min(1.5,v))*100)/100;c
 addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code,sh=e.shiftKey;
   if(sh&&/^Digit[1-9]$/.test(c)){const n=+c.slice(5);if(n<=7){const [k,l]=BFX[n-1];tgl(k,l)}else if(n===8)cycleSel('tAnim',1);else{for(const k of['oP','oS','oF','oK','oN','oR']){S[k]=0;$('t-'+k).setAttribute('aria-pressed','false')}toast('Overlay OFF',1000)}}
   else if(/^Digit[1-9]$/.test(c))launch(0,+c.slice(5)-1);
+  else if(sh&&c==='Digit0')tgl('cOn','Overlay custom');
   else if(c==='Digit0')$('reset').click();
   else if(sh&&c==='KeyR')$('recB').click();
   else if(c.startsWith('Key')&&KB.includes(c.slice(3)))launch(1,KB.indexOf(c.slice(3)));
@@ -958,7 +1014,7 @@ window.MixMotion={send:m=>linkRecv({app:'mixdeck-api',...m}),state:()=>JSON.pars
 
 /* ---------- Phone remote (WebRTC via PeerJS) ---------- */
 const PEER_JS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',QR_JS='https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js';
-const RFX=['kal','fb','zoom','rot','warp','rgb','pix','hue','sat','master'],RTG=['mir','inv','bZoom','bFlash','bHue','bKal','bClip','bFade','quant','tOn','lOn','tBeat','oP','oS','oF','oK','oN','oR'];
+const RFX=['kal','fb','zoom','rot','warp','rgb','pix','hue','sat','master'],RTG=['mir','inv','bZoom','bFlash','bHue','bKal','bClip','bFade','quant','tOn','lOn','tBeat','oP','oS','oF','oK','oN','oR','cOn'];
 let peer=null,rconns=[];
 function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function remoteId(fresh){let id=null;try{id=localStorage.getItem('mixmotion-remote-id')}catch(_){}
@@ -1015,7 +1071,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const host='mixmotion-'+location.hash.slice(8).replace(/[^a-z0-9]/g,'').slice(0,10);
 const FX=[['kal','Kaleido',0,12,1],['fb','Feedback',0,.96,.01],['zoom','Zoom',.5,2.5,.01],['rot','Putar',-1,1,.01],['warp','Warp',0,1,.01],['rgb','RGB',0,1,.01],['pix','Piksel',0,1,.01],['hue','Hue',0,1,.005],['sat','Saturasi',0,2,.01],['master','Master',0,1.5,.01]];
-const TG=[['bZoom','Denyut'],['bFlash','Kilat'],['bHue','Warna'],['bKal','Kaleido'],['bClip','Auto klip'],['bFade','Auto fade'],['quant','Kuantisasi'],['mir','Cermin'],['inv','Invert'],['oP','Partikel'],['oS','Asap'],['oF','Api'],['oK','Percikan'],['oN','Salju'],['oR','Hujan'],['tOn','Teks'],['lOn','Logo'],['tBeat','Kedip teks']];
+const TG=[['bZoom','Denyut'],['bFlash','Kilat'],['bHue','Warna'],['bKal','Kaleido'],['bClip','Auto klip'],['bFade','Auto fade'],['quant','Kuantisasi'],['mir','Cermin'],['inv','Invert'],['oP','Partikel'],['oS','Asap'],['oF','Api'],['oK','Percikan'],['oN','Salju'],['oR','Hujan'],['tOn','Teks'],['lOn','Logo'],['tBeat','Kedip teks'],['cOn','Overlay custom']];
 document.getElementById('app').remove();document.body.classList.add('rm');document.title='MixMotion Remote';
 const R=$('rmt');R.hidden=false;
 R.innerHTML=`<header class="rh"><span class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3346'/%3E%3Cpath d='M13 46V19l19 17 19-17v27' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 54h48' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="" width="24" height="24">MIXMOTION<i>REMOTE</i></span><span id="rDot"></span><span id="rBpm">—</span></header>
