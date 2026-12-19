@@ -11,6 +11,7 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - **Library media:** impor video, gambar atau kamera dari komputer (+ MEDIA, CAM, Shift+L, atau seret file ke Library). Dari Library, tombol +A / +B (atau seret ke deck) memasukkan media ke list klip deck A atau B tanpa langsung tayang; mainkan dari list deck seperti klip biasa. Klik kanan media di list deck untuk mengeluarkannya. Tombol P1, P2 … langsung mengirim media ke program tambahan. Label kecil di tiap media menunjukkan list dan program yang memakainya.
 - **Pengaturan media (⚙ / klik dua kali):** LOOP, MUTE (suara video), timeline dengan putar/jeda dan geser posisi, serta crop (seret kotak kuning atau atur Kiri/Atas/Lebar/Tinggi). Timeline video juga tampil di bawah preview deck A dan B, dan bisa diklik untuk pindah posisi.
 - **Multiview (tombol MULTIVIEW di monitor, Shift+M):** monitor tengah dibagi menjadi grid berisi Master, setiap program tambahan (deck hanya muncul bila dipakai sebagai sumber display). Setiap kotak menampilkan display yang memakainya (● = jendela output terbuka), jadi kamu bisa melihat isi semua layar sekaligus. Output tetap berjalan normal.
+- **Efek sinematik (tombol SINEMA di panel Overlay, Shift+C):** tampilan ala konser dan film untuk master dan (opsional) semua program: frame Letterbox 2.39:1, Neon, Panel LED, Viewfinder kamera dan Film; lampu panggung, laser, flare anamorfik, light leak, aberasi kromatik, piksel LED, vignette dan grain. Ada preset KONSER, SINEMA, LED WALL, NEON, KAMERA dan BERSIH, plus intensitas, warna lampu dan kecepatan. Efek ikut berdenyut dengan beat.
 - **Hitamkan layar:** BLACKOUT (K) menggelapkan semua display sekaligus (master, program tambahan dan deck). Tiap program tambahan juga punya tombol **HITAM** sendiri (di panel PROGRAM dan di kotak multiview) untuk menggelapkan hanya display yang memakai program itu.
 - **Multi program (PROGRAM, Shift+P):** selain Program master (mix A/B dengan efek), kamu bisa membuat sampai 8 program tambahan, masing-masing dengan sumber sendiri (generator atau media Library), kecepatan, warna, reaksi audio, dan opsi ikut efek master. Setiap program bisa dipilih sebagai sumber output di DISPLAY.
 - Efek master: kaleidoskop, feedback, zoom, putar, warp, RGB split, piksel, hue, saturasi, cermin, invert, strobo dan blackout.
@@ -61,6 +62,7 @@ Remote memakai server sinyal publik PeerJS dan library dari jsDelivr, jadi kompu
 | Shift+8 | Ganti gerakan teks & logo |
 | Shift+9 | Matikan semua overlay |
 | Shift+0 | Tampilkan/sembunyikan overlay custom |
+| Shift+C | Efek sinematik tampil/sembunyi |
 | Shift+M | Multiview di monitor tengah |
 | Shift+L | Impor media ke Library |
 | Shift+P | Panel program output |
