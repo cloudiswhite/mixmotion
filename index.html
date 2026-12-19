@@ -237,7 +237,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </section>
 
 <section id="center">
-  <div id="mon"><canvas id="out"></canvas><canvas id="mv"></canvas><button id="mvB" aria-pressed="false" title="Multiview: lihat master, semua program dan deck sekaligus, beserta display yang memakainya (Shift+M)">MULTIVIEW</button><span class="tag" id="tagL">PROGRAM 1280×720</span><span class="tag" id="fps">60 FPS</span><span class="tag" id="tagR">● REC 00:00</span><div id="msg"></div></div>
+  <div id="mon"><canvas id="out"></canvas><canvas id="mv"></canvas><button id="mvB" aria-pressed="false" title="Multiview: lihat master dan semua program sekaligus, beserta display yang memakainya (Shift+M)">MULTIVIEW</button><span class="tag" id="tagL">PROGRAM 1280×720</span><span class="tag" id="fps">60 FPS</span><span class="tag" id="tagR">● REC 00:00</span><div id="msg"></div></div>
   <div class="pan" id="mix">
     <div class="xrow"><button id="cutA" data-midi title="Cut ke A (Z)">A</button><input type="range" id="x" data-k="x" data-midi min="0" max="1" step="0.001" aria-label="Crossfader"><button id="cutB" data-midi title="Cut ke B (C)">B</button></div>
     <div class="xrow">
@@ -1004,7 +1004,8 @@ const mvKey=src=>src==='afx'?'a':src==='bfx'?'b':src;
 function mvLayout(){const d=Math.min(devicePixelRatio||1,2)*UIZ,cw=Math.max(2,Math.round(mon.clientWidth*d)),ch=Math.max(2,Math.round(mon.clientHeight*d));mvS=d;
   if(mvC.width!==cw||mvC.height!==ch){mvC.width=cw;mvC.height=ch}
   const T=[{k:'pgm',n:'MASTER',col:'#ff3346'},...PROGS.map(p=>({k:'p'+p.id,n:pShort(p)+' · '+p.name+' · '+p.src.name,col:'#c77dff',p})),
-    {k:'a',n:'DECK A · '+(CLIPS[S.clip[0]]||CLIPS[0]).name,col:'#3d9bff',d:0},{k:'b',n:'DECK B · '+(CLIPS[S.clip[1]]||CLIPS[0]).name,col:'#ff8a3d',d:1}];
+    /* decks already have their own previews: show them here only when a display uses a deck as its source */
+    ...[0,1].filter(d=>OUTS.some(o=>mvKey(o.src)==='ab'[d])).map(d=>({k:'ab'[d],n:'DECK '+'AB'[d]+' · '+(CLIPS[S.clip[d]]||CLIPS[0]).name,col:d?'#ff8a3d':'#3d9bff',d}))];
   const n=T.length,ar=W/H,g=6*d;let best=null;
   for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols),cwd=(cw-g)/cols-g,chd=(ch-g)/rows-g,tw=Math.min(cwd,chd*ar);if(!best||tw>best.tw)best={cols,rows,tw}}
   const {cols,rows,tw}=best,th=tw/ar,ox=(cw-cols*(tw+g)+g)/2,oy=(ch-rows*(th+g)+g)/2;
