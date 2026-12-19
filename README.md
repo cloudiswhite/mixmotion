@@ -10,6 +10,7 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - 9 generator visual bawaan di bank klip tiap deck.
 - **Library media:** impor video, gambar atau kamera dari komputer (+ MEDIA, CAM, Shift+L, atau seret file ke Library). Dari Library, tombol +A / +B (atau seret ke deck) memasukkan media ke list klip deck A atau B tanpa langsung tayang; mainkan dari list deck seperti klip biasa. Klik kanan media di list deck untuk mengeluarkannya. Tombol P1, P2 … langsung mengirim media ke program tambahan. Label kecil di tiap media menunjukkan list dan program yang memakainya.
 - **Pengaturan media (⚙ / klik dua kali):** LOOP, MUTE (suara video), timeline dengan putar/jeda dan geser posisi, serta crop (seret kotak kuning atau atur Kiri/Atas/Lebar/Tinggi). Timeline video juga tampil di bawah preview deck A dan B, dan bisa diklik untuk pindah posisi.
+- **Multiview (tombol MULTIVIEW di monitor, Shift+M):** monitor tengah dibagi menjadi grid berisi Master, setiap program tambahan (deck hanya muncul bila dipakai sebagai sumber display). Setiap kotak menampilkan display yang memakainya (● = jendela output terbuka), jadi kamu bisa melihat isi semua layar sekaligus. Output tetap berjalan normal.
 - **Multi program (PROGRAM, Shift+P):** selain Program master (mix A/B dengan efek), kamu bisa membuat sampai 8 program tambahan, masing-masing dengan sumber sendiri (generator atau media Library), kecepatan, warna, reaksi audio, dan opsi ikut efek master. Setiap program bisa dipilih sebagai sumber output di DISPLAY.
 - Efek master: kaleidoskop, feedback, zoom, putar, warp, RGB split, piksel, hue, saturasi, cermin, invert, strobo dan blackout.
 - Deteksi beat dari file musik atau mikrofon/line-in: onset detection (spectral flux), estimasi BPM, dan phase lock ke clock. Ada juga TAP, ÷2, ×2, SYNC dan LOCK.
@@ -59,6 +60,7 @@ Remote memakai server sinyal publik PeerJS dan library dari jsDelivr, jadi kompu
 | Shift+8 | Ganti gerakan teks & logo |
 | Shift+9 | Matikan semua overlay |
 | Shift+0 | Tampilkan/sembunyikan overlay custom |
+| Shift+M | Multiview di monitor tengah |
 | Shift+L | Impor media ke Library |
 | Shift+P | Panel program output |
 | Shift+1–7 | Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi |
