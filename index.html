@@ -20,7 +20,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 button[aria-pressed=true]{background:#e8ebef;color:#0b0c0e;border-color:#e8ebef}
 button.red[aria-pressed=true],.rec.on{background:var(--live);border-color:var(--live);color:#fff}
 button:disabled{opacity:.4;cursor:default}
-#app{height:100vh;display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.3fr) minmax(250px,1fr);grid-template-rows:50px minmax(0,1fr) 222px;gap:6px;padding:0 6px 6px}
+#app{height:calc(100vh / var(--z,1));display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.3fr) minmax(250px,1fr);grid-template-rows:50px minmax(0,1fr) 222px;gap:6px;padding:0 6px 6px}
 #top{grid-column:1/-1;display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);margin:0 -6px;padding:0 10px;background:var(--pan)}
 .brand{display:flex;align-items:center;gap:6px;font:700 22px "Barlow Semi Condensed";letter-spacing:2px;margin-right:10px}
 .brand i{font-style:normal;font-size:13px;letter-spacing:1px;background:var(--live);color:#fff;border-radius:3px;padding:1px 6px}
@@ -66,8 +66,8 @@ input[type=range]::-moz-range-thumb{width:10px;height:18px;border-radius:2px;bac
 .clip[aria-pressed=true]{border-color:var(--ac);background:#000;color:var(--ink)}
 .clip[aria-pressed=true] .sw{opacity:1}
 .clip.pend{border-color:var(--ac);border-style:dashed}
-#center{display:flex;flex-direction:column;gap:6px}
-#mon{flex:1;position:relative;background:#000;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+#center{display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+#mon{flex:0 1 56.25cqw;min-height:150px;position:relative;background:#000;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 #mon canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 #mon:fullscreen{border:0;border-radius:0;cursor:none}
 #mon:fullscreen .tag{display:none}
@@ -153,13 +153,13 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 #rMsg{color:var(--dim);margin:8px 0;min-height:1.3em}
 @media(max-width:1000px),(max-height:600px){body{overflow:auto}#app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}#top{flex-wrap:wrap;height:auto;padding:6px 10px}#mon{aspect-ratio:16/9;flex:none}.bank{max-height:200px}#rack{grid-template-columns:minmax(0,1fr)}#center{order:-1}}
 @media(prefers-reduced-motion:reduce){#msg{transition:none}}
-#libp{flex:none}
+#libp{flex:1 1 0;min-height:104px}
 #libp .ph2{min-height:34px;padding:3px 8px}
 #libInfo{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lib{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding:6px 8px;height:76px}
-#lib .empty{color:var(--dim);font-size:13px;align-self:center;margin:0}
+#lib{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));grid-auto-rows:62px;gap:5px;overflow-y:auto;padding:6px 8px;align-content:start}
+#lib .empty{color:var(--dim);font-size:13px;margin:0;grid-column:1/-1}
 #libp.drop{background:#1a2230}
-.li{position:relative;flex:0 0 112px;border:2px solid #000;border-radius:4px;overflow:hidden;background:#000;cursor:grab}
+.li{position:relative;border:2px solid #000;border-radius:4px;overflow:hidden;background:#000;cursor:grab}
 .li .sw{position:absolute;inset:0;opacity:.75}
 .li.sel{border-color:#e8ebef}.li.sel .sw{opacity:1}
 .li b{position:absolute;left:0;bottom:0;max-width:70%;font:600 12px "Barlow Semi Condensed";padding:1px 5px;background:rgba(0,0,0,.7);border-radius:0 4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -195,6 +195,12 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 .prow .acts{display:flex;gap:4px}
 .prow.mst{border-left-color:var(--live);grid-template-columns:160px minmax(0,1fr);align-items:center}
 @media(max-width:1200px){.prow{grid-template-columns:160px repeat(3,minmax(0,1fr))}}
+.air{font:700 12px/1 "Barlow Semi Condensed";letter-spacing:1px;padding:4px 7px;border-radius:3px;background:#22262c;color:var(--dim);flex-shrink:0}
+.deck.live .air{background:var(--live);color:#fff}
+.deck.live .pvw canvas{box-shadow:0 0 0 3px var(--live)}
+#t-black{min-width:96px}
+#mix{flex:none}
+@media(max-width:1500px){.brand i{display:none}}
 </style>
 </head>
 <body>
@@ -207,7 +213,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
   <div class="sp"></div>
   <div class="grp"><button class="pill" id="lkPill" title="Pengaturan MixDeck Link"><b></b>LINK</button></div>
   <div class="grp">
-    <select id="resSel" title="Resolusi output. Auto mengikuti layar."><option value="auto">Auto</option><option value="span">Span</option><option value="1920x1080">1080p</option><option value="1280x720">720p</option><option value="960x540">540p</option></select><select id="qSel" title="Kualitas render deck. Auto menurunkan detail bila FPS turun."><option value="auto">Q auto</option><option value="1">Q tinggi</option><option value="0.75">Q sedang</option><option value="0.5">Q ringan</option></select>
+    <select id="resSel" title="Resolusi output. Auto mengikuti layar."><option value="auto">Auto</option><option value="span">Span</option><option value="3840x2160">4K</option><option value="2560x1440">1440p</option><option value="1920x1080">1080p</option><option value="1280x720">720p</option><option value="960x540">540p</option></select><select id="qSel" title="Kualitas render deck. Auto menurunkan detail bila FPS turun."><option value="auto">Q auto</option><option value="1">Q tinggi</option><option value="0.75">Q sedang</option><option value="0.5">Q ringan</option></select>
     <button id="midiB" title="MIDI learn: klik tombol ini, klik kontrol, lalu gerakkan knob atau tombol controller">MIDI</button>
     <button id="dispB" title="Atur output ke beberapa layar / proyektor">DISPLAY</button><button id="remB" title="Kontrol dari HP">REMOTE</button>
     <button id="recB" class="rec" title="Rekam output ke file video">● REC</button>
@@ -217,7 +223,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </header>
 
 <section class="pan deck da" id="deck0">
-  <div class="ph2"><span class="badge">A</span><span class="cn" id="cn0">Hitam</span></div>
+  <div class="ph2"><span class="badge">A</span><span class="cn" id="cn0">Hitam</span><span class="air" id="air0" title="LIVE = deck ini sedang tampil di program">PREVIEW</span></div>
   <div class="pvw"><canvas id="pv0" width="256" height="144"></canvas></div>
   <div class="tl" id="tl0" data-d="0" title="Timeline video: klik atau seret untuk pindah posisi"><i></i><span></span></div>
   <div class="fds" id="dp0"></div>
@@ -233,7 +239,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
       <span class="lab">TRANSISI</span><select id="tt" data-k="tt"><option value="0">Fade</option><option value="1">Wipe</option><option value="2">Dissolve</option><option value="3">Iris</option></select>
       <select id="tb" data-k="tb" title="Durasi transisi"><option value="1">1 beat</option><option value="2">2 beat</option><option value="4">4 beat</option><option value="8">8 beat</option><option value="16">16 beat</option></select>
       <div class="sp"></div>
-      <button id="auto" data-midi title="Transisi otomatis (Enter)">AUTO</button>
+      <button data-t="black" data-midi id="t-black" class="red" title="Blackout darurat (K)">BLACKOUT</button><button id="auto" data-midi title="Transisi otomatis (Enter)">AUTO</button>
     </div>
   </div>
   <div class="pan" id="libp"><div class="ph2"><h2>Library</h2><span class="note" id="libInfo">Arahkan kursor ke media lalu pilih A, B atau program, atau seret ke deck.</span><label class="btn" for="mf" title="Impor video atau gambar dari komputer (Shift+L)">+ MEDIA</label><button id="libCam" title="Tambah kamera ke library">CAM</button><button id="progB" title="Program output tambahan (Shift+P)">PROGRAM</button></div>
@@ -241,7 +247,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </section>
 
 <section class="pan deck db" id="deck1">
-  <div class="ph2"><span class="badge">B</span><span class="cn" id="cn1">Hitam</span></div>
+  <div class="ph2"><span class="badge">B</span><span class="cn" id="cn1">Hitam</span><span class="air" id="air1" title="LIVE = deck ini sedang tampil di program">PREVIEW</span></div>
   <div class="pvw"><canvas id="pv1" width="256" height="144"></canvas></div>
   <div class="tl" id="tl1" data-d="1" title="Timeline video: klik atau seret untuk pindah posisi"><i></i><span></span></div>
   <div class="fds" id="dp1"></div>
@@ -251,7 +257,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 <section id="rack">
   <div class="pan fx"><div class="ph2"><h2>Efek master</h2><div class="sp"></div><button id="reset" title="Kembalikan semua efek">RESET</button></div>
     <div class="body"><div class="fds" id="fxf"></div>
-    <div class="btns"><button data-t="mir" data-midi id="t-mir">CERMIN</button><button data-t="inv" data-midi id="t-inv">INVERT</button><button id="strobe" data-midi class="red" title="Tahan (S)">STROBO</button><button data-t="black" data-midi id="t-black" class="red" title="K">BLACKOUT</button></div></div></div>
+    <div class="btns"><button data-t="mir" data-midi id="t-mir">CERMIN</button><button data-t="inv" data-midi id="t-inv">INVERT</button><button id="strobe" data-midi class="red" title="Tahan (S)">STROBO</button></div></div></div>
   <div class="pan"><div class="ph2"><h2>Beat FX</h2></div>
     <div class="body"><div class="btns">
       <button data-t="bZoom" data-midi id="t-bZoom">DENYUT</button><button data-t="bFlash" data-midi id="t-bFlash">KILAT</button><button data-t="bHue" data-midi id="t-bHue">WARNA</button>
@@ -298,7 +304,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
     <dt>D</dt><dd>Panel multi-display</dd><dt>Shift+D</dt><dd>Buka semua output</dd>
     <dt>P</dt><dd>Pola uji di semua output</dd><dt>J</dt><dd>Remote HP</dd>
     <dt>Shift+R</dt><dd>Rekam mulai / berhenti</dd><dt>F</dt><dd>Layar penuh</dd>
-    <dt>H / ?</dt><dd>Bantuan ini</dd><dt>Esc</dt><dd>Tutup panel</dd>
+    <dt>Ctrl + / −</dt><dd>Zoom browser (atau pilih UI auto/100–200%)</dd><dt>H / ?</dt><dd>Bantuan ini</dd><dt>Esc</dt><dd>Tutup panel</dd>
   </dl>
   <p class="note">Impor video dan gambar ke Library (+ MEDIA atau seret file). Arahkan kursor ke media untuk mengirimnya ke deck A, B atau program, atau seret ke deck. Klik dua kali (⚙) untuk loop, mute, crop dan timeline. Klik kanan untuk menghapus. Semua diproses di perangkatmu, tidak ada yang diunggah.</p>
   <p class="note" style="margin-top:8px">MixDeck Link memakai BroadcastChannel bernama "mixdeck" (dan window.postMessage) dengan pesan JSON. Aplikasi MixDeck lain di domain yang sama bisa mengirim:</p>
@@ -311,7 +317,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 {"app":"mixdeck-dj","type":"vj","action":"auto"}   // juga: cut, strobe, blackout</pre>
   <p class="note">MixMotion mengirim balik {"app":"mixmotion","type":"state",...} berisi bpm, beat, crossfader dan klip aktif, serta "hello" saat dibuka.</p>
   <p class="note" style="margin-top:8px">Kamera, mikrofon, MIDI, jendela output (DISPLAY), remote HP dan Link antar-tab berjalan saat file HTML dibuka langsung di Chrome atau Edge, atau dihosting di domain MixDeck kamu. Di halaman pratinjau Claude, fitur itu diblokir browser.</p>
-  <div style="margin-top:12px;text-align:right"><button id="helpX">TUTUP</button></div>
+  <div class="xrow" style="margin-top:12px"><span class="lab">SKALA TAMPILAN</span><select id="uiSel" title="Skala tampilan. Auto membesar di layar 1440p dan 4K."><option value="auto">UI auto</option><option value="1">UI 100%</option><option value="1.25">UI 125%</option><option value="1.5">UI 150%</option><option value="2">UI 200%</option></select><span class="note">Auto membesarkan tampilan di layar 1440p dan 4K.</span><div class="sp"></div><button id="helpX">TUTUP</button></div>
 </div></div>
 
 <div id="disp" class="modal" role="dialog" aria-modal="true" aria-labelledby="dT"><div>
@@ -619,17 +625,19 @@ gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
 const fftTex=mkTex(gl.CLAMP_TO_EDGE),fftData=new Uint8Array(256),txtTex=mkTex(gl.CLAMP_TO_EDGE);
 const PV=[$('pv0'),$('pv1')],pvCtx=PV.map(c=>c.getContext('2d'));
 let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=144;
+/* auto resolution follows the screen up to 4K and steps down if the GPU cannot keep up */
+const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 function targetRes(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
-    const k=Math.min(1,3840/tw,2160/th,Math.sqrt(4.2e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
+    const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
   if(S.res==='span')return targetResAuto();
-  if(S.res!=='auto'){const [w,h]=String(S.res).split('x').map(Number);return[w,h]}
+  if(S.res!=='auto'){const [w,h]=String(S.res).split('x').map(Number),k=Math.min(1,maxT/w,maxT/h);return[Math.round(w*k),Math.round(h*k)]}
   return targetResAuto()}
 function targetResAuto(){
   const d=Math.min(devicePixelRatio||1,2),fs=document.fullscreenElement===mon;let w=(fs?mon.clientWidth:screen.width)*d,h=(fs?mon.clientHeight:screen.height)*d;
-  const k=Math.min(1,1920/w,1200/h);return[Math.max(64,Math.round(w*k/2)*2),Math.max(64,Math.round(h*k/2)*2)]}
+  const cp=AUTO_CAP[capI],k=Math.min(1,cp[0]/w,cp[1]/h,maxT/w,maxT/h);return[Math.max(64,Math.round(w*k/2)*2),Math.max(64,Math.round(h*k/2)*2)]}
 function setRes(){const [w,h]=targetRes();if(!(w>0&&h>0))return;const dw=Math.round(w*scale),dh=Math.round(h*scale);
   if(w===W&&h===H&&dw===DW&&dh===DH)return;
-  if(w!==W||h!==H){W=cv.width=w;H=cv.height=h;fbF.forEach(delFbo);fbF=[mkFbo(W,H),mkFbo(W,H)];PH=Math.round(PW*H/W);PV.forEach(c=>{c.width=PW;c.height=PH});drawText()}
+  if(w!==W||h!==H){W=cv.width=w;H=cv.height=h;const ts=W>2200?2048:1024;if(tc.width!==ts){tc.width=ts;tc.height=ts/2}fbF.forEach(delFbo);fbF=[mkFbo(W,H),mkFbo(W,H)];PH=Math.round(PW*H/W);PV.forEach(c=>{c.width=PW;c.height=PH});drawText()}
   DW=dw;DH=dh;deckF.forEach(delFbo);deckF=[mkFbo(DW,DH),mkFbo(DW,DH)];
   $('tagL').textContent=`PROGRAM ${W}×${H}`+(scale<1?` · render ${Math.round(scale*100)}%`:'')}
 addEventListener('resize',()=>{if(S.res==='auto')setRes()});
@@ -638,7 +646,7 @@ document.addEventListener('fullscreenchange',()=>{if(S.res==='auto')setRes()});
 /* title layer: text and/or logo drawn into one 2:1 texture, shown in 3D by the final pass */
 const tc=document.createElement('canvas'),tx=tc.getContext('2d');tc.width=1024;tc.height=512;
 let logoImg=null,titleHas=false;
-function drawText(){tx.clearRect(0,0,1024,512);const s=(S.text||'').trim().toUpperCase(),tOk=S.tOn&&s,lOk=S.lOn&&logoImg;titleHas=!!(tOk||lOk);
+function drawText(){const tk=tc.width/1024;tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,tc.width,tc.height);tx.setTransform(tk,0,0,tk,0,0);const s=(S.text||'').trim().toUpperCase(),tOk=S.tOn&&s,lOk=S.lOn&&logoImg;titleHas=!!(tOk||lOk);
   if(lOk){const bh=tOk?300:470,bw=980,k=Math.min(bw/logoImg.naturalWidth,bh/logoImg.naturalHeight),w=logoImg.naturalWidth*k,h=logoImg.naturalHeight*k;tx.drawImage(logoImg,(1024-w)/2,(tOk?20:256-h/2)+(tOk?(300-h)/2:0),w,h)}
   if(tOk){let f=tOk&&lOk?150:300;const font=z=>`700 ${z}px "Barlow Semi Condensed",sans-serif`;tx.font=font(f);const w=tx.measureText(s).width;if(w>960){f*=960/w;tx.font=font(f)}
     tx.fillStyle='#fff';tx.textAlign='center';tx.textBaseline='middle';tx.fillText(s,512,lOk?420:256)}
@@ -797,7 +805,8 @@ function tick(){const now=performance.now();if(now-lastTick<6)return;lastTick=no
 function loop(){requestAnimationFrame(loop);tick()}
 function frame(nowMs){const t=nowMs/1000,dt=Math.min(.1,Math.max(0,t-last));last=t;fr++;fpsN++;
   if(t-fpsT>=2){const fps=fpsN/(t-fpsT);$('fps').textContent=Math.round(fps)+' FPS';fpsT=t;fpsN=0;
-    if(S.q==='auto'){if(fps<45&&scale>.5){scale-=.25;good=0;setRes()}else if(fps>57&&scale<1&&++good>=3){scale+=.25;good=0;setRes()}}}
+    if(S.q==='auto'){if(fps<45&&scale>.5){scale-=.25;good=0;setRes()}
+      else if(fps<38&&scale<=.5&&S.res==='auto'&&capI<AUTO_CAP.length-1&&Math.max(W,H)>AUTO_CAP[capI+1][0]*.99){capI++;setRes();toast(`FPS rendah: resolusi auto turun ke ${W}×${H}`,4000)}else if(fps>57&&scale<1&&++good>=3){scale+=.25;good=0;setRes()}}}
   audio(t,dt);
   if(trans){const k=Math.min(1,(t-trans.t0)/trans.dur),e=k*k*(3-2*k);setX(trans.from+(trans.to-trans.from)*e);if(k>=1){trans=null;linkState()}}
   for(const d of[0,1])dTime[d]+=dt*S.sp[d]*(1+Math.min(1,L.b)*S.re[d]*.6);
@@ -952,7 +961,9 @@ for(const d of[0,1]){const tl=$('tl'+d);let on=false;
   const seek=e=>{const c=CLIPS[S.clip[d]];if(!isVid(c)||!(c.el.duration>0))return;const r=tl.getBoundingClientRect();c.el.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*c.el.duration*.999};
   tl.addEventListener('pointerdown',e=>{on=true;tl.setPointerCapture(e.pointerId);seek(e)});tl.addEventListener('pointermove',e=>{if(on)seek(e)});
   tl.addEventListener('pointerup',()=>{on=false});tl.addEventListener('pointercancel',()=>{on=false})}
+const AIR=[0,1].map(d=>[$('deck'+d),$('air'+d)]);
 function uiTick(){
+  AIR.forEach(([dk,a],d)=>{const live=!S.black&&(d?S.x>.001:S.x<.999);if(dk.classList.contains('live')!==live){dk.classList.toggle('live',live);a.textContent=live?'LIVE':'PREVIEW'}});
   for(const d of[0,1]){const c=CLIPS[S.clip[d]]||CLIPS[0],tl=$('tl'+d),e=c.el,v=isVid(c)&&e.duration>0;tl.classList.toggle('on',v);
     tl.firstElementChild.style.width=v?(e.currentTime/e.duration*100)+'%':'0';
     tl.lastElementChild.textContent=v?`${fmt(e.currentTime)} / ${fmt(e.duration)}${e.loop?'':' · sekali'}${e.muted?'':' · suara'}${e.paused?' · jeda':''}`:c.type==='gen'?'Generator':c.cam?'Kamera live':'Gambar'}
@@ -960,6 +971,16 @@ function uiTick(){
   if(medC&&$('med').classList.contains('show')){const c=medC,e=c.el,C=$('medC');if(c.type==='image'?e.complete:e.readyState>=2)C.getContext('2d').drawImage(e,0,0,C.width,C.height);
     if(isVid(c)&&e.duration>0){if(!mDrag){$('mPos').value=e.currentTime/e.duration;fill($('mPos'))}$('mTime').textContent=`${fmt(e.currentTime)} / ${fmt(e.duration)}`;
       const t=e.paused?'▶ PUTAR':'❚❚ JEDA';if($('mPlay').textContent!==t)$('mPlay').textContent=t}}}
+
+/* ---------- Live safety and UI scale ---------- */
+let wl=null;async function keepAwake(){if(wl||!navigator.wakeLock||document.visibilityState!=='visible')return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(_){}}
+document.addEventListener('pointerdown',keepAwake);document.addEventListener('visibilitychange',keepAwake);
+addEventListener('beforeunload',e=>{if(outsOpen||rec||CLIPS.length>GENS.length){e.preventDefault();e.returnValue=''}});
+function applyUI(){let v='auto';try{v=localStorage.getItem('mixmotion-ui')||'auto'}catch(_){}if(!['auto','1','1.25','1.5','2'].includes(v))v='auto';$('uiSel').value=v;
+  const z=v==='auto'?Math.max(1,Math.min(3,Math.floor(Math.min(innerWidth/1920,innerHeight/1080)*4)/4)):+v;
+  document.documentElement.style.setProperty('--z',z);document.body.style.zoom=z===1?'':String(z)}
+$('uiSel').addEventListener('change',e=>{try{localStorage.setItem('mixmotion-ui',e.target.value)}catch(_){}applyUI();toast('Skala tampilan: '+e.target.options[e.target.selectedIndex].text,1500)});
+addEventListener('resize',applyUI);applyUI();
 
 /* ---------- Media settings: loop, mute, crop, timeline ---------- */
 const MCF=[['Kiri',0],['Atas',1],['Lebar',2],['Tinggi',3]];
