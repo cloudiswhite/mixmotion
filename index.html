@@ -166,7 +166,17 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 body.church #deck0,body.church #deck1,body.church #rack,body.church #center,body.church #top .vjo{display:none}
 body.church #church{display:grid;grid-column:1/-1;grid-row:2/4;grid-template-columns:minmax(230px,1fr) minmax(0,2.4fr) minmax(330px,1.45fr);gap:6px;min-height:0}
 .chL,.chC{min-height:0}
-.chList{overflow:auto;padding:4px;display:flex;flex-direction:column;gap:2px}
+.chList{overflow:auto;padding:4px;display:flex;flex-direction:column;gap:2px}.chList>*{flex-shrink:0}
+.bv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;border-bottom:1px solid #1a1e24}
+.bv:hover{background:var(--pan2)}.bv.sel{background:#1d2a3d;box-shadow:inset 3px 0 0 var(--a)}
+.bv i{font:700 13px "Barlow Semi Condensed",sans-serif;font-style:normal;color:#8fb8ff;letter-spacing:.3px;padding-top:1px}
+.bv span{font-size:14px;line-height:1.5;color:#e4e7eb}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-radius:6px;cursor:pointer;border-bottom:1px solid #1a1e24}
+.lr:hover{background:var(--pan2)}.lr.sel{background:#1d2a3d;box-shadow:inset 3px 0 0 var(--a)}
+.lr b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr i{font-style:normal;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.lr span{grid-column:1/-1;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr em{font-style:normal;font-size:10px;font-weight:700;color:#0b0c0e;background:#ffb13d;border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:1px}
 #chSv{flex:0 1 42%;border-bottom:1px solid var(--line)}#chLib{flex:1 1 0}
 #chQ{margin:6px 8px 2px;width:auto}
 .ci{display:flex;align-items:center;gap:6px;padding:0 6px;min-height:32px;border-radius:5px;cursor:pointer;font-size:14px}
@@ -886,7 +896,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-10';
+const MM_VER='2026.12.20-11';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1976,7 +1986,7 @@ async function bibLangs(){const sel=$('chBibV');if(sel.dataset.ok)return;sel.dat
   for(const g of L){const id=/indones/i.test(g.language||''),en=/english/i.test(g.language||'');if(!id&&!en)continue;for(const t of g.translations||[])opts.push([id?0:1,t.short_name,t.full_name||t.short_name])}
   opts.sort((a,b)=>a[0]-b[0]);if(opts.length){const cur=localStorage.getItem('mixmotion-bibv')||'TB';sel.innerHTML=opts.map(([,s,f])=>`<option value="${esc(s)}" title="${esc(f)}">${esc(s)} · ${esc(f.slice(0,38))}</option>`).join('');sel.value=opts.some(o=>o[1]===cur)?cur:opts[0][1]}}
   catch(_){sel.innerHTML=['TB','KJV','WEB','YLT'].map(s=>`<option>${s}</option>`).join('')}}
-function bibRender(){$('chBibR').innerHTML=bib.res.map((v,i)=>`<div class="ci${bib.sel.has(i)?' sel':''}" data-i="${i}" style="align-items:flex-start;padding:6px 8px"><i style="min-width:74px;text-align:left">${esc(v.ref)}</i><span style="flex:1;white-space:normal">${esc(v.text)}</span></div>`).join('')||'<p class="note" style="padding:8px">Tidak ada hasil.</p>'}
+function bibRender(){$('chBibR').innerHTML=bib.res.map((v,i)=>`<div class="bv${bib.sel.has(i)?' sel':''}" data-i="${i}"><i>${esc(v.ref)}</i><span>${esc(v.text)}</span></div>`).join('')||'<p class="note" style="padding:8px">Tidak ada hasil.</p>'}
 async function bibSearch(){const q=$('chBibQ').value.trim(),tr=$('chBibV').value||'TB';if(!q)return;try{localStorage.setItem('mixmotion-bibv',tr)}catch(_){}
   const info=$('chBibInfo');info.textContent='Mencari…';bib.sel.clear();bib.last=-1;const p=bibParse(q);
   try{if(p){const r=await fetch(`https://bolls.life/get-text/${encodeURIComponent(tr)}/${p.b+1}/${p.c}/`);if(!r.ok)throw 0;const A=await r.json();
@@ -1990,7 +2000,7 @@ function bibPick(){const L=bib.sel.size?[...bib.sel].sort((a,b)=>a-b).map(i=>bib
   const nxt=(a,b)=>{const [x,va]=a.ref.split(':'),[y,vb]=b.ref.split(':');return x===y&&+vb===+va+1};
   for(let i=0;i<L.length;){const g=[L[i++]];while(g.length<n&&i<L.length&&nxt(g[g.length-1],L[i]))g.push(L[i++]);const r0=g[0].ref,r1=g[g.length-1].ref;const ref=g.length>1?r0+'-'+r1.split(':').pop():r0;out.push({lb:ref,text:g.map((v,k)=>(g.length>1?v.ref.split(':').pop()+' ':'')+v.text).join(' '),ref:`${ref} (${tr})`})}return out}
 $('chBibGo').addEventListener('click',bibSearch);$('chBibQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bibSearch()}});
-$('chBibR').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r)return;const i=+r.dataset.i;if(e.shiftKey&&bib.last>=0){const [a,z]=[Math.min(i,bib.last),Math.max(i,bib.last)];for(let k=a;k<=z;k++)bib.sel.add(k)}else bib.sel.has(i)?bib.sel.delete(i):bib.sel.add(i);bib.last=i;bibRender()});
+$('chBibR').addEventListener('click',e=>{const r=e.target.closest('.bv');if(!r)return;const i=+r.dataset.i;if(e.shiftKey&&bib.last>=0){const [a,z]=[Math.min(i,bib.last),Math.max(i,bib.last)];for(let k=a;k<=z;k++)bib.sel.add(k)}else bib.sel.has(i)?bib.sel.delete(i):bib.sel.add(i);bib.last=i;bibRender()});
 $('chBibLive').addEventListener('click',()=>{const sl=bibPick();if(!sl.length)return;ch.bible={t:bib.title||'Alkitab',slides:sl};$('chBib').classList.remove('show');chGo('bible',0)});
 $('chBibSave').addEventListener('click',()=>{const sl=bibPick();if(!sl.length)return;const tr=$('chBibV').value||'TB';const s={id:'s'+Date.now().toString(36),t:`${bib.title} (${tr})`,n:0,bib:tr,raw:sl.map(x=>`[${x.lb}]\n${x.text}`).join('\n\n')};
   SONGS.push(s);SV.push(s.id);chSaveSongs();$('chBib').classList.remove('show');chSelect(s.id);toast('Ayat masuk susunan ibadah',1500)});
@@ -1998,13 +2008,15 @@ $('chBibX').addEventListener('click',()=>$('chBib').classList.remove('show'));
 function openBible(){$('chBib').classList.add('show');bibLangs();setTimeout(()=>$('chBibQ').focus(),30)}
 /* ---- lyrics search (lrclib.net) ---- */
 let lyRes=[];
+const lyClean=(t,a)=>{let s=String(t||'').replace(/\s*[\(\[][^\)\]]*(official|lyric|video|audio|lirik|acoustic|version|remaster|hd|mv|live)[^\)\]]*[\)\]]/gi,'');if(a)s=s.replace(new RegExp('\\s*[-–|]\\s*'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*$','i'),'');return s.replace(/\s{2,}/g,' ').trim()};
+const lyLive=t=>/\blive\b/i.test(t||'');
 async function lySearch(){const t=$('chLyT1').value.trim(),a=$('chLyA').value.trim(),k=$('chLyK').value.trim();if(!t&&!a&&!k)return;const R=$('chLyR');R.innerHTML='<p class="note" style="padding:8px">Mencari…</p>';
   const u=new URLSearchParams();if(k)u.set('q',[k,t,a].filter(Boolean).join(' '));else{if(t)u.set('track_name',t);if(a)u.set('artist_name',a);if(!t)u.set('q',a)}
   try{const r=await fetch('https://lrclib.net/api/search?'+u);if(!r.ok)throw 0;lyRes=(await r.json()).filter(x=>x.plainLyrics||x.instrumental).slice(0,60)}catch(_){lyRes=null}
-  R.innerHTML=lyRes===null?'<p class="note" style="padding:8px">Gagal terhubung ke lrclib.net. Periksa internet, atau pakai GOOGLE lalu tempel liriknya.</p>':lyRes.length?lyRes.map((x,i)=>`<div class="ci" data-i="${i}" style="flex-wrap:wrap;padding:5px 8px"><b>${esc(x.trackName||x.name||'')}</b><i>${x.duration?fmt(x.duration):''}</i><span class="note" style="flex-basis:100%">${esc(x.artistName||'')}${x.albumName?' · '+esc(x.albumName):''}${x.instrumental?' · instrumental':''}</span></div>`).join(''):'<p class="note" style="padding:8px">Tidak ditemukan. Coba kata kunci lain, atau GOOGLE lalu tempel liriknya.</p>'}
+  R.innerHTML=lyRes===null?'<p class="note" style="padding:8px">Gagal terhubung ke lrclib.net. Periksa internet, atau pakai GOOGLE lalu tempel liriknya.</p>':lyRes.length?lyRes.map((x,i)=>{const t=x.trackName||x.name||'';return`<div class="lr" data-i="${i}" title="${esc(t)}"><b>${esc(lyClean(t,x.artistName)||t)}${lyLive(t)?'<em>LIVE</em>':''}${x.instrumental?'<em>INSTR</em>':''}</b><i>${x.duration?fmt(x.duration):''}</i><span>${esc(x.artistName||'')}${x.albumName?' · '+esc(x.albumName):''}</span></div>`}).join(''):'<p class="note" style="padding:8px">Tidak ditemukan. Coba kata kunci lain, atau GOOGLE lalu tempel liriknya.</p>'}
 $('chLyGo').addEventListener('click',lySearch);for(const id of['chLyT1','chLyA','chLyK'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lySearch()}});
-$('chLyR').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r||!lyRes)return;const x=lyRes[+r.dataset.i];$('chLyR').querySelectorAll('.ci').forEach(c=>c.classList.toggle('sel',c===r));
-  $('chLyTi').value=(x.trackName||x.name||'')+(x.artistName?' – '+x.artistName:'');$('chLyTx').value=(x.plainLyrics||'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim()});
+$('chLyR').addEventListener('click',e=>{const r=e.target.closest('.lr');if(!r||!lyRes)return;const x=lyRes[+r.dataset.i];$('chLyR').querySelectorAll('.lr').forEach(c=>c.classList.toggle('sel',c===r));
+  $('chLyTi').value=lyClean(x.trackName||x.name||'',x.artistName)+(x.artistName?' – '+x.artistName:'');$('chLyTx').value=(x.plainLyrics||'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim()});
 $('chLyWeb').addEventListener('click',()=>{const q=['lirik',$('chLyT1').value,$('chLyA').value,$('chLyK').value].map(s=>s.trim()).filter(Boolean).join(' ');window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener')});
 function lySave(add){const raw=$('chLyTx').value.trim();if(!raw){toast('Lirik masih kosong',1500);return}const s={id:'s'+Date.now().toString(36),t:$('chLyTi').value.trim()||$('chLyT1').value.trim()||'Tanpa judul',n:0,raw};
   SONGS.push(s);if(add)SV.push(s.id);chSaveSongs();$('chLy').classList.remove('show');chSelect(s.id);toast(add?'Lagu disimpan dan masuk susunan ibadah':'Lagu disimpan',1500)}
