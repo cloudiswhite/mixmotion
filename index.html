@@ -215,6 +215,9 @@ button.on{background:var(--live);border-color:var(--live);color:#fff}
 .chClr button{height:44px;flex-direction:column;gap:0;font-size:13px;padding:0 4px;white-space:normal;line-height:1.05}
 .chClr kbd{font-size:11px;color:var(--dim)}.chClr button[aria-pressed=true] kbd{color:inherit}
 #chBg{display:flex;flex-wrap:wrap;gap:4px}
+#chPv{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;border:1px solid var(--line);background:#000;flex:none}
+#chFont optgroup{color:var(--dim)}#chFont option{color:var(--ink)}
+.chx{display:flex;flex-direction:column;gap:6px;margin:8px 0}.chx label{display:flex;gap:8px;align-items:center;font-size:14px}
 .bgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px;height:58vh;overflow:auto;align-content:start;padding:2px}
 .bgc2{position:relative;border-radius:7px;background:#050607;outline:1px solid #262b32;cursor:pointer;min-width:0}.bgc2:hover{outline-color:#4a525d}.bgc2.on{outline:2px solid var(--live)}
 .bgc2 .th{display:block;aspect-ratio:16/9;border-radius:7px 7px 0 0}.bgc2 b{display:block;font-size:13px;font-weight:600;padding:4px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -369,7 +372,7 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
 
 <section id="church" aria-label="Mode gereja">
   <div class="pan chL">
-    <div class="ph2"><h2>Ibadah</h2><span class="note" id="chSvN"></span><div class="sp"></div><button id="chSvClr" title="Kosongkan susunan ibadah (klik dua kali)">KOSONGKAN</button></div>
+    <div class="ph2"><h2>Ibadah</h2><span class="note" id="chSvN"></span><div class="sp"></div><button id="chExB" title="Simpan susunan ibadah, lagu, slide, media, gaya dan font ke satu file">EKSPOR</button><label class="btn" for="chExI" title="Buka file ibadah (.mmx) yang pernah diekspor">IMPOR</label><input type="file" id="chExI" accept=".mmx,.zip,.json" hidden><button id="chSvClr" title="Kosongkan susunan ibadah (klik dua kali)">KOSONGKAN</button></div>
     <div id="chSv" class="chList"></div>
     <div class="ph2"><div class="tabs" style="margin:0"><button id="chTabS" aria-pressed="true" title="Lagu dan teks">LAGU</button><button id="chTabD" aria-pressed="false" title="Slide pastor dari PDF atau PPTX">SLIDE</button><button id="chTabM" aria-pressed="false" title="Video dan gambar sebagai slide">MEDIA</button></div><div class="sp"></div><button id="chNew" title="Buat lagu atau teks baru">+ BARU</button><label class="btn" id="chImpL" for="chImp" title="Impor lirik dari file .txt (boleh banyak sekaligus)">IMPOR</label><label class="btn" id="chImpDL" for="chImpD" style="display:none" title="Impor slide khotbah dari PDF atau PowerPoint (.pptx)">IMPOR</label><input type="file" id="chImp" accept=".txt,text/plain" multiple hidden><label class="btn" id="chImpML" for="chImpM" style="display:none" title="Impor video atau gambar sebagai slide (boleh banyak sekaligus)">IMPOR</label><input type="file" id="chImpM" accept="video/*,image/*" multiple hidden><input type="file" id="chImpD" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden></div>
     <input type="text" id="chQ" placeholder="Cari lagu…" aria-label="Cari lagu">
@@ -391,13 +394,20 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
       <div class="chP" data-p="ov"><div class="chRow" id="chOvR"><h4 style="flex:1">Overlay</h4><button id="chCov" title="Overlay dari file sendiri">CUSTOM</button><button id="chCin" title="Efek sinematik">SINEMA</button></div>
       <div class="chRow"><button data-t="oP">PARTIKEL</button><button data-t="oS">ASAP</button><button data-t="oF">API</button><button data-t="oK">PERCIKAN</button><button data-t="oN">SALJU</button><button data-t="oR">HUJAN</button><button data-t="cOn" title="Tampilkan overlay custom">CUSTOM ON</button></div>
       <div class="chRow"><span class="lab">INTENSITAS</span><input type="range" id="chOvI" min="0" max="1.5" step=".01"></div></div>
-      <div class="chP" data-p="tx"><div class="chRow"><select id="chFont" title="Huruf"><option>Barlow Semi Condensed</option><option>Arial</option><option>Segoe UI</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Georgia</option><option>Times New Roman</option><option>Impact</option></select>
-        <select id="chPos" title="Posisi teks"><option value="c">Tengah</option><option value="b">Bawah</option><option value="t">Atas</option><option value="l3">Lower third</option></select>
-        <input type="color" id="chCol" value="#ffffff" title="Warna teks"></div>
-      <div class="chRow"><span class="lab">ANIMASI</span><select id="chAnim" title="Animasi lirik masuk dan keluar"><option value="1">Fade</option><option value="2">Naik</option><option value="3">Zoom</option><option value="4">Geser</option><option value="5">Sapuan</option><option value="6">Blur</option></select><select id="chAmb" title="Gerak lirik saat tampil"><option value="0">Diam</option><option value="1">Melayang</option><option value="2">Denyut beat</option><option value="3">Bernapas</option></select></div>
+      <div class="chP" data-p="tx">
+      <canvas id="chPv" width="480" height="270" title="Pratinjau gaya teks"></canvas>
+      <div class="chRow"><select id="chFont" title="Huruf" style="flex:1;min-width:0"></select><label class="btn" for="chFontF" title="Pakai font sendiri (.ttf, .otf, .woff, .woff2). Tersimpan di browser">+ FONT</label><input type="file" id="chFontF" accept=".ttf,.otf,.woff,.woff2" multiple hidden><button id="chFontL" title="Tampilkan font yang terpasang di komputer ini (Chrome/Edge)">KOMPUTER</button></div>
+      <div class="chRow"><select id="chWt" title="Ketebalan"><option value="300">Tipis</option><option value="400">Normal</option><option value="500">Medium</option><option value="600">Semi tebal</option><option value="700">Tebal</option><option value="800">Ekstra tebal</option><option value="900">Hitam</option></select><button id="chIt" title="Miring">MIRING</button><button id="chCaps" title="Huruf kapital semua">KAPITAL</button><select id="chAl" title="Rata teks"><option value="c">Rata tengah</option><option value="l">Rata kiri</option><option value="r">Rata kanan</option></select></div>
+      <div class="chRow"><select id="chPos" title="Posisi teks"><option value="c">Tengah</option><option value="b">Bawah</option><option value="t">Atas</option><option value="l3">Lower third</option></select><span class="lab">WARNA</span><input type="color" id="chCol" value="#ffffff" title="Warna teks"><span class="lab">REF</span><input type="color" id="chRefC" value="#d8dce2" title="Warna referensi ayat"></div>
       <div class="chRow"><span class="lab">UKURAN</span><input type="range" id="chSize" min="3" max="14" step=".5" value="7"><select id="chDur" title="Durasi animasi teks"><option value="0">Cut</option><option value="0.25">0,25 s</option><option value="0.5">0,5 s</option><option value="0.8">0,8 s</option><option value="1.2">1,2 s</option></select></div>
-      <div class="chRow"><button id="chSh" title="Bayangan teks">BAYANGAN</button><button id="chOl" title="Garis tepi teks">GARIS</button><button id="chBox" title="Kotak gelap di belakang teks">KOTAK</button><button id="chCaps" title="Huruf kapital semua">KAPITAL</button></div>
-      <p class="note" style="font-size:12px">Teks juga tampil di program yang OVERLAY-nya menyala.</p></div>
+      <div class="chRow"><span class="lab" style="width:74px">JARAK HURUF</span><input type="range" id="chLs" min="-0.05" max="0.3" step="0.005"></div>
+      <div class="chRow"><span class="lab" style="width:74px">JARAK BARIS</span><input type="range" id="chLh" min="0.9" max="1.8" step="0.02"></div>
+      <div class="chRow"><span class="lab" style="width:74px">LEBAR TEKS</span><input type="range" id="chMw" min="40" max="96" step="1"></div>
+      <div class="chRow"><button id="chOl" title="Garis tepi teks" style="width:84px">GARIS</button><input type="range" id="chOlW" min="0.02" max="0.25" step="0.005" title="Tebal garis"><input type="color" id="chOlC" title="Warna garis"></div>
+      <div class="chRow"><button id="chSh" title="Bayangan teks" style="width:84px">BAYANGAN</button><input type="range" id="chShB" min="0.02" max="0.6" step="0.01" title="Lembut bayangan"><input type="color" id="chShC" title="Warna bayangan"></div>
+      <div class="chRow"><button id="chBox" title="Kotak di belakang teks" style="width:84px">KOTAK</button><input type="range" id="chBoxA" min="0.1" max="1" step="0.02" title="Kepekatan kotak"><input type="color" id="chBoxC" title="Warna kotak"></div>
+      <div class="chRow"><span class="lab">ANIMASI</span><select id="chAnim" title="Animasi lirik masuk dan keluar"><option value="1">Fade</option><option value="2">Naik</option><option value="3">Zoom</option><option value="4">Geser</option><option value="5">Sapuan</option><option value="6">Blur</option></select><select id="chAmb" title="Gerak lirik saat tampil"><option value="0">Diam</option><option value="1">Melayang</option><option value="2">Denyut beat</option><option value="3">Bernapas</option></select></div>
+      <div class="chRow"><button id="chStRst" title="Kembalikan gaya teks bawaan">GAYA BAWAAN</button><span class="note" style="flex:1;font-size:12px">Teks juga tampil di program yang OVERLAY-nya menyala.</span></div></div>
       <div class="chP" data-p="tm">
         <div class="tmBig" id="tmV">05:00</div>
         <div class="chRow"><select id="tmMode" title="Jenis timer"><option value="down">Hitung mundur</option><option value="to">Mundur ke jam</option><option value="up">Stopwatch</option></select><input type="text" id="tmDur" value="05:00" title="Durasi, menit:detik (mis. 5 atau 4:30)" style="width:74px;text-align:center"><input type="time" id="tmTo" value="09:00" title="Jam mulai" style="display:none"></div>
@@ -594,6 +604,17 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
   <div class="chRow" id="bgFKey" style="margin-top:6px;display:none"><span class="note" id="bgFKeyN" style="flex:1"></span><input type="text" id="bgFKeyI" placeholder="Tempel API key di sini" style="width:280px"><button id="bgFKeyS">SIMPAN KEY</button></div>
   <div id="bgFR" class="bgGrid"></div>
   <p class="note" id="bgFN" style="margin-top:6px;font-size:12px"></p>
+</div></div>
+<div id="chEx" class="modal" role="dialog" aria-modal="true" aria-labelledby="chExT"><div style="max-width:520px">
+  <div class="mhead"><h3 id="chExT">Ekspor ibadah</h3><button id="chExX">TUTUP</button></div>
+  <p class="note">Semua yang dipilih disimpan ke satu file .mmx. Buka file itu dengan IMPOR di komputer mana pun untuk melanjutkan tanpa menyetel ulang.</p>
+  <input type="text" id="chExN" placeholder="Nama file, mis. Ibadah Minggu 21 Des">
+  <div class="chx"><label><input type="checkbox" id="chExSv" checked disabled> Susunan ibadah beserta lagu, slide dan set media di dalamnya</label>
+    <label><input type="checkbox" id="chExAll" checked> Semua lagu dan teks di daftar (bukan hanya yang ada di ibadah)</label>
+    <label><input type="checkbox" id="chExD" checked> File slide pastor dan media slide yang dipakai</label>
+    <label><input type="checkbox" id="chExM" checked> Video dan gambar latar dari Library yang dipakai (latar slide, latar lagu, slide Library)</label>
+    <label><input type="checkbox" id="chExSt" checked> Gaya teks, font sendiri, timer dan pesan</label></div>
+  <div class="chRow"><span class="note" id="chExInfo" style="flex:1"></span><button id="chExGo" class="red" style="background:var(--live);color:#fff;border-color:var(--live)">UNDUH FILE</button></div>
 </div></div>
 <div id="chLy" class="modal" role="dialog" aria-modal="true" aria-labelledby="chLyT"><div style="max-width:980px">
   <div class="mhead"><h3 id="chLyT">Cari lirik online</h3><button id="chLyX">TUTUP</button></div>
@@ -1008,7 +1029,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-16';
+const MM_VER='2026.12.20-17';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1963,7 +1984,7 @@ const chLoad=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d
 let SONGS=chLoad(CHK,null);
 if(!Array.isArray(SONGS))SONGS=[{id:'s1',t:'Contoh: Selamat Datang',n:0,raw:'[Pembukaan]\nSelamat Datang\nIbadah Minggu\n\nMohon ponsel diatur\nke mode senyap\n\n[Pengumuman]\nPersekutuan doa\nRabu, 19.00\n\n[Penutup]\nTuhan memberkati'}];
 let SV=chLoad(CHSV,[]).filter(id=>SONGS.some(s=>s.id===id));
-const CH=Object.assign({anim:1,amb:0,font:'Barlow Semi Condensed',pos:'c',col:'#ffffff',size:7,dur:.5,bgDur:1,sh:1,ol:0,box:0,caps:0},chLoad(CHST,{}));
+const CH=Object.assign({anim:1,amb:0,font:'Barlow Semi Condensed',pos:'c',col:'#ffffff',size:7,dur:.5,bgDur:1,sh:1,ol:0,box:0,caps:0,wt:700,it:0,al:'c',ls:0,lh:1.18,mw:88,olW:.09,olC:'#000000',shB:.18,shC:'#000000',boxC:'#000000',boxA:.6,refC:'#d8dce2'},chLoad(CHST,{}));
 const ch={sel:SONGS[0]?.id||null,live:null,clr:false,quick:null,edit:null};
 const songOf=id=>id==='quick'?{id:'quick',t:'Teks cepat',n:0,raw:''}:id==='bible'?(ch.bible?{id:'bible',t:ch.bible.t,n:0,raw:''}:null):SONGS.find(s=>s.id===id);
 const SECRX=/^((?:verse|bait|ayat|chorus|reff?|refrain|koor|pre[- ]?chorus|bridge|jembatan|intro|outro|ending|coda|interlude|instrumen\w*|tag|open worship|vamp)(?:\s*\d+)?(?:\s*\([^)]*\))?)\s*:?\s*((?:\d+\s*[xX×])?)$/i;
@@ -1983,18 +2004,23 @@ function lyPaint(k){const k0=k,sl=ly.s[k],c=ly.c[k];if(!sl||!W)return;const w=Ma
   const g=c.getContext('2d');g.clearRect(0,0,w,h);
   if(sl._v){const v=sl._v,vw=v.videoWidth||16,vh=v.videoHeight||9,k=Math.min(w/vw,h/vh);g.fillStyle='#000';g.fillRect(0,0,w,h);if(v.readyState>=2)g.drawImage(v,(w-vw*k)/2,(h-vh*k)/2,vw*k,vh*k);gl.bindTexture(gl.TEXTURE_2D,ly.t[k0]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);return}
   if(sl._b){const b=sl._b,k=Math.min(w/b.width,h/b.height);g.fillStyle='#000';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(b,(w-b.width*k)/2,(h-b.height*k)/2,b.width*k,b.height*k);gl.bindTexture(gl.TEXTURE_2D,ly.t[k0]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);return}
-  const caps=s=>CH.caps?s.toUpperCase():s,l3=CH.pos==='l3';
-  const maxW=w*(l3?.86:.88),boxH=h*(l3?.24:CH.pos==='c'?.82:.42);let f=h*CH.size/100*(l3?.8:1);const fam=`"${CH.font}",Arial,sans-serif`;
-  const wrap=(txt,fs)=>{g.font=`700 ${fs}px ${fam}`;const out=[];for(const para of caps(txt).split('\n')){let line='';for(const wd of para.split(/\s+/)){const t=line?line+' '+wd:wd;if(g.measureText(t).width>maxW&&line){out.push(line);line=wd}else line=t}out.push(line)}return out};
-  let L,rf,rl=[];for(let i=0;i<30;i++){L=wrap(sl.text||'',f);rf=f*.62;if(sl.ref){g.font=`600 ${rf}px ${fam}`;rl=[caps(sl.ref)]}const th=L.length*f*1.18+(sl.ref?rf*1.5:0);if(th<=boxH||f<8)break;f*=.93}
-  const lh=f*1.18,th=L.length*lh+(sl.ref?rf*1.5:0);let y0=CH.pos==='t'?h*.07:CH.pos==='b'?h*.93-th:l3?h*.9-th:(h-th)/2;
-  if(l3){g.fillStyle='rgba(0,0,0,.62)';g.fillRect(0,y0-h*.03,w,th+h*.06);g.fillStyle=CH.col;g.fillRect(0,y0-h*.03,w*.006,th+h*.06)}
-  else if(CH.box){let bw=0;g.font=`700 ${f}px ${fam}`;for(const l of L)bw=Math.max(bw,g.measureText(l).width);const px=f*.6;g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.roundRect?.((w-bw)/2-px,y0-f*.35,bw+px*2,th+f*.6,f*.3);g.fill()}
-  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
-  const draw=(t,y,fs,wt,col)=>{g.font=`${wt} ${fs}px ${fam}`;if(CH.sh){g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=fs*.18;g.shadowOffsetY=fs*.05}
-    if(CH.ol){g.lineWidth=fs*.09;g.strokeStyle='rgba(0,0,0,.9)';g.strokeText(t,w/2,y)}g.fillStyle=col;g.fillText(t,w/2,y);g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0};
-  L.forEach((l,i)=>draw(l,y0+lh*(i+.5),f,700,CH.col));if(sl.ref)draw(rl[0],y0+L.length*lh+rf*.95,rf,600,'#d8dce2');
+  lyText(g,w,h,sl);
   gl.bindTexture(gl.TEXTURE_2D,ly.t[k]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
+function lyText(g,w,h,sl){const caps=s=>CH.caps?s.toUpperCase():s,l3=CH.pos==='l3',wt=+CH.wt||700,it=CH.it?'italic ':'',al=CH.al||'c';
+  const maxW=w*(l3?Math.min(.9,(+CH.mw||88)/100):(+CH.mw||88)/100),boxH=h*(l3?.24:CH.pos==='c'?.82:.42);let f=h*CH.size/100*(l3?.8:1);const fam=`"${CH.font}",Arial,sans-serif`,lhK=+CH.lh||1.18;
+  const LS=fs=>{if('letterSpacing' in g)g.letterSpacing=((+CH.ls||0)*fs).toFixed(2)+'px'};
+  const wrap=(txt,fs)=>{g.font=`${it}${wt} ${fs}px ${fam}`;LS(fs);const out=[];for(const para of caps(txt).split('\n')){let line='';for(const wd of para.split(/\s+/)){const t=line?line+' '+wd:wd;if(g.measureText(t).width>maxW&&line){out.push(line);line=wd}else line=t}out.push(line)}return out};
+  let L,rf,rl=[];for(let i=0;i<30;i++){L=wrap(sl.text||'',f);rf=f*.62;if(sl.ref)rl=[caps(sl.ref)];const th=L.length*f*lhK+(sl.ref?rf*1.5:0);if(th<=boxH||f<8)break;f*=.93}
+  const lh=f*lhK,th=L.length*lh+(sl.ref?rf*1.5:0);let y0=CH.pos==='t'?h*.07:CH.pos==='b'?h*.93-th:l3?h*.9-th:(h-th)/2;
+  const x=al==='l'?(w-maxW)/2:al==='r'?w-(w-maxW)/2:w/2;
+  const rgba=(hex,a)=>{const n=parseInt(String(hex||'#000000').slice(1),16)||0;return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+  g.font=`${it}${wt} ${f}px ${fam}`;LS(f);let bw=0;for(const l of L)bw=Math.max(bw,g.measureText(l).width);
+  if(l3){g.fillStyle=rgba(CH.boxC,CH.box?+CH.boxA:.62);g.fillRect(0,y0-h*.03,w,th+h*.06);g.fillStyle=CH.col;g.fillRect(0,y0-h*.03,w*.006,th+h*.06)}
+  else if(CH.box){const px=f*.6,bx=al==='l'?x-px:al==='r'?x-bw-px:(w-bw)/2-px;g.fillStyle=rgba(CH.boxC,+CH.boxA);g.beginPath();g.roundRect?g.roundRect(bx,y0-f*.35,bw+px*2,th+f*.6,f*.3):g.rect(bx,y0-f*.35,bw+px*2,th+f*.6);g.fill()}
+  g.textAlign=al==='l'?'left':al==='r'?'right':'center';g.textBaseline='middle';g.lineJoin='round';
+  const draw=(t,y,fs,wgt,col)=>{g.font=`${it}${wgt} ${fs}px ${fam}`;LS(fs);if(CH.sh){g.shadowColor=rgba(CH.shC,.9);g.shadowBlur=fs*(+CH.shB||.18);g.shadowOffsetY=fs*.05}
+    if(CH.ol){g.lineWidth=fs*(+CH.olW||.09);g.strokeStyle=CH.olC||'#000';g.strokeText(t,x,y)}g.fillStyle=col;g.fillText(t,x,y);g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0};
+  L.forEach((l,i)=>draw(l,y0+lh*(i+.5),f,wt,CH.col));if(sl.ref)draw(rl[0],y0+L.length*lh+rf*.95,rf,Math.max(400,wt-100),CH.refC||'#d8dce2');if('letterSpacing' in g)g.letterSpacing='0px'}
 function lyShow(sl){const k=1-ly.cur;ly.s[k]=sl;lyPaint(k);ly.g[k]=1;ly.g[ly.cur]=0;ly.cur=k;if(!(CH.dur>0)){ly.a[k]=1;ly.a[1-k]=0}}
 function lyHide(){ly.g=[0,0];if(!(CH.dur>0))ly.a=[0,0]}
 function lyStep(dt){const s=CH.dur>0?dt/CH.dur:1;for(const k of[0,1]){ly.a[k]=ly.g[k]>ly.a[k]?Math.min(ly.g[k],ly.a[k]+s):Math.max(ly.g[k],ly.a[k]-s);
@@ -2027,9 +2053,10 @@ function chBgSet(i){if(i==null||!CLIPS[i])return;const d=S.x<.5?1:0;pick(d,i);co
 function chRenderBg(){const live=S.clip[S.x<.5?0:1],tgt=trans?S.clip[trans.to>.5?1:0]:live;const L=CLIPS.map((c,i)=>[c,i]),med=L.filter(([c])=>c.type!=='gen'),gen=L.filter(([c,i])=>c.type==='gen'&&i<8),wp=L.filter(([c])=>c.type==='gen'&&c.wp);
   chRenderLs();$('chBg').innerHTML=[gen[0],...med,...wp,...gen.slice(1)].filter(Boolean).map(([c,i])=>`<button data-i="${i}" class="${c.type!=='gen'?'med':''}" aria-pressed="${i===tgt}" title="${esc(c.name)}${c.type!=='gen'?' · klik kanan: loop, mute, crop':''}"><span class="sw" style="background:${c.sw}"></span><b>${c.type==='video'&&!c.cam?'▶ ':c.cam?'● ':''}${esc(c.name)}</b></button>`).join('')}
 window.chBgHook=()=>{if(chMode)chRenderBg()};
-function chStyleUI(){$('chAnim').value=String(CH.anim);$('chAmb').value=String(CH.amb);$('chOvI').value=S.ovI;document.querySelectorAll('#church [data-t]').forEach(el=>el.setAttribute('aria-pressed',!!S[el.dataset.t]));$('chFont').value=CH.font;$('chPos').value=CH.pos;$('chCol').value=CH.col;$('chSize').value=CH.size;$('chDur').value=String(CH.dur);$('chBgD').value=String(CH.bgDur);
-  for(const [id,k] of[['chSh','sh'],['chOl','ol'],['chBox','box'],['chCaps','caps']])$(id).setAttribute('aria-pressed',!!CH[k])}
-function chStyle(){chSave(CHST,CH);lyRefresh();chRenderGrid()}
+function chStyleUI(){$('chAnim').value=String(CH.anim);$('chAmb').value=String(CH.amb);$('chOvI').value=S.ovI;document.querySelectorAll('#church [data-t]').forEach(el=>el.setAttribute('aria-pressed',!!S[el.dataset.t]));fontSel();$('chPos').value=CH.pos;$('chCol').value=CH.col;$('chSize').value=CH.size;$('chDur').value=String(CH.dur);$('chBgD').value=String(CH.bgDur);
+  for(const [id,k] of[['chSh','sh'],['chOl','ol'],['chBox','box'],['chCaps','caps'],['chIt','it']])$(id).setAttribute('aria-pressed',!!CH[k]);
+  for(const [id,k] of[['chWt','wt'],['chAl','al'],['chRefC','refC'],['chLs','ls'],['chLh','lh'],['chMw','mw'],['chOlW','olW'],['chOlC','olC'],['chShB','shB'],['chShC','shC'],['chBoxA','boxA'],['chBoxC','boxC']])$(id).value=String(CH[k]);chPreview()}
+function chStyle(){chSave(CHST,CH);lyRefresh();chRenderGrid();chPreview()}
 function chSaveSongs(){chSave(CHK,SONGS);chSave(CHSV,SV)}
 let chMode=false;
 function setMode(church){if(church&&!chMode){chPrevFx={bZoom:S.bZoom,lOn:S.lOn};chFx('bZoom',0);chFx('lOn',0)}else if(!church&&chMode&&chPrevFx){for(const k in chPrevFx)if(chPrevFx[k])chFx(k,1);chPrevFx=null}chMode=church;window.CHM=church;document.body.classList.toggle('church',church);$('tabVJ').setAttribute('aria-selected',!church);$('tabCH').setAttribute('aria-selected',church);
@@ -2056,7 +2083,7 @@ $('chBg').addEventListener('contextmenu',e=>{const b=e.target.closest('button');
 $('chCam').addEventListener('click',()=>$('libCam').click());$('chCov').addEventListener('click',()=>$('covB').click());$('chCin').addEventListener('click',()=>$('cinB').click());
 $('chOvI').addEventListener('input',e=>{const f=$('f-ovI');f.value=e.target.value;f.dispatchEvent(new Event('input',{bubbles:true}))});
 $('chAnim').addEventListener('change',e=>{CH.anim=+e.target.value;chSave(CHST,CH)});$('chAmb').addEventListener('change',e=>{CH.amb=+e.target.value;chSave(CHST,CH)});
-$('chFont').addEventListener('change',e=>{CH.font=e.target.value;chStyle()});$('chPos').addEventListener('change',e=>{CH.pos=e.target.value;chStyle()});
+$('chFont').addEventListener('change',e=>{CH.font=e.target.value;chStyle();fontEnsure(CH.font).then(()=>{chStyle()})});$('chPos').addEventListener('change',e=>{CH.pos=e.target.value;chStyle()});
 $('chCol').addEventListener('input',e=>{CH.col=e.target.value;chStyle()});$('chSize').addEventListener('input',e=>{CH.size=+e.target.value;chStyle()});
 $('chDur').addEventListener('change',e=>{CH.dur=+e.target.value;chSave(CHST,CH)});$('chBgD').addEventListener('change',e=>{CH.bgDur=+e.target.value;chSave(CHST,CH)});
 for(const [id,k] of[['chSh','sh'],['chOl','ol'],['chBox','box'],['chCaps','caps']])$(id).addEventListener('click',()=>{CH[k]=CH[k]?0:1;chStyleUI();chStyle()});
@@ -2447,6 +2474,84 @@ $('chGrid').addEventListener('click',e=>{const b=e.target.closest('.sl [data-a]'
   if(b.dataset.a==='fg'){it.fg=it.fg?0:1;if(ch.live?.id===s.id&&ch.live.idx===i&&!ch.clr)chGo(s.id,i)}
   else{s.items.splice(i,1);s.n=s.items.length;s.raw=s.items.map(x=>x.c).join(' ');if(ch.live?.id===s.id){if(ch.live.idx===i){lyHide();ch.live=null}else if(ch.live.idx>i)ch.live.idx--}}
   chSaveSongs();chRenderGrid()},true);
+/* ---- fonts: system, Google Fonts (loaded when chosen), the user's own files, fonts installed on the computer ---- */
+const SYSF=['Barlow Semi Condensed','Inter','Arial','Segoe UI','Verdana','Tahoma','Trebuchet MS','Georgia','Times New Roman','Impact'];
+const GF=[['Montserrat','ital,wght@0,300..900;1,300..900'],['Poppins','ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700'],['Plus Jakarta Sans','ital,wght@0,300..800;1,300..800'],['Raleway','ital,wght@0,300..900;1,300..900'],
+  ['Oswald','wght@300..700'],['Bebas Neue',''],['Anton',''],['Lato','ital,wght@0,300;0,400;0,700;0,900;1,400;1,700'],['Open Sans','ital,wght@0,300..800;1,300..800'],['Roboto','ital,wght@0,300..900;1,300..900'],
+  ['Nunito','ital,wght@0,300..900;1,300..900'],['Work Sans','ital,wght@0,300..900;1,300..900'],['DM Sans','ital,wght@0,300..900;1,300..900'],['Manrope','wght@300..800'],['Outfit','wght@300..900'],['Lexend','wght@300..900'],
+  ['Archivo','ital,wght@0,300..900;1,300..900'],['Josefin Sans','ital,wght@0,300..700;1,300..700'],['Quicksand','wght@300..700'],['Kanit','ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700'],['Fjalla One',''],['League Spartan','wght@300..900'],
+  ['Playfair Display','ital,wght@0,400..900;1,400..900'],['Merriweather','ital,wght@0,300;0,400;0,700;0,900;1,400;1,700'],['Lora','ital,wght@0,400..700;1,400..700'],['Cinzel','wght@400..900'],['Cormorant Garamond','ital,wght@0,300..700;1,300..700'],['Crimson Pro','ital,wght@0,300..900;1,300..900'],
+  ['Abril Fatface',''],['Great Vibes',''],['Dancing Script','wght@400..700'],['Pacifico',''],['Caveat','wght@400..700'],['Satisfy',''],['Allura','']];
+const FKEY='mixmotion-fonts';let MYF=chLoad(FKEY,[]);if(!Array.isArray(MYF))MYF=[];let LOCF=[];const fontP=new Map();
+function fontEnsure(name){if(fontP.has(name))return fontP.get(name);const g=GF.find(x=>x[0]===name);let p;
+  if(g){p=new Promise(ok=>{const add=spec=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name).replace(/%20/g,'+')+(spec?':'+spec:'')+'&display=swap';
+      l.onload=()=>Promise.all([400,+CH.wt||700].map(w=>document.fonts.load(`${w} 40px "${name}"`).catch(()=>{}))).then(ok);l.onerror=()=>{l.remove();if(spec)add('');else{toast('Font tidak bisa dimuat (perlu internet): '+name,3000);ok()}};document.head.appendChild(l)};add(g[1]);setTimeout(ok,8000)})}
+  else p=document.fonts.load(`${+CH.wt||700} 40px "${name}"`).catch(()=>{});
+  fontP.set(name,p);return p}
+function fontSel(){const o=(L,lab)=>L.length?`<optgroup label="${lab}">${L.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`:'';
+  const all=new Set([...SYSF,...GF.map(x=>x[0]),...MYF,...LOCF]);const extra=all.has(CH.font)?[]:[CH.font];
+  $('chFont').innerHTML=o(MYF,'Font saya')+o(GF.map(x=>x[0]),'Google Fonts (modern, perlu internet)')+o(SYSF,'Bawaan')+o(LOCF.filter(n=>!SYSF.includes(n)),'Terpasang di komputer')+o(extra,'Lainnya');$('chFont').value=CH.font}
+async function fontAddFile(f){const name=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/\s+(regular|reg)$/i,'').trim()||'Font saya';
+  try{const buf=await f.arrayBuffer();const ff=new FontFace(name,buf);await ff.load();document.fonts.add(ff);await idbPut('font_'+name,{buf,name});if(!MYF.includes(name)){MYF.push(name);chSave(FKEY,MYF)}fontP.set(name,Promise.resolve());return name}
+  catch(_){toast('File font tidak bisa dibaca: '+f.name,3000);return null}}
+async function fontLoadMine(){for(const n of MYF){try{const r=await idbGet('font_'+n);if(r?.buf){const ff=new FontFace(n,r.buf);await ff.load();document.fonts.add(ff)}}catch(_){}}if(MYF.includes(CH.font))setTimeout(()=>{window.lyRefresh?.();chPreview()},50)}
+$('chFontF').addEventListener('change',async e=>{const F=[...e.target.files];e.target.value='';let last=null;for(const f of F){const n=await fontAddFile(f);if(n)last=n}if(last){CH.font=last;fontSel();chStyle();toast('Font siap: '+last,2000)}});
+$('chFontL').addEventListener('click',async()=>{if(!window.queryLocalFonts){toast('Browser ini belum bisa membaca daftar font komputer. Pakai Chrome/Edge, atau + FONT untuk memilih file font.',4500);return}
+  try{const F=await queryLocalFonts();LOCF=[...new Set(F.map(f=>f.family))].sort((a,b)=>a.localeCompare(b));fontSel();toast(LOCF.length+' font komputer ditambahkan ke daftar',2000);$('chFont').focus()}catch(_){toast('Izin membaca font komputer ditolak',2500)}});
+/* the rest of the text style controls and the live preview */
+$('chIt').addEventListener('click',()=>{CH.it=CH.it?0:1;chStyleUI();chStyle()});
+for(const [id,k,num] of[['chWt','wt',1],['chAl','al',0],['chRefC','refC',0],['chLs','ls',1],['chLh','lh',1],['chMw','mw',1],['chOlW','olW',1],['chOlC','olC',0],['chShB','shB',1],['chShC','shC',0],['chBoxA','boxA',1],['chBoxC','boxC',0]])
+  $(id).addEventListener('input',e=>{CH[k]=num?+e.target.value:e.target.value;if(k==='wt')fontP.delete(CH.font),fontEnsure(CH.font).then(()=>chStyle());chStyle()});
+const CH_DEF={font:'Barlow Semi Condensed',pos:'c',col:'#ffffff',size:7,sh:1,ol:0,box:0,caps:0,wt:700,it:0,al:'c',ls:0,lh:1.18,mw:88,olW:.09,olC:'#000000',shB:.18,shC:'#000000',boxC:'#000000',boxA:.6,refC:'#d8dce2'};
+$('chStRst').addEventListener('click',()=>{Object.assign(CH,CH_DEF);chStyleUI();chStyle();toast('Gaya teks kembali ke bawaan',1500)});
+let pvT=0;function chPreview(){const c=$('chPv');if(!c||!c.offsetParent&&pvT)return;pvT=1;const g=c.getContext('2d'),w=c.width,h=c.height;const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1b2a4a');gr.addColorStop(1,'#4a2340');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const live=ch.live&&!ch.clr?slidesOf(songOf(ch.live.id))[ch.live.idx]:null;lyText(g,w,h,live&&live.text?live:{text:'Kasih setia-Mu\nsetiap pagi selalu baru',ref:'Ratapan 3:23'})}
+$('chPT').addEventListener('click',()=>setTimeout(chPreview,0));
+fontEnsure(CH.font).then(()=>{window.lyRefresh?.();chPreview()});setTimeout(fontLoadMine,300);
+
+/* ---- export / import a service: one .mmx file (zip) with the order, songs, slides, media, style and fonts ---- */
+async function saveOut(blob,filename){let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(_){}
+  if(dl){try{await dl.save({filename,data:blob});toast('Tersimpan: '+filename,3000);return}catch(e){if(e?.code==='declined'){toast('Penyimpanan dibatalkan',2500);return}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Tersimpan: '+filename,3000)}
+function chUsedClipNames(items){const N=new Set();for(const s of items){if(s.bg)N.add(s.bg);for(const k in s.bgs||{})N.add(s.bgs[k]);for(const x of s.items||[])N.add(x.c)}return[...N]}
+const extOf=t=>(String(t||'').split('/')[1]||'bin').replace('jpeg','jpg').replace('svg+xml','svg').replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';
+async function chExport(){const btn=$('chExGo');btn.disabled=true;try{
+  const JSZip=await loadLib(JSZIP_JS,'JSZip'),z=new JSZip(),man={app:'mixmotion',type:'ibadah',ver:MM_VER,date:new Date().toISOString(),sv:SV.slice(),songs:[],decks:[],media:[],fonts:[]};
+  const inSv=SV.map(id=>SONGS.find(s=>s.id===id)).filter(Boolean),items=$('chExAll').checked?SONGS.filter(s=>!s.kind||SV.includes(s.id)):inSv;
+  const set=new Map();for(const s of[...inSv,...items])set.set(s.id,s);man.songs=[...set.values()].map(s=>JSON.parse(JSON.stringify(s)));
+  if($('chExD').checked)for(const s of man.songs){if(s.kind!=='deck'&&s.kind!=='media')continue;toast('Mengemas '+s.t+'…',60000);const r=await idbGet(s.id);if(!r)continue;
+    (r.slides||[]).forEach((b,i)=>z.file(`decks/${s.id}/s${i}.${extOf(b.type)}`,b,{binary:true,compression:'STORE'}));(r.thumbs||[]).forEach((b,i)=>z.file(`decks/${s.id}/t${i}.jpg`,b,{binary:true,compression:'STORE'}));
+    man.decks.push({id:s.id,n:(r.slides||[]).length,types:(r.slides||[]).map(b=>b.type||''),notes:r.notes||[]})}
+  if($('chExM').checked)for(const name of chUsedClipNames(man.songs)){const c=CLIPS.find(c=>c.type!=='gen'&&c.name===name);if(!c||c.cam)continue;let b=null;
+    try{if(c.bgId){const r=await idbGet(c.bgId);b=r?.blob||null}if(!b&&c.url)b=await(await fetch(c.url)).blob()}catch(_){}if(!b)continue;
+    const fn=`media/${man.media.length}.${extOf(b.type)}`;z.file(fn,b,{binary:true,compression:'STORE'});man.media.push({name,file:fn,type:b.type||''})}
+  if($('chExSt').checked){man.style=JSON.parse(JSON.stringify(CH));man.timer=JSON.parse(JSON.stringify(TM));for(const n of MYF){const r=await idbGet('font_'+n);if(r?.buf){const fn=`fonts/${man.fonts.length}.bin`;z.file(fn,r.buf,{binary:true});man.fonts.push({name:n,file:fn})}}}
+  z.file('mixmotion.json',JSON.stringify(man,null,1));toast('Membuat file…',60000);const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}});
+  const nm=($('chExN').value.trim()||'Ibadah '+new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})).replace(/[\\/:*?"<>|]+/g,' ').trim();
+  await saveOut(blob,nm+'.mmx');$('chEx').classList.remove('show')}
+  catch(e){toast('Ekspor gagal: '+(e?.message||e),5000)}finally{btn.disabled=false}}
+async function chImportFile(f){try{toast('Membuka '+f.name+'…',60000);let man,z=null;
+  if(/\.json$/i.test(f.name))man=JSON.parse(await f.text());else{const JSZip=await loadLib(JSZIP_JS,'JSZip');z=await JSZip.loadAsync(await f.arrayBuffer());const m=z.file('mixmotion.json');if(!m)throw new Error('bukan file ibadah MixMotion');man=JSON.parse(await m.async('string'))}
+  if(man.app!=='mixmotion')throw new Error('bukan file ibadah MixMotion');let nS=0,nD=0,nM=0;
+  for(const s of man.songs||[]){const i=SONGS.findIndex(x=>x.id===s.id);if(i>=0)SONGS[i]=s;else SONGS.push(s);nS++}
+  if(z)for(const d of man.decks||[]){const rec={slides:[],thumbs:[],notes:d.notes||[]};for(let i=0;i<d.n;i++){const sf=z.file(new RegExp(`^decks/${d.id}/s${i}\\.`))[0],tf=z.file(`decks/${d.id}/t${i}.jpg`);
+      if(sf)rec.slides.push(new Blob([await sf.async('arraybuffer')],{type:d.types?.[i]||''}));if(tf)rec.thumbs.push(new Blob([await tf.async('arraybuffer')],{type:'image/jpeg'}))}
+    try{await idbPut(d.id,rec)}catch(_){toast('Penyimpanan browser penuh',4000)}const D=DECK.get(d.id);D?.thumbs?.forEach(u=>URL.revokeObjectURL(u));DECK.delete(d.id);nD++}
+  if(z)for(const m of man.media||[]){if(CLIPS.some(c=>c.type!=='gen'&&c.name===m.name))continue;const e=z.file(m.file);if(!e)continue;const type=m.type||'';
+    const file=new File([await e.async('arraybuffer')],m.name+'.'+extOf(type),{type});const id='bg_'+Date.now().toString(36)+nM;
+    try{await idbPut(id,{blob:file,name:m.name,type});bgSaved.push({id,name:m.name,kind:/^video/.test(type)?'v':'i',credit:'Dari file ibadah',th:''});chSave(BGS,bgSaved)}catch(_){}
+    window.__libQuiet=1;const n0=CLIPS.length;addMedia(file,-1);await new Promise(ok=>{let w=0;const iv=setInterval(()=>{const c=CLIPS.slice(n0).find(c=>c.name===m.name);if(c){c.bgId=id;clearInterval(iv);ok()}else if(++w>80){clearInterval(iv);ok()}},100)});window.__libQuiet=0;nM++}
+  if(z)for(const ft of man.fonts||[]){const e=z.file(ft.file);if(!e)continue;try{const buf=await e.async('arraybuffer'),ff=new FontFace(ft.name,buf);await ff.load();document.fonts.add(ff);await idbPut('font_'+ft.name,{buf,name:ft.name});if(!MYF.includes(ft.name)){MYF.push(ft.name);chSave(FKEY,MYF)}}catch(_){}}
+  if(man.style){Object.assign(CH,man.style);chSave(CHST,CH);fontEnsure(CH.font).then(()=>{lyRefresh();chPreview()})}
+  if(man.timer){Object.assign(TM,man.timer);tmSave();tmForm()}
+  if(Array.isArray(man.sv))SV=man.sv.filter(id=>SONGS.some(s=>s.id===id));chSaveSongs();
+  chStyleUI();chRenderLists();ch.sel=SV[0]||ch.sel;chRenderGrid();chRenderBg();
+  toast(`Ibadah dimuat: ${SV.length} item, ${nS} lagu/slide${nD?`, ${nD} file slide`:''}${nM?`, ${nM} media`:''}`,4000)}
+  catch(e){toast('Impor gagal: '+(e?.message||e),5000)}}
+$('chExB').addEventListener('click',()=>{const n=SV.length;$('chExInfo').textContent=n?n+' item di susunan ibadah':'Susunan ibadah masih kosong';if(!$('chExN').value)$('chExN').value='Ibadah '+new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});$('chEx').classList.add('show')});
+$('chExX').addEventListener('click',()=>$('chEx').classList.remove('show'));$('chExGo').addEventListener('click',chExport);
+$('chExI').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)chImportFile(f)});
+
 /* ---- church library strip: media and cameras, assigned by button or by drag & drop ---- */
 function clipByName(n){return n?CLIPS.findIndex(c=>c.type!=='gen'&&c.name===n):-1}
 function chLiveBg(){return trans?S.clip[trans.to>.5?1:0]:S.clip[S.x<.5?0:1]}
@@ -2477,7 +2582,7 @@ $('chGrid').addEventListener('contextmenu',e=>{const b=e.target.closest('.bgc');
 for(const L of['chLib','chSv'])$(L).addEventListener('contextmenu',e=>{const b=e.target.closest('.bgc');if(!b)return;e.preventDefault();chSetSongBg(b.closest('.ci').dataset.id,null)});
 /* drag & drop */
 const dtHas=(e,t)=>!!e.dataTransfer&&[...e.dataTransfer.types].includes(t),dtClip=e=>{const v=e.dataTransfer.getData('text/x-mm-clip');return v===''?null:CLIPS[+v]};
-function chImportFiles(F){F=[...F];const txt=F.filter(f=>/\.txt$/i.test(f.name)||f.type==='text/plain'),dk=F.filter(f=>/\.(pdf|pptx)$/i.test(f.name)),md=F.filter(f=>/^(video|image)\//.test(f.type));
+function chImportFiles(F){F=[...F];const mx=F.filter(f=>/\.mmx$/i.test(f.name));if(mx.length){mx.forEach(f=>chImportFile(f));F=F.filter(f=>!mx.includes(f));if(!F.length)return}const txt=F.filter(f=>/\.txt$/i.test(f.name)||f.type==='text/plain'),dk=F.filter(f=>/\.(pdf|pptx)$/i.test(f.name)),md=F.filter(f=>/^(video|image)\//.test(f.type));
   if(!txt.length&&!dk.length&&!md.length){toast('Format tidak didukung. Pakai .txt, .pdf, .pptx, video atau gambar.',3500);return}
   (async()=>{if(txt.length)await chImportTxt(txt);if(dk.length)await chImportDecks(dk);if(md.length)await chImportMedia(md)})()}
 function dz(el,accept,drop,over){el.addEventListener('dragover',e=>{const k=accept(e);if(!k)return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect=k;el.classList.add('drop');over?.(e)});
