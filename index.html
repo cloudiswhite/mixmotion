@@ -161,7 +161,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 @media(max-width:1500px){#top .brand>span{display:none}#top .brand{margin-right:4px}}
 .tabs{display:flex;gap:0;margin-right:8px;border:1px solid #2e333b;border-radius:5px;overflow:hidden}
 .tabs button{height:26px;border:0;border-radius:0;padding:0 9px;font-size:13px;letter-spacing:1px;background:var(--pan2)}
-.tabs button[aria-selected=true]{background:var(--live);color:#fff}
+.tabs button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--live);color:#fff}
 #church{display:none}
 body.church #deck0,body.church #deck1,body.church #rack,body.church #center,body.church #top .vjo{display:none}
 body.church #church{display:grid;grid-column:1/-1;grid-row:2/4;grid-template-columns:minmax(230px,1fr) minmax(0,2.4fr) minmax(330px,1.45fr);gap:6px;min-height:0}
@@ -326,7 +326,7 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
   <div class="pan chL">
     <div class="ph2"><h2>Ibadah</h2><span class="note" id="chSvN"></span><div class="sp"></div><button id="chSvClr" title="Kosongkan susunan ibadah (klik dua kali)">KOSONGKAN</button></div>
     <div id="chSv" class="chList"></div>
-    <div class="ph2"><h2>Lagu &amp; teks</h2><div class="sp"></div><button id="chNew" title="Buat lagu atau teks baru">+ BARU</button><label class="btn" for="chImp" title="Impor lirik dari file .txt (boleh banyak sekaligus)">IMPOR</label><input type="file" id="chImp" accept=".txt,text/plain" multiple hidden></div>
+    <div class="ph2"><div class="tabs" style="margin:0"><button id="chTabS" aria-pressed="true" title="Lagu dan teks">LAGU</button><button id="chTabD" aria-pressed="false" title="Slide pastor dari PDF atau PPTX">SLIDE PASTOR</button></div><div class="sp"></div><button id="chNew" title="Buat lagu atau teks baru">+ BARU</button><label class="btn" id="chImpL" for="chImp" title="Impor lirik dari file .txt (boleh banyak sekaligus)">IMPOR</label><label class="btn" id="chImpDL" for="chImpD" style="display:none" title="Impor slide khotbah dari PDF atau PowerPoint (.pptx)">IMPOR</label><input type="file" id="chImp" accept=".txt,text/plain" multiple hidden><input type="file" id="chImpD" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden></div>
     <input type="text" id="chQ" placeholder="Cari lagu…" aria-label="Cari lagu">
     <div id="chLib" class="chList"></div>
   </div>
@@ -886,7 +886,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-9';
+const MM_VER='2026.12.20-10';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1836,20 +1836,22 @@ const CH=Object.assign({anim:1,amb:0,font:'Barlow Semi Condensed',pos:'c',col:'#
 const ch={sel:SONGS[0]?.id||null,live:null,clr:false,quick:null,edit:null};
 const songOf=id=>id==='quick'?{id:'quick',t:'Teks cepat',n:0,raw:''}:id==='bible'?(ch.bible?{id:'bible',t:ch.bible.t,n:0,raw:''}:null):SONGS.find(s=>s.id===id);
 const SECRX=/^((?:verse|bait|ayat|chorus|reff?|refrain|koor|pre[- ]?chorus|bridge|jembatan|intro|outro|ending|coda|interlude|instrumen\w*|tag|open worship|vamp)(?:\s*\d+)?(?:\s*\([^)]*\))?)\s*:?\s*((?:\d+\s*[xX×])?)$/i;
-function slidesOf(s){if(!s)return[];if(s.id==='quick')return ch.quick?[ch.quick]:[];if(s.id==='bible')return ch.bible?ch.bible.slides:[];const out=[];let lb='';
+function slidesOf(s){if(!s)return[];if(s.id==='quick')return ch.quick?[ch.quick]:[];if(s.id==='bible')return ch.bible?ch.bible.slides:[];if(s.kind==='deck'){const d=DECK.get(s.id);if(!d)deckLoad(s.id);return Array.from({length:s.n},(_,i)=>({lb:'Slide '+(i+1),text:'',img:i,note:d?.notes?.[i]||''}))}const out=[];let lb='';
   const blocks=[];let cur=[];const push=()=>{if(cur.length)blocks.push({lb,lines:cur});cur=[]};
   for(const raw of String(s.raw||'').replace(/\r/g,'').split('\n')){const l=raw.trim();const m=l.match(/^\[([^\]]+)\]\s*(.{0,20})$/)||l.match(SECRX);
     if(m){push();lb=(m[1].trim()+(m[2]?' '+m[2].trim():'')).replace(/:$/,'');continue}if(!l||/^[-–—_=*~.]{3,}$/.test(l)){push();continue}cur.push(l)}push();
   for(const b of blocks){const n=+s.n||0;if(n>0)for(let i=0;i<b.lines.length;i+=n)out.push({lb:b.lb,text:b.lines.slice(i,i+n).join('\n')});else out.push({lb:b.lb,text:b.lines.join('\n')})}
   if(s.bib)for(const x of out)x.ref=`${x.lb} (${s.bib})`;
   return out}
-function secCol(lb){const l=(lb||'').toLowerCase();if(!l)return'#3a414b';if(/pre/.test(l))return'#ffb13d';if(/reff|chorus|refrain|koor/.test(l))return'#ff5b6e';if(/bridge|jembatan/.test(l))return'#c77dff';if(/worship|vamp|interlude|instrumen/.test(l))return'#2ec4b6';
+function secCol(lb){const l=(lb||'').toLowerCase();if(!l)return'#3a414b';if(/^slide \d+$/.test(l))return'#c9ced5';if(/pre/.test(l))return'#ffb13d';if(/reff|chorus|refrain|koor/.test(l))return'#ff5b6e';if(/bridge|jembatan/.test(l))return'#c77dff';if(/worship|vamp|interlude|instrumen/.test(l))return'#2ec4b6';
   if(/intro|outro|ending|akhir|coda|tag/.test(l))return'#9aa3ad';if(/bait|verse|ayat|v\d/.test(l))return'#3d9bff';return'#3ddc84'}
 /* the text layer: two canvases and textures so a new slide can fade over the old one */
 const ly={c:[document.createElement('canvas'),document.createElement('canvas')],t:[mkTex(gl.CLAMP_TO_EDGE),mkTex(gl.CLAMP_TO_EDGE)],a:[0,0],g:[0,0],cur:0,s:[null,null]};
 ly.t.forEach(t=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))});
-function lyPaint(k){const sl=ly.s[k],c=ly.c[k];if(!sl||!W)return;const w=Math.min(W,1920),h=Math.max(2,Math.round(w*H/W));if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  const g=c.getContext('2d');g.clearRect(0,0,w,h);const caps=s=>CH.caps?s.toUpperCase():s,l3=CH.pos==='l3';
+function lyPaint(k){const k0=k,sl=ly.s[k],c=ly.c[k];if(!sl||!W)return;const w=Math.min(W,1920),h=Math.max(2,Math.round(w*H/W));if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const g=c.getContext('2d');g.clearRect(0,0,w,h);
+  if(sl._b){const b=sl._b,k=Math.min(w/b.width,h/b.height);g.fillStyle='#000';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(b,(w-b.width*k)/2,(h-b.height*k)/2,b.width*k,b.height*k);gl.bindTexture(gl.TEXTURE_2D,ly.t[k0]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);return}
+  const caps=s=>CH.caps?s.toUpperCase():s,l3=CH.pos==='l3';
   const maxW=w*(l3?.86:.88),boxH=h*(l3?.24:CH.pos==='c'?.82:.42);let f=h*CH.size/100*(l3?.8:1);const fam=`"${CH.font}",Arial,sans-serif`;
   const wrap=(txt,fs)=>{g.font=`700 ${fs}px ${fam}`;const out=[];for(const para of caps(txt).split('\n')){let line='';for(const wd of para.split(/\s+/)){const t=line?line+' '+wd:wd;if(g.measureText(t).width>maxW&&line){out.push(line);line=wd}else line=t}out.push(line)}return out};
   let L,rf,rl=[];for(let i=0;i<30;i++){L=wrap(sl.text||'',f);rf=f*.62;if(sl.ref){g.font=`600 ${rf}px ${fam}`;rl=[caps(sl.ref)]}const th=L.length*f*1.18+(sl.ref?rf*1.5:0);if(th<=boxH||f<8)break;f*=.93}
@@ -1868,21 +1870,21 @@ const lyOn=()=>ly.a[0]>0||ly.a[1]>0;
 window.lyRefresh=()=>{for(const k of[0,1])if(ly.s[k])lyPaint(k)};
 /* ---- UI ---- */
 function chRenderLists(){const q=($('chQ').value||'').toLowerCase().trim(),liveId=ch.live&&!ch.clr?ch.live.id:null;
-  $('chSv').innerHTML=SV.length?SV.map((id,i)=>{const s=songOf(id);return s?`<div class="ci${ch.sel===id?' sel':''}" data-id="${id}" data-sv="${i}">${liveId===id?'<span class="on"></span>':''}<i>${i+1}</i><b>${esc(s.t)}</b><span class="ca"><button data-a="up" title="Naik">↑</button><button data-a="dn" title="Turun">↓</button><button data-a="rm" title="Keluarkan dari ibadah">✕</button></span></div>`:''}).join(''):'<p class="empty note" style="padding:8px">Susunan ibadah kosong. Pilih lagu di bawah lalu tekan + atau + IBADAH.</p>';
+  $('chSv').innerHTML=SV.length?SV.map((id,i)=>{const s=songOf(id);return s?`<div class="ci${ch.sel===id?' sel':''}" data-id="${id}" data-sv="${i}">${liveId===id?'<span class="on"></span>':''}<i>${i+1}</i><b>${s.kind==='deck'?'▣ ':''}${esc(s.t)}</b><span class="ca"><button data-a="up" title="Naik">↑</button><button data-a="dn" title="Turun">↓</button><button data-a="rm" title="Keluarkan dari ibadah">✕</button></span></div>`:''}).join(''):'<p class="empty note" style="padding:8px">Susunan ibadah kosong. Pilih lagu di bawah lalu tekan + atau + IBADAH.</p>';
   $('chSvN').textContent=SV.length?SV.length+' item':'';
-  const L=SONGS.filter(s=>!q||s.t.toLowerCase().includes(q)||s.raw.toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t,'id'));
-  $('chLib').innerHTML=L.map(s=>`<div class="ci${ch.sel===s.id?' sel':''}" data-id="${s.id}">${liveId===s.id?'<span class="on"></span>':''}<b>${esc(s.t)}</b><span class="ca"><button data-a="add" title="Masukkan ke susunan ibadah">+</button></span></div>`).join('')||'<p class="note" style="padding:8px">Tidak ada lagu.</p>'}
+  const L=SONGS.filter(s=>(chTab==='deck')===(s.kind==='deck')).filter(s=>!q||s.t.toLowerCase().includes(q)||s.raw.toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t,'id'));
+  $('chLib').innerHTML=L.map(s=>`<div class="ci${ch.sel===s.id?' sel':''}" data-id="${s.id}">${liveId===s.id?'<span class="on"></span>':''}<b>${esc(s.t)}</b><span class="ca"><button data-a="add" title="Masukkan ke susunan ibadah">+</button></span></div>`).join('')||(chTab==='deck'?'<p class="note" style="padding:8px">Belum ada slide pastor. Tekan IMPOR untuk memilih file PDF atau PowerPoint (.pptx).</p>':'<p class="note" style="padding:8px">Tidak ada lagu.</p>')}
 function chRenderGrid(){const s=songOf(ch.sel),sl=slidesOf(s);$('chTi').textContent=s?s.t:'Pilih lagu';$('chInfo').textContent=s?sl.length+' slide':'';
-  $('chEdit').disabled=!s||s.id==='quick'||s.id==='bible';$('chAdd').disabled=!s||s.id==='quick'||s.id==='bible';
+  $('chEdit').disabled=!s||s.id==='quick'||s.id==='bible';$('chEdit').textContent=s?.kind==='deck'?'NAMA':'EDIT';$('chAdd').disabled=!s||s.id==='quick'||s.id==='bible';
   const nx=chNextOf(),ni=nx&&nx.id===s?.id?nx.idx:-1;let prevLb=null;
   $('chGrid').innerHTML=sl.map((x,i)=>{const lv=ch.live&&ch.live.id===s.id&&ch.live.idx===i;
-    return `<div class="sl${lv?' live'+(ch.clr?' clr':''):''}${i===ni&&!lv?' next':''}" data-i="${i}" style="--sc:${secCol(x.lb)}"><span class="n">${i+1}</span><div class="in">${esc(CH.caps?x.text.toUpperCase():x.text)}${x.ref?`<small>${esc(x.ref)}</small>`:''}</div><span class="lb">${esc(x.lb||'Slide')}</span></div>`}).join('')||'<p class="note" style="grid-column:1/-1">Belum ada slide. Tekan EDIT untuk menulis lirik.</p>';
+    return `<div class="sl${lv?' live'+(ch.clr?' clr':''):''}${i===ni&&!lv?' next':''}" data-i="${i}" style="--sc:${secCol(x.lb)}"><span class="n">${i+1}</span>${x.img!=null?`<div class="in" style="padding:0 0 20px">${DECK.get(s.id)?.thumbs?.[x.img]?`<img src="${DECK.get(s.id).thumbs[x.img]}" alt="" style="width:100%;height:100%;object-fit:contain;display:block">`:'<span class="note">Memuat…</span>'}</div>`:`<div class="in">${esc(CH.caps?x.text.toUpperCase():x.text)}${x.ref?`<small>${esc(x.ref)}</small>`:''}</div>`}<span class="lb">${esc(x.lb||'Slide')}</span></div>`}).join('')||'<p class="note" style="grid-column:1/-1">Belum ada slide. Tekan EDIT untuk menulis lirik.</p>';
   chRenderNext()}
 function chNextOf(){const s=songOf(ch.sel);if(!s)return null;const sl=slidesOf(s),i=ch.live&&ch.live.id===s.id?ch.live.idx+1:0;if(i<sl.length)return{id:s.id,idx:i,s:sl[i]};
   const k=SV.indexOf(s.id);if(k>=0&&k<SV.length-1){const n=songOf(SV[k+1]),ns=slidesOf(n);if(ns.length)return{id:n.id,idx:0,s:ns[0],t:n.t}}return null}
-function chRenderNext(){const n=chNextOf();$('chNext').textContent=n?(n.t?`[${n.t}] `:'')+(n.s.lb?n.s.lb+' · ':'')+n.s.text.replace(/\n/g,' / '):'–'}
+function chRenderNext(){const n=chNextOf();$('chNext').textContent=n?(n.t?`[${n.t}] `:'')+(n.s.lb?n.s.lb+' · ':'')+(n.s.text||n.s.note||'').replace(/\n/g,' / '):'–'}
 function chSelect(id){ch.sel=id;chRenderLists();chRenderGrid();$('chGrid').scrollTop=0}
-function chGo(id,idx){const s=songOf(id),sl=slidesOf(s)[idx];if(!sl)return;ch.live={id,idx};ch.clr=false;if(ch.sel!==id){ch.sel=id;chRenderLists()}lyShow(sl);chRenderGrid();chRenderLists();
+function chGo(id,idx){const s=songOf(id),sl=slidesOf(s)[idx];if(!sl)return;ch.live={id,idx};ch.clr=false;if(ch.sel!==id){ch.sel=id;chRenderLists()}if(sl.img!=null){deckBmp(id,sl.img).then(b=>{if(b&&ch.live?.id===id&&ch.live.idx===idx&&!ch.clr){sl._b=b;lyShow(sl)}});deckBmp(id,sl.img+1)}else lyShow(sl);chRenderGrid();chRenderLists();
   const el=$('chGrid').querySelector(`.sl[data-i="${idx}"]`);el?.scrollIntoView({block:'nearest'})}
 function chNext(){const n=chNextOf();if(n)chGo(n.id,n.idx)}
 function chPrev(){const s=songOf(ch.sel);if(!s)return;if(ch.live&&ch.live.id===s.id&&ch.live.idx>0){chGo(s.id,ch.live.idx-1);return}
@@ -1926,14 +1928,14 @@ $('chDur').addEventListener('change',e=>{CH.dur=+e.target.value;chSave(CHST,CH)}
 for(const [id,k] of[['chSh','sh'],['chOl','ol'],['chBox','box'],['chCaps','caps']])$(id).addEventListener('click',()=>{CH[k]=CH[k]?0:1;chStyleUI();chStyle()});
 $('chQgo').addEventListener('click',()=>{const t=$('chQt').value.trim();if(!t){toast('Ketik teksnya dulu',1500);return}ch.quick={lb:'Teks cepat',text:t,ref:$('chQr').value.trim()};chGo('quick',0)});
 /* editor */
-function chEdit(id){const s=id?SONGS.find(x=>x.id===id):null;ch.edit=s?s.id:null;$('chEdT').textContent=s?'Edit lagu':'Lagu baru';$('chEdTi').value=s?s.t:'';$('chEdTx').value=s?s.raw:'';$('chEdN').value=String(s?.n||0);
+function chEdit(id){const s=id?SONGS.find(x=>x.id===id):null;ch.edit=s?s.id:null;const dk=s?.kind==='deck';$('chEdTx').style.display=$('chEdN').style.display=$('chEdN').previousElementSibling.style.display=dk?'none':'';$('chEdT').textContent=dk?'Slide pastor: ganti nama atau hapus':s?'Edit lagu':'Lagu baru';$('chEdTi').value=s?s.t:'';$('chEdTx').value=s?s.raw:'';$('chEdN').value=String(s?.n||0);
   $('chEdDel').style.display=s?'':'none';$('chEd').classList.add('show');setTimeout(()=>(s?$('chEdTx'):$('chEdTi')).focus(),30)}
 $('chNew').addEventListener('click',()=>chEdit(null));$('chEdit').addEventListener('click',()=>chEdit(ch.sel));$('chEdX').addEventListener('click',()=>$('chEd').classList.remove('show'));
 $('chEdOk').addEventListener('click',()=>{const t=$('chEdTi').value.trim()||'Tanpa judul',raw=$('chEdTx').value,n=+$('chEdN').value;
-  let s=ch.edit&&SONGS.find(x=>x.id===ch.edit);if(s)Object.assign(s,{t,raw,n});else{s={id:'s'+Date.now().toString(36),t,raw,n};SONGS.push(s)}
+  let s=ch.edit&&SONGS.find(x=>x.id===ch.edit);if(s)Object.assign(s,s.kind==='deck'?{t}:{t,raw,n});else{s={id:'s'+Date.now().toString(36),t,raw,n};SONGS.push(s)}
   chSaveSongs();$('chEd').classList.remove('show');chSelect(s.id);if(ch.live?.id===s.id&&!ch.clr){const sl=slidesOf(s);if(sl[ch.live.idx])lyShow(sl[ch.live.idx])}});
 let chDelT=0;$('chEdDel').addEventListener('click',()=>{const n=performance.now();if(n-chDelT>600){chDelT=n;toast('Klik dua kali untuk menghapus lagu',1500);return}
-  SONGS=SONGS.filter(x=>x.id!==ch.edit);SV=SV.filter(x=>x!==ch.edit);if(ch.sel===ch.edit)ch.sel=SONGS[0]?.id||null;chSaveSongs();$('chEd').classList.remove('show');chRenderLists();chRenderGrid()});
+  if(SONGS.find(x=>x.id===ch.edit)?.kind==='deck'){idbDel(ch.edit);DECK.delete(ch.edit)}SONGS=SONGS.filter(x=>x.id!==ch.edit);SV=SV.filter(x=>x!==ch.edit);if(ch.sel===ch.edit)ch.sel=SONGS[0]?.id||null;chSaveSongs();$('chEd').classList.remove('show');chRenderLists();chRenderGrid()});
 $('chImp').addEventListener('change',async e=>{let n=0,last=null;for(const f of e.target.files){const raw=await f.text();const t=f.name.replace(/\.[^.]+$/,'');last={id:'s'+Date.now().toString(36)+n,t,raw,n:0};SONGS.push(last);n++}
   e.target.value='';if(n){chSaveSongs();chSelect(last.id);toast(n+' lagu diimpor',1500)}});
 /* keys in church mode: arrows / space / page keys move slides, F1–F4 clear layers */
@@ -1952,6 +1954,10 @@ function stagePaint(g,x0,y0,dw,dh,mini){g.save();g.translate(x0,y0);g.beginPath(
   g.textAlign='right';g.fillStyle='#fff';g.font=`700 ${7*u}px ${fam}`;g.fillText(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),dw-3*u,2*u);
   const fit=(txt,x,y,mw,mh,fs,col)=>{let L;for(let i=0;i<20;i++){g.font=`700 ${fs}px ${fam}`;L=[];for(const p of txt.split('\n')){let l='';for(const wd of p.split(/\s+/)){const t=l?l+' '+wd:wd;if(g.measureText(t).width>mw&&l){L.push(l);l=wd}else l=t}L.push(l)}if(L.length*fs*1.15<=mh)break;fs*=.92}
     g.fillStyle=col;g.textAlign='left';L.forEach((l,i)=>g.fillText(l,x,y+i*fs*1.15))};
+  if(s&&s.img!=null){const D=DECK.get(ch.live.id),cb=D?.bv?.get(s.img),nb=n&&n.id===ch.live.id&&n.s.img!=null?D?.bv?.get(n.s.img):null,cw=dw*.6-4*u;
+    const pic=(b,x,y,mw,mh)=>{if(!b){g.strokeStyle='#333';g.strokeRect(x,y,mw,mh);return}const k=Math.min(mw/b.width,mh/b.height);g.drawImage(b,x,y,b.width*k,b.height*k)};
+    pic(cb,3*u,13*u,cw,84*u);g.fillStyle='#ffd400';g.font=`700 ${3.5*u}px ${fam}`;g.textAlign='left';const rx=dw*.6+2*u,rw=dw-rx-3*u;g.fillText('BERIKUTNYA',rx,13*u);pic(nb,rx,18*u,rw,rw*9/16);
+    if(s.note)fit(s.note,rx,20*u+rw*9/16+2*u,rw,80*u-rw*9/16-4*u,4.5*u,'#fff');g.restore();return}
   if(s)fit(s.text+(s.ref?'\n'+s.ref:''),3*u,13*u,dw-6*u,52*u,10*u,'#fff');
   g.fillStyle='#2a2f37';g.fillRect(3*u,68*u,dw-6*u,.4*u);g.fillStyle='#ffd400';g.font=`700 ${3.5*u}px ${fam}`;g.textAlign='left';g.fillText('BERIKUTNYA'+(n?.t?' · '+n.t:''),3*u,70*u);
   if(n)fit(n.s.text,3*u,76*u,dw-6*u,21*u,6*u,'#ffd400');g.restore()}
@@ -2021,6 +2027,92 @@ addEventListener('keydown',e=>{if(!chMode||e.ctrlKey&&e.code!=='KeyF'||e.metaKey
   else if(!sh&&SECK[c])chSection(SECK[c]);
   else ok=0;
   if(ok){e.preventDefault();e.stopImmediatePropagation()}},true);
+
+/* ---- pastor slides: PDF / PPTX rendered to images, kept in IndexedDB ---- */
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/',JSZIP_JS='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+const idbP=new Promise(res=>{try{const r=indexedDB.open('mixmotion',1);r.onupgradeneeded=()=>r.result.createObjectStore('decks');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(_){res(null)}});
+const idbDo=(mode,fn)=>idbP.then(db=>db?new Promise((ok,no)=>{const tx=db.transaction('decks',mode),q=fn(tx.objectStore('decks'));tx.oncomplete=()=>ok(q?.result);tx.onerror=()=>no(tx.error)}):null);
+const idbPut=(k,v)=>idbDo('readwrite',s=>s.put(v,k)),idbGet=k=>idbDo('readonly',s=>s.get(k)),idbDel=k=>idbDo('readwrite',s=>s.delete(k));
+const DECK=new Map();/* id -> {slides:[Blob],thumbs:[url],notes:[],bmp:Map} */
+function deckLoad(id){let d=DECK.get(id);if(d)return d.p;d={slides:[],thumbs:[],notes:[],bmp:new Map(),bv:new Map()};DECK.set(id,d);
+  d.p=idbGet(id).then(r=>{if(r){d.slides=r.slides||[];d.notes=r.notes||[];d.thumbs=(r.thumbs||[]).map(b=>URL.createObjectURL(b))}d.ok=1;if(ch.sel===id)chRenderGrid();return d});return d.p}
+async function deckBmp(id,i){const d=DECK.get(id)||{};await deckLoad(id);const D=DECK.get(id);if(D.bmp.has(i))return D.bmp.get(i);const b=D.slides[i];if(!b)return null;const p=createImageBitmap(b);D.bmp.set(i,p);p.then(x=>D.bv.set(i,x),()=>{});
+  if(D.bmp.size>6){for(const k of D.bmp.keys()){if(Math.abs(k-i)>2&&!(ch.live?.id===id&&Math.abs(k-ch.live.idx)<=1)){D.bmp.delete(k);D.bv.delete(k);break}}}return p}
+const loadLib=(src,glob)=>window[glob]?Promise.resolve(window[glob]):new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(window[glob]);s.onerror=no;document.head.appendChild(s)});
+const toBlob=(c,q=.9)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+async function thumbOf(c){const t=document.createElement('canvas');t.width=320;t.height=Math.round(320*c.height/c.width);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return toBlob(t,.8)}
+async function importPdf(f,prog){const lib=await import(PDFJS+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';
+  const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,out={slides:[],thumbs:[],notes:[]};
+  for(let i=1;i<=doc.numPages;i++){prog(i,doc.numPages);const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),k=Math.min(1920/v0.width,1080/v0.height)*1.25,v=pg.getViewport({scale:Math.min(k,4)});
+    const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:g,viewport:v}).promise;out.slides.push(await toBlob(c));out.thumbs.push(await thumbOf(c));out.notes.push('');pg.cleanup?.()}
+  doc.destroy?.();return out}
+/* PPTX: a light renderer (backgrounds, pictures, text boxes, filled shapes, groups, theme colours, speaker notes). Export to PDF for an exact copy. */
+async function importPptx(f,prog){const JSZip=await loadLib(JSZIP_JS,'JSZip'),zip=await JSZip.loadAsync(await f.arrayBuffer()),P=new DOMParser();
+  const rd=async p=>{const e=zip.file(p);return e?P.parseFromString(await e.async('string'),'application/xml'):null};
+  const rels=async p=>{const d=p.lastIndexOf('/'),r=await rd(p.slice(0,d)+'/_rels/'+p.slice(d+1)+'.rels'),m={};if(r)for(const x of r.getElementsByTagName('Relationship')){let t=x.getAttribute('Target');if(x.getAttribute('TargetMode')==='External')continue;
+      const base=p.slice(0,d).split('/');for(const s of t.split('/')){if(s==='..')base.pop();else if(s!=='.')base.push(s)}m[x.getAttribute('Id')]={t:base.join('/'),type:x.getAttribute('Type')}}return m};
+  const pres=await rd('ppt/presentation.xml'),prel=await rels('ppt/presentation.xml');const sz=pres.getElementsByTagName('p:sldSz')[0],CX=+sz?.getAttribute('cx')||12192000,CY=+sz?.getAttribute('cy')||6858000;
+  const ids=[...pres.getElementsByTagName('p:sldId')].map(x=>prel[x.getAttribute('r:id')]?.t).filter(Boolean);
+  const W=1920,H=Math.round(W*CY/CX),K=W/CX,imgC=new Map();
+  const img=async path=>{if(imgC.has(path))return imgC.get(path);const e=zip.file(path);let b=null;if(e&&!/\.(emf|wmf|svg)$/i.test(path)){try{b=await createImageBitmap(await e.async('blob'))}catch(_){}}imgC.set(path,b);return b};
+  const kid=(el,name)=>{if(!el)return null;for(const c of el.children)if(c.tagName===name)return c;return null},deep=(el,name)=>el?el.getElementsByTagName(name)[0]||null:null;
+  let theme={dk1:'000000',lt1:'FFFFFF',dk2:'44546A',lt2:'E7E6E6',accent1:'4472C4',accent2:'ED7D31',accent3:'A5A5A5',accent4:'FFC000',accent5:'5B9BD5',accent6:'70AD47',hlink:'0563C1',folHlink:'954F72'};
+  const col=el=>{if(!el)return null;const s=deep(el,'a:srgbClr'),sc=deep(el,'a:schemeClr'),sy=deep(el,'a:sysClr');let h=s?.getAttribute('val')||sy?.getAttribute('lastClr');
+    if(!h&&sc){let n=sc.getAttribute('val');n={tx1:'dk1',bg1:'lt1',tx2:'dk2',bg2:'lt2'}[n]||n;h=theme[n]}if(!h)return null;const c=s||sc||sy;let a=1;const am=kid(c,'a:alpha');if(am)a=+am.getAttribute('val')/1e5;
+    let r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);const lm=kid(c,'a:lumMod'),lo=kid(c,'a:lumOff');if(lm||lo){const m=lm?+lm.getAttribute('val')/1e5:1,o=lo?+lo.getAttribute('val')/1e5*255:0;r=Math.min(255,r*m+o);g=Math.min(255,g*m+o);b=Math.min(255,b*m+o)}
+    return`rgba(${r|0},${g|0},${b|0},${a})`};
+  const xf=(el,T)=>{const x=deep(el,'a:xfrm');if(!x)return null;const o=kid(x,'a:off'),e=kid(x,'a:ext');if(!o||!e)return null;return T([+o.getAttribute('x'),+o.getAttribute('y'),+e.getAttribute('cx'),+e.getAttribute('cy')])};
+  const phKey=sp=>{const ph=deep(sp,'p:ph');return ph?(ph.getAttribute('type')||'body')+':'+(ph.getAttribute('idx')||''):null};
+  const phMap=doc=>{const m={};if(doc)for(const sp of doc.getElementsByTagName('p:sp')){const ph=deep(sp,'p:ph');if(!ph)continue;const r=xf(sp,a=>a);if(!r)continue;const t=ph.getAttribute('type')||'body',i=ph.getAttribute('idx')||'';m[t+':'+i]=r;m[t+':']??=r;m['idx:'+i]??=r}return m};
+  async function bgOf(docs,relss){for(let k=0;k<docs.length;k++){const bg=deep(docs[k],'p:bg');if(!bg)continue;const bf=deep(bg,'a:blipFill');if(bf){const id=deep(bf,'a:blip')?.getAttribute('r:embed');const r=relss[k][id];if(r)return{img:await img(r.t)}}
+      const sf=deep(bg,'a:solidFill');if(sf)return{c:col(sf)};const gf=deep(bg,'a:gradFill');if(gf)return{c:col(gf.getElementsByTagName('a:gs')[0])};const ref=deep(bg,'p:bgRef');if(ref)return{c:col(ref)}}return{c:'#fff'}}
+  async function drawTree(g,root,rel,T,ph,isMaster){for(const el of root.children){const tn=el.tagName;
+      if(tn==='p:grpSp'){const gx=deep(el,'p:grpSpPr'),x=deep(gx,'a:xfrm');if(x){const o=kid(x,'a:off'),e=kid(x,'a:ext'),co=kid(x,'a:chOff'),ce=kid(x,'a:chExt');const ox=+o.getAttribute('x'),oy=+o.getAttribute('y'),ex=+e.getAttribute('cx'),ey=+e.getAttribute('cy'),cx=+co?.getAttribute('x')||0,cy=+co?.getAttribute('y')||0,cex=+ce?.getAttribute('cx')||ex,cey=+ce?.getAttribute('cy')||ey;
+          const sx=ex/(cex||1),sy=ey/(cey||1);await drawTree(g,el,rel,a=>T([ox+(a[0]-cx)*sx,oy+(a[1]-cy)*sy,a[2]*sx,a[3]*sy]),ph,isMaster)}else await drawTree(g,el,rel,T,ph,isMaster);continue}
+      if(tn==='p:pic'){const r=xf(el,T)||(phKey(el)&&ph[phKey(el)]&&T(ph[phKey(el)]));const id=deep(el,'a:blip')?.getAttribute('r:embed');if(!r||!id||!rel[id])continue;const b=await img(rel[id].t);if(b)g.drawImage(b,r[0]*K,r[1]*K,r[2]*K,r[3]*K);continue}
+      if(tn!=='p:sp')continue;const key=phKey(el);if(isMaster&&key)continue;
+      let r=xf(deep(el,'p:spPr')||el,T);if(!r&&key){const ph0=deep(el,'p:ph'),t=ph0.getAttribute('type')||'body',i=ph0.getAttribute('idx')||'';const a=ph[t+':'+i]||ph['idx:'+i]||ph[t+':']||(t==='ctrTitle'?ph['title:']:t==='subTitle'?ph['body:']:null);if(a)r=T(a)}if(!r)continue;
+      const [x,y,w,h]=r.map(v=>v*K),spPr=deep(el,'p:spPr'),fill=kid(spPr,'a:solidFill'),bf=kid(spPr,'a:blipFill');
+      if(fill){g.fillStyle=col(fill)||'transparent';const geom=deep(spPr,'a:prstGeom')?.getAttribute('prst');if(geom==='ellipse'){g.beginPath();g.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);g.fill()}else g.fillRect(x,y,w,h)}
+      if(bf){const id=deep(bf,'a:blip')?.getAttribute('r:embed');if(id&&rel[id]){const b=await img(rel[id].t);if(b)g.drawImage(b,x,y,w,h)}}
+      const tb=kid(el,'p:txBody');if(!tb)continue;const bp=kid(tb,'a:bodyPr'),fa=deep(bp,'a:normAutofit'),fs=fa?.getAttribute('fontScale')?+fa.getAttribute('fontScale')/1e5:1;
+      const isT=/title|ctrTitle/i.test(key||''),dSz=isT?44:key?(key.startsWith('subTitle')?24:28):18,pad=7*K*12700*.0;const ins=[+bp?.getAttribute('lIns')||91440,+bp?.getAttribute('tIns')||45720,+bp?.getAttribute('rIns')||91440,+bp?.getAttribute('bIns')||45720].map(v=>v*K);
+      const lines=[];for(const p of tb.getElementsByTagName('a:p')){const pPr=kid(p,'a:pPr'),al=pPr?.getAttribute('algn')||(key&&/ctrTitle|subTitle/.test(key)?'ctr':'l');const runs=[];
+        for(const r0 of p.children){if(r0.tagName!=='a:r'&&r0.tagName!=='a:fld'&&r0.tagName!=='a:br')continue;if(r0.tagName==='a:br'){runs.push({br:1});continue}const rp=kid(r0,'a:rPr')||deep(p,'a:endParaRPr');const t=kid(r0,'a:t')?.textContent||'';
+          runs.push({t,sz:(+rp?.getAttribute('sz')||dSz*100)/100*fs,b:rp?.getAttribute('b')==='1'||isT&&rp?.getAttribute('b')!=='0',i:rp?.getAttribute('i')==='1',c:col(kid(rp,'a:solidFill'))||(isMaster?null:null)})}
+        const bu=pPr&&(kid(pPr,'a:buChar')?.getAttribute('char'));if(bu&&runs.length&&runs.some(r=>r.t))runs.unshift({t:bu+' ',sz:runs[0].sz,c:runs[0].c});
+        const lvl=+pPr?.getAttribute('lvl')||0;lines.push({al,runs,ind:lvl*0.04*W+(bu?.012*W:0),sp:runs[0]?.sz||dSz})}
+      /* lay out words */
+      const boxW=w-ins[0]-ins[2],L=[];for(const pl of lines){let cur={al:pl.al,ind:pl.ind,parts:[],w:0,h:pl.sp};const flush=()=>{L.push(cur);cur={al:pl.al,ind:pl.ind,parts:[],w:0,h:pl.sp}};
+        for(const r0 of pl.runs){if(r0.br){flush();continue}const px=r0.sz*12700*K;g.font=`${r0.i?'italic ':''}${r0.b?'700':'400'} ${px}px Calibri,Arial,sans-serif`;
+          for(const wd of r0.t.split(/(\s+)/)){if(!wd)continue;const ww=g.measureText(wd).width;if(cur.w+ww>boxW-cur.ind&&cur.parts.length&&!/^\s+$/.test(wd))flush();if(!cur.parts.length&&/^\s+$/.test(wd))continue;cur.parts.push({t:wd,font:g.font,c:r0.c||'#000',w:ww});cur.w+=ww;cur.h=Math.max(cur.h,r0.sz)}}
+        flush()}
+      const lh=l=>l.h*12700*K*1.2,tot=L.reduce((a,l)=>a+lh(l),0),an=bp?.getAttribute('anchor')||(isT?'ctr':'t');let yy=an==='ctr'?y+(h-tot)/2:an==='b'?y+h-ins[3]-tot:y+ins[1];
+      g.textBaseline='alphabetic';for(const l of L){const bx=x+ins[0]+l.ind,xx=l.al==='ctr'?bx+(boxW-l.ind-l.w)/2:l.al==='r'?x+w-ins[2]-l.w:bx;let cx=xx;const base=yy+lh(l)*.8;
+        for(const p of l.parts){g.font=p.font;g.fillStyle=p.c==='#000'&&!isMaster?(ph._txc||'#000'):p.c;g.fillText(p.t,cx,base);cx+=p.w}yy+=lh(l)}}}
+  const th=Object.values(prel).find(r=>/theme$/.test(r.type));if(th){const td=await rd(th.t),cs=deep(td,'a:clrScheme');if(cs)for(const c of cs.children){const n=c.tagName.replace('a:',''),v=deep(c,'a:srgbClr')?.getAttribute('val')||deep(c,'a:sysClr')?.getAttribute('lastClr');if(v)theme[n]=v}}
+  const out={slides:[],thumbs:[],notes:[]};let n=0;
+  for(const sp of ids){prog(++n,ids.length);const sd=await rd(sp),sr=await rels(sp);const lr=Object.values(sr).find(r=>/slideLayout$/.test(r.type));const ld=lr?await rd(lr.t):null,lrr=lr?await rels(lr.t):{};
+    const mr=Object.values(lrr).find(r=>/slideMaster$/.test(r.type));const md=mr?await rd(mr.t):null,mrr=mr?await rels(mr.t):{};
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const bg=await bgOf([sd,ld,md].filter(Boolean),[sr,lrr,mrr].filter((_,i)=>[sd,ld,md][i]));
+    if(bg.img)g.drawImage(bg.img,0,0,W,H);else{g.fillStyle=bg.c||'#fff';g.fillRect(0,0,W,H)}
+    const ph=Object.assign(phMap(md),phMap(ld));const I=a=>a;
+    const dark=/rgba\((\d+),(\d+),(\d+)/.exec(bg.c||'');ph._txc=dark&&(+dark[1]+ +dark[2]+ +dark[3])<330?'#fff':'#000';
+    if(md&&kid(deep(md,'p:cSld'),'p:spTree'))await drawTree(g,deep(md,'p:spTree'),mrr,I,ph,1);
+    if(ld&&deep(ld,'p:spTree')&&ld.documentElement.getAttribute('showMasterSp')!=='0')await drawTree(g,deep(ld,'p:spTree'),lrr,I,ph,1);
+    await drawTree(g,deep(sd,'p:spTree'),sr,I,ph,0);
+    let note='';const nr=Object.values(sr).find(r=>/notesSlide$/.test(r.type));if(nr){const nd=await rd(nr.t);if(nd)for(const s0 of nd.getElementsByTagName('p:sp')){if((deep(s0,'p:ph')?.getAttribute('type'))==='body')note=[...s0.getElementsByTagName('a:p')].map(p=>[...p.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).join('\n').trim()}}
+    out.slides.push(await toBlob(c));out.thumbs.push(await thumbOf(c));out.notes.push(note)}
+  for(const b of imgC.values())b?.close?.();return out}
+async function importDeck(f){const ext=f.name.split('.').pop().toLowerCase(),t=f.name.replace(/\.[^.]+$/,'');const prog=(i,n)=>toast(`Impor ${t}: slide ${i}/${n}…`,60000);
+  let r;try{r=ext==='pdf'?await importPdf(f,prog):await importPptx(f,prog)}catch(e){console.error(e);toast(`Gagal membaca ${f.name}. `+(ext==='pptx'?'Coba simpan sebagai PDF dari PowerPoint.':'File rusak atau butuh internet untuk pembaca PDF.'),7000);return null}
+  if(!r.slides.length){toast('Tidak ada slide di '+f.name,4000);return null}const id='d'+Date.now().toString(36);
+  try{await idbPut(id,r)}catch(_){toast('Penyimpanan browser penuh. Hapus slide lama dulu.',6000);return null}
+  const s={id,t,kind:'deck',n:r.slides.length,src:ext,raw:r.notes.join(' ')};SONGS.push(s);chSaveSongs();toast(`${t}: ${r.slides.length} slide siap`+(ext==='pptx'?' (PPTX dibaca sederhana; untuk tampilan persis simpan sebagai PDF)':''),ext==='pptx'?7000:3000);return s}
+$('chImpD').addEventListener('change',async e=>{const F=[...e.target.files];e.target.value='';let last=null;for(const f of F){const s=await importDeck(f);if(s)last=s}if(last){chLibTab('deck');chSelect(last.id)}});
+let chTab='song';function chLibTab(t){chTab=t;$('chTabS').setAttribute('aria-pressed',t==='song');$('chTabD').setAttribute('aria-pressed',t==='deck');$('chNew').style.display=t==='song'?'':'none';$('chImpL').style.display=t==='song'?'':'none';$('chImpDL').style.display=t==='deck'?'':'none';chRenderLists()}
+$('chTabS').addEventListener('click',()=>chLibTab('song'));$('chTabD').addEventListener('click',()=>chLibTab('deck'));
 
 try{if(localStorage.getItem('mixmotion-mode')==='church')setTimeout(()=>setMode(true),0)}catch(_){}
 
