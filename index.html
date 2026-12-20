@@ -215,6 +215,7 @@ button.on{background:var(--live);border-color:var(--live);color:#fff}
 .chClr button{height:44px;flex-direction:column;gap:0;font-size:13px;padding:0 4px;white-space:normal;line-height:1.05}
 .chClr kbd{font-size:11px;color:var(--dim)}.chClr button[aria-pressed=true] kbd{color:inherit}
 #chBg{display:flex;flex-wrap:wrap;gap:4px}
+#chTr{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:6px 10px;border-top:1px solid var(--line);flex-wrap:wrap}#chTr select{height:28px;padding:0 6px}#chTr .sepv{width:1px;height:20px;background:var(--line);margin:0 4px}
 #tmFS{display:flex;flex-direction:column;gap:6px}#tmPv{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;border:1px solid var(--line);flex:none}
 #chPv{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;border:1px solid var(--line);background:#000;flex:none}
 #chFont optgroup{color:var(--dim)}#chFont option{color:var(--ink)}
@@ -382,6 +383,7 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
   <div class="pan chC">
     <div class="ph2"><h2 id="chTi">Pilih lagu</h2><span class="note" id="chInfo"></span><div class="sp"></div><button id="chBibB" title="Alkitab: cari ayat dan tayangkan (Shift+B)">ALKITAB</button><button id="chLyB" title="Cari lirik di internet (Shift+L)">CARI LIRIK</button><button id="chKeys" title="Pintasan keyboard (H)">PINTASAN</button><input type="range" id="chTw" min="140" max="340" step="10" value="200" title="Ukuran slide" style="width:80px"><button id="chLoop" style="display:none" title="Video diulang terus">LOOP</button><button id="chSnd" style="display:none" title="Suara video">SUARA</button><button id="chEdit" title="Edit lirik lagu ini">EDIT</button><button id="chAdd" title="Masukkan ke susunan ibadah">+ IBADAH</button></div>
     <div id="chGrid"></div>
+    <div id="chTr"><span class="lab">TRANSISI SLIDE</span><select id="chTrA" title="Animasi pergantian slide (teks, slide pastor, media)"></select><select id="chTrD" title="Lama transisi slide"></select><span class="sepv"></span><span class="lab">LATAR</span><select id="chTrT" title="Jenis transisi latar"><option value="0">Fade</option><option value="1">Wipe</option><option value="2">Dissolve</option><option value="3">Iris</option></select><select id="chTrB" title="Lama transisi latar"></select></div>
     <div id="chLs"><div class="ph2"><h2>Library</h2><span class="note" id="chLsN">Seret ke slide, lagu, monitor, latar atau overlay</span><div class="sp"></div><button id="chLsFree" title="Latar gratis dari internet dan paket bawaan">LATAR GRATIS</button><label class="btn" for="mf" title="Impor video atau gambar ke library">+ MEDIA</label><button id="chLsCam" title="Kamera komputer">CAM</button><button id="chLsPh" title="Kamera HP lewat QR">CAM HP</button></div><div id="chLsI"></div></div>
   </div>
   <div class="chR">
@@ -870,10 +872,10 @@ uniform sampler2D s,T,C;uniform float cA,cMode,cFit,cSc,cX,cY,cRot,cAsp,cKey,cHu
 uniform float cn,cnFr,cnVig,cnGr,cnFl,cnBm,cnLz,cnLd,cnCa,cnLk,cnI,cnHue,cnSpd;uniform sampler2D L0,L1,IN,TK;uniform float lA,lB,lM,lE0,lE1,lAm,inA,tkA,tkO,tkR,tkY,tkH,tc0,tc1,tc2;
 vec4 lyr(sampler2D t,float a,float en){float e=a*a*(3.-2.*a),d=en>.5?1.:-1.;vec2 q=uv-.5;float sc=1.;
   if(lAm>.5&&lAm<1.5)q.y-=sin(time*.9)*.008;else if(lAm>1.5&&lAm<2.5)sc*=1.+beat*.035;else if(lAm>2.5)sc*=1.+sin(time*1.3)*.012;
-  if(lM>1.5&&lM<2.5)q.y+=(1.-e)*.07*d;else if(lM>2.5&&lM<3.5)sc*=1.-(1.-e)*.12*d;else if(lM>3.5&&lM<4.5)q.x-=(1.-e)*.09*d;
+  if(lM>1.5&&lM<2.5)q.y+=(1.-e)*.07*d;else if(lM>2.5&&lM<3.5)sc*=1.-(1.-e)*.12*d;else if(lM>3.5&&lM<4.5)q.x-=(1.-e)*.09*d;else if(lM>6.5&&lM<7.5)q.y-=(1.-e)*.07*d;else if(lM>7.5&&lM<8.5)sc*=1.+(1.-e)*.35*d;
   q=q/sc+.5;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec4(0);vec2 u=vec2(q.x,1.-q.y);vec4 c;
   if(lM>5.5){float b=(1.-e)*.012;c=(texture(t,u)*2.+texture(t,u+vec2(b,0))+texture(t,u-vec2(b,0))+texture(t,u+vec2(0,b*1.7))+texture(t,u-vec2(0,b*1.7)))/6.;}else c=texture(t,u);
-  float al=e;if(lM>4.5&&lM<5.5&&en>.5)al=smoothstep(q.x-.08,q.x+.08,e*1.16-.08);c.a*=al;return c;}
+  float al=e;if(lM>4.5&&lM<5.5&&en>.5)al=smoothstep(q.x-.08,q.x+.08,e*1.16-.08);if(lM>8.5&&lM<9.5)al=1.-smoothstep(e*.56-.04,e*.56+.04,abs(q.x-.5));if(lM>9.5)al=1.-smoothstep(e*.75-.05,e*.75+.05,length((q-.5)*vec2(1.6,.9)));c.a*=al;return c;}
 vec3 hsv(float h,float s,float v){vec3 k=clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);return v*mix(vec3(1),k,s);}
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
@@ -1036,7 +1038,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-18';
+const MM_VER='2026.12.20-19';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -2060,7 +2062,7 @@ function chBgSet(i){if(i==null||!CLIPS[i])return;const d=S.x<.5?1:0;pick(d,i);co
 function chRenderBg(){const live=S.clip[S.x<.5?0:1],tgt=trans?S.clip[trans.to>.5?1:0]:live;const L=CLIPS.map((c,i)=>[c,i]),med=L.filter(([c])=>c.type!=='gen'),gen=L.filter(([c,i])=>c.type==='gen'&&i<8),wp=L.filter(([c])=>c.type==='gen'&&c.wp);
   chRenderLs();$('chBg').innerHTML=[gen[0],...med,...wp,...gen.slice(1)].filter(Boolean).map(([c,i])=>`<button data-i="${i}" class="${c.type!=='gen'?'med':''}" aria-pressed="${i===tgt}" title="${esc(c.name)}${c.type!=='gen'?' · klik kanan: loop, mute, crop':''}"><span class="sw" style="background:${c.sw}"></span><b>${c.type==='video'&&!c.cam?'▶ ':c.cam?'● ':''}${esc(c.name)}</b></button>`).join('')}
 window.chBgHook=()=>{if(chMode)chRenderBg()};
-function chStyleUI(){$('chAnim').value=String(CH.anim);$('chAmb').value=String(CH.amb);$('chOvI').value=S.ovI;document.querySelectorAll('#church [data-t]').forEach(el=>el.setAttribute('aria-pressed',!!S[el.dataset.t]));fontSel();$('chPos').value=CH.pos;$('chCol').value=CH.col;$('chSize').value=CH.size;$('chDur').value=String(CH.dur);$('chBgD').value=String(CH.bgDur);
+function chStyleUI(){window.trSync&&typeof trSync==='function'&&trSync();$('chAnim').value=String(CH.anim);$('chAmb').value=String(CH.amb);$('chOvI').value=S.ovI;document.querySelectorAll('#church [data-t]').forEach(el=>el.setAttribute('aria-pressed',!!S[el.dataset.t]));fontSel();$('chPos').value=CH.pos;$('chCol').value=CH.col;$('chSize').value=CH.size;$('chDur').value=String(CH.dur);$('chBgD').value=String(CH.bgDur);
   for(const [id,k] of[['chSh','sh'],['chOl','ol'],['chBox','box'],['chCaps','caps'],['chIt','it']])$(id).setAttribute('aria-pressed',!!CH[k]);
   for(const [id,k] of[['chWt','wt'],['chAl','al'],['chRefC','refC'],['chLs','ls'],['chLh','lh'],['chMw','mw'],['chOlW','olW'],['chOlC','olC'],['chShB','shB'],['chShC','shC'],['chBoxA','boxA'],['chBoxC','boxC']])$(id).value=String(CH[k]);chPreview()}
 function chStyle(){chSave(CHST,CH);lyRefresh();chRenderGrid();chPreview()}
@@ -2627,6 +2629,15 @@ let tmPvT=0;function tmPreview(dt){tmPvT+=dt;if(tmPvT<1/20)return;tmPvT=0;const 
   const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#16425b');gr.addColorStop(1,'#4b2a6b');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const v=tmLive()?tmVal():TM.mode==='up'?75+(performance.now()/1000)%60:Math.max(1,(TM.mode==='down'?TM.dur:300)-(performance.now()/1000)%60);g.save();cdDraw(g,w,h,v);g.restore()}
 tmFS();
+/* ---- transition bar above the Library: slide animation + time, background transition + time ---- */
+const TR_A=[[1,'Fade'],[2,'Naik'],[7,'Turun'],[3,'Zoom'],[8,'Zoom besar'],[4,'Geser'],[5,'Sapuan'],[9,'Tirai'],[10,'Lingkaran'],[6,'Blur']],TR_D=[[0,'Cut'],[0.25,'0,25 s'],[0.5,'0,5 s'],[0.8,'0,8 s'],[1.2,'1,2 s'],[1.6,'1,6 s'],[2,'2 s'],[3,'3 s']],TR_B=[[0,'Cut'],[0.5,'0,5 s'],[1,'1 s'],[2,'2 s'],[3,'3 s'],[5,'5 s']];
+const trOpt=L=>L.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('chTrA').innerHTML=$('chAnim').innerHTML=trOpt(TR_A);$('chTrD').innerHTML=$('chDur').innerHTML=trOpt(TR_D);$('chTrB').innerHTML=$('chBgD').innerHTML=trOpt(TR_B);
+function trSync(){$('chTrA').value=$('chAnim').value=String(CH.anim);$('chTrD').value=$('chDur').value=String(CH.dur);$('chTrB').value=$('chBgD').value=String(CH.bgDur);$('chTrT').value=String(S.tt);const t=$('tt');if(t)t.value=String(S.tt)}
+$('chTrA').addEventListener('change',e=>{CH.anim=+e.target.value;chSave(CHST,CH);trSync();chPreview()});$('chTrD').addEventListener('change',e=>{CH.dur=+e.target.value;chSave(CHST,CH);trSync()});
+$('chTrB').addEventListener('change',e=>{CH.bgDur=+e.target.value;chSave(CHST,CH);trSync()});$('chTrT').addEventListener('change',e=>{S.tt=+e.target.value;trSync()});
+for(const id of['chAnim','chDur','chBgD'])$(id).addEventListener('change',()=>setTimeout(trSync,0));$('tt')?.addEventListener('change',()=>setTimeout(trSync,0));
+trSync();
 /* ---- church library strip: media and cameras, assigned by button or by drag & drop ---- */
 function clipByName(n){return n?CLIPS.findIndex(c=>c.type!=='gen'&&c.name===n):-1}
 function chLiveBg(){return trans?S.clip[trans.to>.5?1:0]:S.clip[S.x<.5?0:1]}
