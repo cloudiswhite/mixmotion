@@ -642,7 +642,8 @@ vec3 title(vec3 c,vec2 p){
      below-right and only its silhouette follows the rotation (thin when the title is edge-on) */
   {vec3 Ls=normalize(vec3(-.22,.32,1.));float zb=.35+.9*tSize;vec3 P=ro+rd*((-zb-ro.z)/rd.z);float ln=dot(Ls,NN),occ=0.;
    if(abs(ln)>.02){float sf=-dot(P,NN)/ln,sb=(-D-dot(P,NN))/ln,s0=max(min(sf,sb),0.),s1=max(max(sf,sb),0.);
-     if(s1>0.){int k=solid?12:1;float js=h21(gl_FragCoord.yx+fract(time)*37.);for(int i=0;i<12;i++){if(i>=k)break;float sm=k>1?mix(s0,s1,(float(i)+js)/12.):sf;vec2 u=uvAt(P+Ls*sm);if(inb(u))occ=max(occ,ta(u,4.6));}}
+     vec2 q0=uvAt(P+Ls*s0),q1=uvAt(P+Ls*s1);bool miss=max(q0.x,q1.x)<0.||min(q0.x,q1.x)>1.||max(q0.y,q1.y)<0.||min(q0.y,q1.y)>1.;
+     if(s1>0.&&!miss){int k=solid?12:1;float js=h21(gl_FragCoord.yx+fract(time)*37.);for(int i=0;i<12;i++){if(i>=k)break;float sm=k>1?mix(s0,s1,(float(i)+js)/12.):sf;vec2 u=uvAt(P+Ls*sm);if(inb(u))occ=max(occ,ta(u,4.6));}}
      occ*=smoothstep(.02,.25,abs(ln));}
    c*=1.-.42*smoothstep(0.,.9,occ)*tA*mst;}
   if(abs(dn)<1e-4)return c;
@@ -653,7 +654,7 @@ vec3 title(vec3 c,vec2 p){
   if(!solid)t1=t0;
   vec2 ua=uvAt(ro+rd*t0),ub=uvAt(ro+rd*t1);
   if(max(ua.x,ub.x)<0.||min(ua.x,ub.x)>1.||max(ua.y,ub.y)<0.||min(ua.y,ub.y)>1.)return c;
-  float hit=-1.,cov=1.;int hs=0;vec2 hu=vec2(0);float pt=t0;const int ST=48;int n=solid?ST:1;float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float hit=-1.,cov=1.;int hs=0;vec2 hu=vec2(0);float pt=t0;const int ST=48;int n=solid?int(clamp(ceil(length((ub-ua)*vec2(1024.,512.))/3.),3.,float(ST))):1;float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   for(int i=0;i<ST;i++){if(i>=n)break;float t=n>1?mix(t0,t1,min(1.,(float(i)+(i>0?jt:0.))/float(n-1))):t0;vec2 u=uvAt(ro+rd*t);
     if(inb(u)){float a=ta(u,0.);if(a>(solid?.5:.3)){hs=i;
       if(i>0){float lo=pt,hi=t;for(int j=0;j<7;j++){float m=(lo+hi)*.5;if(ta(uvAt(ro+rd*m),0.)>.5)hi=m;else lo=m;}t=hi;u=uvAt(ro+rd*t);}
@@ -1057,9 +1058,15 @@ function renderProgCine(p,vw,vh){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p
 let lastTick=-1,finV=null;const OVK=['oP','oS','oF','oK','oN','oR','cA','cMode','cFit','cSc','cX','cY','cRot','cAsp','cKey','cHue','tA','tSize','tDepth','tCol','yaw','pitch','roll','ty','gli'];
 let mainT=-1;
 function tick(pop){const now=performance.now();if(pop&&now-mainT<50)return;if(now-lastTick<(pop?8:2))return;lastTick=now;frame(now)}
-function loop(){requestAnimationFrame(loop);mainT=performance.now();tick(0)}
+let pace=1,rafN=0,rafT0=0,rafC=0,rrNow=60,fpsNow=60,paceTry=0;
+function loop(){requestAnimationFrame(loop);const now=performance.now();rafN++;rafC++;if(!rafT0){rafT0=now;rafC=0}else if(now-rafT0>=2000){rrNow=Math.min(240,Math.max(30,Math.round(rafC*1000/(now-rafT0)),Math.round(rrNow*.97)));rafC=0;rafT0=now}
+  mainT=now;if(pace>1&&rafN%pace)return;tick(0)}
+/* called every 2 s with the measured rate: pick a steady divider of the refresh rate instead of uneven frame times */
+function setPace(fps){fpsNow=fps;const target=rrNow/pace;
+  if(fps<target*.85&&pace<3){pace++;paceTry=performance.now()}
+  else if(pace>1&&fps>=target*.97&&performance.now()-paceTry>20000){pace--;paceTry=performance.now()}}
 function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.max(0,t-last));last=t;fr++;fpsN++;
-  if(t-fpsT>=2){const fps=fpsN/(t-fpsT);$('fps').textContent=Math.round(fps)+' FPS';fpsT=t;fpsN=0;
+  if(t-fpsT>=2){const fps=fpsN/(t-fpsT);$('fps').textContent=Math.round(fps)+' FPS'+(pace>1?' · stabil':'');fpsT=t;fpsN=0;setPace(fps);
     if(S.q==='auto'){if(fps<45&&scale>.5){scale-=.25;good=0;setRes()}
       else if(fps<38&&scale<=.5&&S.res==='auto'&&capI<AUTO_CAP.length-1&&Math.max(W,H)>AUTO_CAP[capI+1][0]*.99){capI++;setRes();toast(`FPS rendah: resolusi auto turun ke ${W}×${H}`,4000)}else if(fps>57&&scale<1&&++good>=3){scale+=.25;good=0;setRes()}}}
   audio(t,dt);
@@ -1070,7 +1077,7 @@ function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.m
   for(const d of[0,1])if(vis[d]){gl.bindFramebuffer(gl.FRAMEBUFFER,deckF[d].f);gl.viewport(0,0,DW,DH);drawDeck(d)}
   const nx=fbF[cur],pv=fbF[1-cur],pr=compPr;gl.bindFramebuffer(gl.FRAMEBUFFER,nx.f);gl.viewport(0,0,W,H);gl.useProgram(pr.p);
   bindT(pr,'A',0,deckF[0].t);bindT(pr,'B',1,deckF[1].t);bindT(pr,'P',2,pv.t);bindT(pr,'T',3,txtTex);gl.uniform2f(pr.u.res,W,H);
-  const st=strobe?(Math.floor(t*14)%2):0,tA=S.tOn?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
+  const st=strobe?((fpsNow>45?fr>>1:fr)&1):0,tA=S.tOn?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
   const vals={x:S.x,mode:+S.mode,tt:+S.tt,kal:S.bKal&&kalStep?kalStep:+S.kal,mir:S.mir,ang:(rotA+=dt*S.rot*1.5),zoom:S.zoom*(1+(S.bZoom?beatEnv*.09:0)),warp:S.warp,
     rgb:S.rgb+(S.bZoom?beatEnv*S.rgb*.5:0),pix:S.pix,fb:S.fb,hue:S.hue+hueJ,sat:S.sat,inv:S.inv,flash:Math.max(st,flashEnv*.85),master:S.black?0:S.master,gA:S.lv[0],gB:S.lv[1],tA:0,time:t};
   for(const k in vals)U1(pr,k,vals[k]);lastVals=vals;
@@ -1105,7 +1112,7 @@ function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.m
     const I=S.ovI,tAv=ti?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
     const v={time:t,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:S.black?0:1,hue:S.hue+hueJ,oP:S.oP*I,oS:S.oS*I,oF:S.oF*I,oK:S.oK*I,oN:S.oN*I,oR:S.oR*I,
       cA:cv2?S.cOp:0,cMode:+S.cMode,cFit:+S.cFit,cSc:S.cSc*(1+(S.cBeat?beatEnv*.15:0)),cX:S.cX,cY:S.cY,cRot:S.cRot*Math.PI/180,cAsp:cv2?cv2.w/cv2.h:1,cKey:S.cKey,cHue:S.cHue,
-      tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli,aa:W*H<=2.2e6?1:0,...cineU()};for(const k in v)U1(f,k,v[k]);
+      tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli,aa:W*H<=2.2e6&&fpsNow>=rrNow*.9?1:0,...cineU()};for(const k in v)U1(f,k,v[k]);
     /* overlay and title values that programs with OVERLAY reuse */
     if(ov||ti){finV={};for(const k of OVK)finV[k]=v[k];for(const k of['oP','oS','oF','oK','oN','oR'])finV[k]=S[k]*I;finV.tA=tAv}}
   else{gl.useProgram(copyPr.p);bindT(copyPr,'s',0,nx.t)}
@@ -1149,7 +1156,7 @@ $('helpB').addEventListener('click',()=>$('help').classList.add('show'));$('help
 const COVS=[],cTex=mkTex(gl.CLAMP_TO_EDGE);let covSel=-1,covUp=null;
 function covUpload(c){const e=c.el;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cTex);
   if(c.type==='video'){if(e.readyState<2)return;const r=Math.max(.1,Math.min(4,S.cSpd||.1));if(Math.abs(e.playbackRate-r)>.01)e.playbackRate=r;if(S.cSpd<.05){if(!e.paused)e.pause()}else if(e.paused)e.play().catch(()=>{});
-    if(covUp===c&&!newFrame(c,e))return;c.lt=e.currentTime;c.uf=fr;c.w=e.videoWidth||c.w;c.h=e.videoHeight||c.h}
+    if(covUp===c&&e.currentTime===c.lt)return;c.lt=e.currentTime;c.uf=fr;c.w=e.videoWidth||c.w;c.h=e.videoHeight||c.h}
   else if(covUp===c)return;
   const cw=c.type==='video'?e.videoWidth:e.naturalWidth,ch=c.type==='video'?e.videoHeight:e.naturalHeight;if(covUp!==c)covT.tw=0;upTex(covT,e,cw,ch);covUp=c}
 const covT={};
