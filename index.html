@@ -131,6 +131,7 @@ body.learn [data-midi].tgt{outline:2px solid #ffd400}
 .clib{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:150px;overflow:auto}
 .clib .clip{height:62px}.clib .empty{color:var(--dim);font-size:13px;padding:8px 0}
 #remQr{width:240px;height:240px;margin:8px auto;background:#fff;border-radius:6px;padding:6px}#remQr svg{width:100%;height:100%;display:block}
+#lkQr{width:200px;height:200px;margin:8px auto 0;background:#fff;border-radius:6px;padding:6px}#lkQr svg{width:100%;height:100%;display:block}
 #remUrl{font-size:13px;color:var(--dim);word-break:break-all;user-select:text}
 #remB.on{background:var(--ok);border-color:var(--ok);color:#08090b}
 body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -550,6 +551,12 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
   <h3 id="lT">MixDeck Link</h3>
   <div class="btns"><button data-t="lkBpm" data-midi id="t-lkBpm">IKUT BPM</button><button data-t="lkBeat" data-midi id="t-lkBeat">IKUT BEAT</button><button data-t="lkXf" data-midi id="t-lkXf">IKUT FADER</button><button data-t="lkSend" id="t-lkSend">KIRIM</button></div>
   <p class="note" id="lkInfo" style="margin-top:8px">Menunggu aplikasi MixDeck lain di channel "mixdeck".</p>
+  <h4 style="margin:14px 0 4px">Mixdeck di HP / perangkat lain</h4>
+  <p class="note">Scan QR dengan HP yang menjalankan Mixdeck, atau ketik kodenya di Mixdeck → VJ. Perlu internet di kedua perangkat. Mixdeck di tab lain browser ini tersambung sendiri tanpa kode.</p>
+  <div id="lkQr" hidden></div>
+  <p class="note" style="margin-top:6px;text-align:center">Kode: <b id="lkCode" style="color:var(--ink);font-size:18px;letter-spacing:1px;user-select:text">—</b></p>
+  <label class="note" style="display:block;margin-top:6px">Alamat Mixdeck<input type="text" id="lkUrl" spellcheck="false"></label>
+  <div style="margin-top:8px;display:flex;gap:6px;justify-content:center"><button id="lkPeer">SIAPKAN KODE</button></div>
   <p class="note" style="margin-top:8px">Format pesan ada di panel bantuan (H).</p>
   <div style="margin-top:12px;text-align:right"><button id="lnkX">TUTUP</button></div>
 </div></div>
@@ -1864,13 +1871,14 @@ function onMidi(ev){const [s,d1,d2=0]=ev.data,ty=s&0xf0,ch=s&15;let key,val,pres
   else if(press)el.click()}
 
 /* ---------- MixDeck Link ---------- */
-let bc=null,lkSeen=0;try{bc=new BroadcastChannel('mixdeck')}catch(_){}
+let bc=null,lkSeen=0,lconns=[];try{bc=new BroadcastChannel('mixdeck')}catch(_){}
 function linkSend(type,data={}){if(!S.lkSend)return;const m={app:'mixmotion',v:1,type,t:Date.now(),...data};try{bc?.postMessage(m)}catch(_){}
-  try{if(window.parent!==window)window.parent.postMessage(m,'*')}catch(_){}try{window.opener?.postMessage(m,'*')}catch(_){}}
+  try{if(window.parent!==window)window.parent.postMessage(m,'*')}catch(_){}try{window.opener?.postMessage(m,'*')}catch(_){}
+  for(const c of lconns)try{if(c.open)c.send(m)}catch(_){}}
 function linkState(){linkSend('state',{bpm:+S.bpm,crossfader:+(+S.x).toFixed(3),clips:S.clip.map(i=>(CLIPS[i]||CLIPS[0]).name),scene:null})}
 const num=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b;
 function linkRecv(m){if(!m||typeof m!=='object'||typeof m.app!=='string'||!/^mix/.test(m.app)||m.app==='mixmotion')return;
-  lkSeen=performance.now();$('lkPill').classList.add('on');$('lkInfo').textContent='Terhubung: '+m.app.slice(0,40);
+  lkSeen=performance.now();$('lkPill').classList.add('on');$('lkInfo').textContent='Terhubung: '+m.app.slice(0,40)+(lconns.length?' ('+lconns.length+' lewat kode)':'');
   const t=performance.now()/1000;
   switch(m.type){
    case 'hello':linkState();break;
@@ -1889,6 +1897,16 @@ function vjAction(m){const a=m.action;
 if(bc)bc.onmessage=e=>linkRecv(e.data);
 addEventListener('message',e=>linkRecv(e.data));
 setInterval(()=>{if(performance.now()-lkSeen>5000){$('lkPill').classList.remove('on');if(lkSeen)$('lkInfo').textContent='Koneksi MixDeck terputus. Menunggu…'}linkState()},2000);
+/* Mixdeck on another device connects to this app's PeerJS id (same id as the phone remote) with metadata {link:1} */
+function lkUrl(){let u=null;try{u=localStorage.getItem('mixmotion-mixdeck-url')}catch(_){}if(u)return u;
+  if(!/^https?:$/.test(location.protocol))return 'https://cloudiswhite.github.io/mixdeck/';return location.origin+location.pathname.replace(/[^/]*$/,'').replace(/[^/]+\/$/,'mixdeck/')}
+function lkDraw(){const on=!!peer?.open;$('lkCode').textContent=on?peer.id.slice(10):'—';$('lkPeer').textContent=on?'KODE SIAP':'SIAPKAN KODE';
+  if(document.activeElement!==$('lkUrl'))$('lkUrl').value=lkUrl();const q=$('lkQr');q.hidden=!on;
+  if(on&&window.qrcode){const qr=qrcode(0,'M');qr.addData(lkUrl()+'#vj-'+peer.id.slice(10));qr.make();q.innerHTML=qr.createSvgTag({cellSize:5,margin:2,scalable:true})}}
+function linkConn(c){c.on('open',()=>{lconns.push(c);linkState();toast('Mixdeck tersambung');lkDraw()});
+  c.on('data',d=>{if(d&&typeof d==='object')linkRecv(d)});c.on('close',()=>{lconns=lconns.filter(x=>x!==c)});c.on('error',()=>{})}
+$('lkPeer').addEventListener('click',async()=>{await startPeer();lkDraw()});
+$('lkUrl').addEventListener('change',()=>{const v=$('lkUrl').value.trim().split('#')[0];try{if(v)localStorage.setItem('mixmotion-mixdeck-url',v);else localStorage.removeItem('mixmotion-mixdeck-url')}catch(_){}lkDraw()});
 window.MixMotion={send:m=>linkRecv({app:'mixdeck-api',...m}),state:()=>JSON.parse(JSON.stringify(S))};
 
 /* ---------- Phone remote (WebRTC via PeerJS) ---------- */
@@ -1914,9 +1932,9 @@ async function startPeer(fresh,quiet){if(peer&&!peer.destroyed&&!fresh)return;
   catch(_){$('remStat').textContent='Library remote gagal dimuat. Pastikan ada internet dan MixMotion dibuka langsung di browser, bukan di pratinjau.';return}
   if(!window.RTCPeerConnection){$('remStat').textContent='Remote '+BLOCK;return}
   const id=remoteId(fresh);peer=new Peer(id);
-  peer.on('open',()=>{qrDraw();try{localStorage.setItem('mixmotion-peer','1')}catch(_){}});
+  peer.on('open',()=>{qrDraw();lkDraw();try{localStorage.setItem('mixmotion-peer','1')}catch(_){}});
   peer.on('call',camCall);
-  peer.on('connection',c=>{if(c.metadata&&c.metadata.cam){camConn(c);return}
+  peer.on('connection',c=>{if(c.metadata&&c.metadata.link){linkConn(c);return}if(c.metadata&&c.metadata.cam){camConn(c);return}
     c.on('open',()=>{rconns.push(c);remCount();c.send(remState(1));toast('HP terhubung')});
     c.on('data',d=>remoteCmd(d,c));c.on('close',()=>{c._call?.close();rconns=rconns.filter(x=>x!==c);remCount()});c.on('error',()=>{})});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});
@@ -1981,7 +1999,7 @@ function remoteCmd(d,c){if(!d||typeof d!=='object')return;
    default:return}
   remoteSync()}
 $('remB').addEventListener('click',()=>startRemote());
-$('lkPill').addEventListener('click',()=>$('lnk').classList.add('show'));$('lnkX').addEventListener('click',()=>$('lnk').classList.remove('show'));$('remX').addEventListener('click',()=>$('rem').classList.remove('show'));
+$('lkPill').addEventListener('click',()=>{$('lnk').classList.add('show');lkDraw()});$('lnkX').addEventListener('click',()=>$('lnk').classList.remove('show'));$('remX').addEventListener('click',()=>$('rem').classList.remove('show'));
 $('remNew').addEventListener('click',()=>startRemote(true));
 /* phones reconnect by themselves after a reload when the connection was used before */
 setTimeout(()=>{let on=null;try{on=localStorage.getItem('mixmotion-peer')}catch(_){}if(on==='1'&&!peer)startPeer(false,1).catch(()=>{})},2500);
