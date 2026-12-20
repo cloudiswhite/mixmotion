@@ -337,7 +337,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 {"app":"mixdeck-dj","type":"vj","action":"auto"}   // juga: cut, strobe, blackout</pre>
   <p class="note">MixMotion mengirim balik {"app":"mixmotion","type":"state",...} berisi bpm, beat, crossfader dan klip aktif, serta "hello" saat dibuka.</p>
   <p class="note" style="margin-top:8px">Kamera, mikrofon, MIDI, jendela output (DISPLAY), remote HP dan Link antar-tab berjalan saat file HTML dibuka langsung di Chrome atau Edge, atau dihosting di domain MixDeck kamu. Di halaman pratinjau Claude, fitur itu diblokir browser.</p>
-  <div class="xrow" style="margin-top:12px"><span class="lab">SKALA TAMPILAN</span><select id="uiSel" title="Skala tampilan. Auto membesar di layar 1440p dan 4K."><option value="auto">UI auto</option><option value="1">UI 100%</option><option value="1.25">UI 125%</option><option value="1.5">UI 150%</option><option value="2">UI 200%</option></select><span class="note">Auto membesarkan tampilan di layar 1440p dan 4K.</span><div class="sp"></div><button id="helpX">TUTUP</button></div>
+  <div class="xrow" style="margin-top:12px"><span class="lab">SKALA TAMPILAN</span><select id="uiSel" title="Skala tampilan. Auto membesar di layar 1440p dan 4K."><option value="auto">UI auto</option><option value="1">UI 100%</option><option value="1.25">UI 125%</option><option value="1.5">UI 150%</option><option value="2">UI 200%</option></select><span class="note">Auto membesarkan tampilan di layar 1440p dan 4K.</span><span class="lab" style="margin-left:14px">RENDER</span><select id="dynSel" title="Render adaptif: resolusi render turun otomatis saat GPU tidak kuat, agar gambar tetap mulus."><option value="1">Adaptif (mulus)</option><option value="0">Tetap (tajam)</option></select><span class="note" id="verN"></span><div class="sp"></div><button id="helpX">TUTUP</button></div>
 </div></div>
 
 <div id="disp" class="modal" role="dialog" aria-modal="true" aria-labelledby="dT"><div>
@@ -758,7 +758,11 @@ const PV=[$('pv0'),$('pv1')],pvCtx=PV.map(c=>c.getContext('2d'));
 let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=144;
 /* auto resolution follows the screen up to 4K and steps down if the GPU cannot keep up */
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
-function targetRes(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
+/* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
+const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
+const MM_VER='2026.12.20-3';
+function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
+function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
   if(S.res==='span')return targetResAuto();
   if(S.res!=='auto'){const [w,h]=String(S.res).split('x').map(Number),k=Math.min(1,maxT/w,maxT/h);return[Math.round(w*k),Math.round(h*k)]}
@@ -770,7 +774,7 @@ function setRes(){const [w,h]=targetRes();if(!(w>0&&h>0))return;const dw=Math.ro
   if(w===W&&h===H&&dw===DW&&dh===DH)return;
   if(w!==W||h!==H){W=cv.width=w;H=cv.height=h;const ts=W>2200?2048:1024;if(tc.width!==ts){tc.width=ts;tc.height=ts/2}fbF.forEach(delFbo);fbF=[mkFbo(W,H),mkFbo(W,H)];PH=Math.round(PW*H/W);PV.forEach(c=>{c.width=PW;c.height=PH});drawText()}
   DW=dw;DH=dh;deckF.forEach(delFbo);deckF=[mkFbo(DW,DH),mkFbo(DW,DH)];
-  $('tagL').textContent=`PROGRAM ${W}×${H}`+(scale<1?` · render ${Math.round(scale*100)}%`:'')}
+  $('tagL').textContent=`PROGRAM ${W}×${H}`+(dynI?` · adaptif ${Math.round(DYN[dynI]*100)}%`:'')+(scale<1?` · deck ${Math.round(scale*100)}%`:'')}
 addEventListener('resize',()=>{if(S.res==='auto')setRes()});
 document.addEventListener('fullscreenchange',()=>{if(S.res==='auto')setRes()});
 
@@ -1076,11 +1080,21 @@ let pace=1,rafN=0,rafT0=0,rafC=0,rrNow=60,fpsNow=60,paceTry=0;
 function loop(){requestAnimationFrame(loop);const now=performance.now();rafN++;rafC++;if(!rafT0){rafT0=now;rafC=0}else if(now-rafT0>=2000){rrNow=Math.min(240,Math.max(30,Math.round(rafC*1000/(now-rafT0)),Math.round(rrNow*.97)));rafC=0;rafT0=now}
   mainT=now;if(pace>1&&rafN%pace)return;tick(0)}
 /* called every 2 s with the measured rate: pick a steady divider of the refresh rate instead of uneven frame times */
-function setPace(fps){fpsNow=fps;const target=rrNow/pace;
-  if(fps<target*.85&&pace<3){pace++;paceTry=performance.now()}
-  else if(pace>1&&fps>=target*.97&&performance.now()-paceTry>20000){pace--;paceTry=performance.now()}}
-function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.max(0,t-last));last=t;fr++;fpsN++;
-  if(t-fpsT>=2){const fps=fpsN/(t-fpsT);$('fps').textContent=Math.round(fps)+' FPS'+(pace>1?' · stabil':'');fpsT=t;fpsN=0;setPace(fps);
+function setPace(fps){fpsNow=fps;const now=performance.now(),target=rrNow/pace,budget=1000*pace/rrNow,gpuB=gpuMs<0||gpuMs>budget*.75;
+  if(fps<target*.88){
+    if(dynOn&&dynI<DYN.length-1&&gpuB&&now-dynT>3000){if(now-dynUpT<9000)dynCool=Math.min(120000,dynCool*2);dynI++;dynT=now;setRes();return}
+    if(pace<3&&now-paceTry>3000){pace++;paceTry=now}return}
+  if(fps<target*.97)return;
+  if(pace>1&&now-paceTry>15000&&(gpuMs<0||gpuMs<1000*(pace-1)/rrNow*.8)){pace--;paceTry=now;return}
+  if(dynI>0&&pace===1&&now-dynT>dynCool){const r=DYN[dynI-1]/DYN[dynI];if(gpuMs<0||gpuMs*r*r<budget*.75){dynI--;dynT=dynUpT=now;setRes()}}}
+/* GPU time per frame (EXT_disjoint_timer_query_webgl2 where the browser offers it) */
+const tq=gl.getExtension('EXT_disjoint_timer_query_webgl2'),tqP=[];let gpuMs=-1,gpuAcc=0,gpuN=0;
+function gpuBegin(){if(!tq)return null;while(tqP.length){const q=tqP[0];if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))break;tqP.shift();const ns=gl.getQueryParameter(q,gl.QUERY_RESULT);gl.deleteQuery(q);
+    if(!gl.getParameter(tq.GPU_DISJOINT_EXT)){gpuAcc+=ns/1e6;gpuN++}}
+  if(tqP.length>=4)return null;const q=gl.createQuery();gl.beginQuery(tq.TIME_ELAPSED_EXT,q);return q}
+function frame(nowMs){const q=gpuBegin();frame0(nowMs);if(q){gl.endQuery(tq.TIME_ELAPSED_EXT);tqP.push(q)}if(stream&&!rec?.paused)stream.getVideoTracks()[0]?.requestFrame?.()}
+function frame0(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.max(0,t-last));last=t;fr++;fpsN++;
+  if(t-fpsT>=2){const fps=fpsN/(t-fpsT);if(gpuN){gpuMs=gpuAcc/gpuN;gpuAcc=gpuN=0}$('fps').textContent=Math.round(fps)+' FPS'+(gpuMs>=0?` · GPU ${gpuMs.toFixed(1)} ms`:'')+(pace>1?' · stabil':'')+(dynI?` · ${Math.round(DYN[dynI]*100)}%`:'');$('fps').title=`MixMotion v${MM_VER} · ${W}×${H} · layar ${rrNow} Hz`;fpsT=t;fpsN=0;setPace(fps);
     if(S.q==='auto'){if(fps<45&&scale>.5){scale-=.25;good=0;setRes()}
       else if(fps<38&&scale<=.5&&S.res==='auto'&&capI<AUTO_CAP.length-1&&Math.max(W,H)>AUTO_CAP[capI+1][0]*.99){capI++;setRes();toast(`FPS rendah: resolusi auto turun ke ${W}×${H}`,4000)}else if(fps>57&&scale<1&&++good>=3){scale+=.25;good=0;setRes()}}}
   audio(t,dt);
@@ -1313,6 +1327,8 @@ addEventListener('beforeunload',e=>{if(outsOpen||rec||CLIPS.length>GENS.length){
 function applyUI(){let v='auto';try{v=localStorage.getItem('mixmotion-ui')||'auto'}catch(_){}if(!['auto','1','1.25','1.5','2'].includes(v))v='auto';$('uiSel').value=v;
   const z=v==='auto'?Math.max(1,Math.min(3,Math.floor(Math.min(innerWidth/1920,innerHeight/1080)*4)/4)):+v;
   document.documentElement.style.setProperty('--z',z);document.body.style.zoom=z===1?'':String(z);UIZ=z}
+$('dynSel').value=dynOn?'1':'0';$('verN').textContent='v'+MM_VER;
+$('dynSel').addEventListener('change',e=>{dynOn=e.target.value==='1';try{localStorage.setItem('mixmotion-dyn',dynOn?'1':'0')}catch(_){}if(!dynOn&&dynI){dynI=0;setRes()}toast(dynOn?'Render adaptif aktif':'Render resolusi tetap',1500)});
 $('uiSel').addEventListener('change',e=>{try{localStorage.setItem('mixmotion-ui',e.target.value)}catch(_){}applyUI();toast('Skala tampilan: '+e.target.options[e.target.selectedIndex].text,1500)});
 addEventListener('resize',applyUI);applyUI();
 
@@ -1362,7 +1378,7 @@ $('dProg').addEventListener('click',()=>{$('disp').classList.remove('show');open
 
 /* ---------- Multi-display ---------- */
 let stream=null,rec=null,recT0=0,chunks=[],pstream=null,scrDet=null,outsOpen=0;
-const getStream=()=>stream||(stream=cv.captureStream(60));
+const getStream=()=>stream||(stream=cv.captureStream(0));
 const SRCS=[['pgm','Program master'],['a','Deck A'],['b','Deck B'],['afx','Deck A + efek'],['bfx','Deck B + efek']];
 const srcList=()=>[SRCS[0],...PROGS.map(p=>['p'+p.id,pShort(p)+' · '+p.name]),...SRCS.slice(1)],srcName2=k=>(srcList().find(s=>s[0]===k)||SRCS[0])[1];
 const OCOL=['#3d9bff','#ff8a3d','#3ddc84','#c77dff','#ffd400','#ff3346'],OUTS=[];
@@ -1469,12 +1485,12 @@ addEventListener('beforeunload',()=>OUTS.forEach(o=>{try{o.win?.close()}catch(_)
 $('recB').addEventListener('click',()=>{if(rec){rec.stop();return}
   try{const mt=['video/webm;codecs=h264','video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
    rec=new MediaRecorder(getStream(),{mimeType:mt,videoBitsPerSecond:Math.round(Math.min(25e6,Math.max(8e6,W*H*60*.06)))});chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-   rec.onstop=async()=>{const blob=new Blob(chunks,{type:rec.mimeType}),filename=`mixmotion-${Date.now()}.${/mp4/.test(rec.mimeType)?'mp4':'webm'}`;
+   rec.onstop=async()=>{const blob=new Blob(chunks,{type:rec.mimeType}),filename=`mixmotion-v${MM_VER}-${Date.now()}.${/mp4/.test(rec.mimeType)?'mp4':'webm'}`;
      rec=null;$('recB').classList.remove('on');$('tagR').classList.remove('on');
      let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(_){}
      if(dl){try{await dl.save({filename,data:blob});toast('Rekaman disimpan: '+filename)}catch(e){toast(e?.code==='declined'?'Penyimpanan rekaman dibatalkan.':'Rekaman tidak bisa disimpan di sini.',5000)}}
      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();toast('Rekaman disimpan: '+filename,5000)}};
-   rec.start(1000);recT0=performance.now()/1000;$('recB').classList.add('on');$('tagR').classList.add('on')}
+   rec.start(1000);recT0=performance.now()/1000;toast(`REC ${W}×${H} · ${(rec.mimeType||mt).replace('video/','')} · v${MM_VER}`,3000);$('recB').classList.add('on');$('tagR').classList.add('on')}
   catch(_){rec=null;toast('Rekam '+BLOCK,6000)}});
 
 /* ---------- Scenes ---------- */
