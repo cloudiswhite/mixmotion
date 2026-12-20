@@ -202,7 +202,14 @@ body.church #church{display:grid;grid-column:1/-1;grid-row:2/4;grid-template-col
 #chMon{flex:none}#chMon #mon{flex:none;width:100%;aspect-ratio:16/9;height:auto;min-height:0}
 .chNx{flex:none;padding:6px 8px;gap:3px}
 #chNext{font-size:13px;color:#c9ced5;white-space:pre-line;max-height:3.9em;overflow:hidden}
-.chCtl{flex:1 1 0;overflow:auto;padding:8px;gap:6px}
+.chCtl{flex:1 1 0;overflow:hidden;padding:8px;gap:6px}
+.chPT{margin:0;flex:none}.chPT button{flex:1;padding:0 4px;position:relative}.chPT i{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--live);display:none}.chPT i.on{display:block}
+.chP{display:none;flex-direction:column;gap:6px;overflow:auto;flex:1 1 0;min-height:0;padding-right:2px}.chP.on{display:flex}
+.tmBig{font:700 44px/1 "Barlow Semi Condensed",sans-serif;text-align:center;letter-spacing:2px;padding:8px 0;border-radius:6px;background:#050607;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tmBig.run{color:var(--ok)}.tmBig.warn{color:#ffb13d}.tmBig.over{color:var(--live)}
+button.on{background:var(--live);border-color:var(--live);color:#fff}
+.chNx #chNow{color:var(--ink);font-weight:600}.chNx #chNext{color:#ffd23d}.chNx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stPre button,#tmPre button{flex:1;padding:0 4px}
 .chCtl h4{margin:6px 0 0;font:700 13px "Barlow Semi Condensed",sans-serif;letter-spacing:1px;color:var(--dim);text-transform:uppercase}
 .chClr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .chClr button{height:44px;flex-direction:column;gap:0;font-size:13px;padding:0 4px;white-space:normal;line-height:1.05}
@@ -366,24 +373,46 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
   </div>
   <div class="chR">
     <div id="chMon"></div>
-    <div class="pan chNx"><span class="lab">BERIKUTNYA</span><div id="chNext">–</div></div>
+    <div class="pan chNx"><span class="lab">SEKARANG</span><div id="chNow">–</div><span class="lab">BERIKUTNYA</span><div id="chNext">–</div></div>
     <div class="pan chCtl">
       <div class="chClr"><button id="chC1" class="red" title="Hapus teks dan latar (F1)">HAPUS SEMUA<kbd>F1</kbd></button><button id="chC2" title="Sembunyikan teks (F2)">HAPUS TEKS<kbd>F2</kbd></button><button id="chC3" title="Latar jadi hitam (F3)">HAPUS LATAR<kbd>F3</kbd></button><button id="chC4" title="Tampilkan logo (F4). Logo dipilih di tab VJ → Teks &amp; logo → LOGO…">LOGO<kbd>F4</kbd></button></div>
-      <div class="chRow"><h4 style="flex:1">Latar</h4><label class="btn" for="mf" title="Impor video atau gambar untuk latar (masuk Library juga)">+ MEDIA</label><button id="chCam" title="Kamera komputer sebagai latar">CAM</button></div><div id="chBg"></div><p class="note" style="font-size:12px">Klik untuk menayangkan sebagai latar. Klik kanan media untuk loop, mute dan crop.</p>
-      <div class="chRow" id="chOvR"><h4 style="flex:1">Overlay</h4><button id="chCov" title="Overlay dari file sendiri">CUSTOM</button><button id="chCin" title="Efek sinematik">SINEMA</button></div>
+      <div class="tabs chPT" id="chPT"><button data-p="bg" title="Latar video, gambar, kamera">LATAR</button><button data-p="ov" title="Partikel, asap, overlay custom, sinematik">OVERLAY</button><button data-p="tx" title="Huruf, posisi, animasi teks">TEKS</button><button data-p="tm" title="Timer, hitung mundur, slide otomatis (Shift+T)">TIMER<i id="chTmDot"></i></button><button data-p="ms" title="Pesan berjalan, pesan stage, teks cepat (Shift+N)">PESAN<i id="chMsDot"></i></button></div>
+      <div class="chP" data-p="bg"><div class="chRow"><h4 style="flex:1">Latar</h4><label class="btn" for="mf" title="Impor video atau gambar untuk latar (masuk Library juga)">+ MEDIA</label><button id="chCam" title="Kamera komputer sebagai latar">CAM</button></div><div id="chBg"></div><p class="note" style="font-size:12px">Klik untuk menayangkan sebagai latar. Klik kanan media untuk loop, mute dan crop.</p>
+      <div class="chRow"><span class="lab">TRANSISI</span><select id="chBgD" title="Durasi transisi latar"><option value="0">Cut</option><option value="0.5">0,5 s</option><option value="1">1 s</option><option value="2">2 s</option></select></div></div>
+      <div class="chP" data-p="ov"><div class="chRow" id="chOvR"><h4 style="flex:1">Overlay</h4><button id="chCov" title="Overlay dari file sendiri">CUSTOM</button><button id="chCin" title="Efek sinematik">SINEMA</button></div>
       <div class="chRow"><button data-t="oP">PARTIKEL</button><button data-t="oS">ASAP</button><button data-t="oF">API</button><button data-t="oK">PERCIKAN</button><button data-t="oN">SALJU</button><button data-t="oR">HUJAN</button><button data-t="cOn" title="Tampilkan overlay custom">CUSTOM ON</button></div>
-      <div class="chRow"><span class="lab">INTENSITAS</span><input type="range" id="chOvI" min="0" max="1.5" step=".01"></div>
-      <h4>Gaya teks</h4>
-      <div class="chRow"><select id="chFont" title="Huruf"><option>Barlow Semi Condensed</option><option>Arial</option><option>Segoe UI</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Georgia</option><option>Times New Roman</option><option>Impact</option></select>
+      <div class="chRow"><span class="lab">INTENSITAS</span><input type="range" id="chOvI" min="0" max="1.5" step=".01"></div></div>
+      <div class="chP" data-p="tx"><div class="chRow"><select id="chFont" title="Huruf"><option>Barlow Semi Condensed</option><option>Arial</option><option>Segoe UI</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Georgia</option><option>Times New Roman</option><option>Impact</option></select>
         <select id="chPos" title="Posisi teks"><option value="c">Tengah</option><option value="b">Bawah</option><option value="t">Atas</option><option value="l3">Lower third</option></select>
         <input type="color" id="chCol" value="#ffffff" title="Warna teks"></div>
       <div class="chRow"><span class="lab">ANIMASI</span><select id="chAnim" title="Animasi lirik masuk dan keluar"><option value="1">Fade</option><option value="2">Naik</option><option value="3">Zoom</option><option value="4">Geser</option><option value="5">Sapuan</option><option value="6">Blur</option></select><select id="chAmb" title="Gerak lirik saat tampil"><option value="0">Diam</option><option value="1">Melayang</option><option value="2">Denyut beat</option><option value="3">Bernapas</option></select></div>
       <div class="chRow"><span class="lab">UKURAN</span><input type="range" id="chSize" min="3" max="14" step=".5" value="7"><select id="chDur" title="Durasi animasi teks"><option value="0">Cut</option><option value="0.25">0,25 s</option><option value="0.5">0,5 s</option><option value="0.8">0,8 s</option><option value="1.2">1,2 s</option></select></div>
       <div class="chRow"><button id="chSh" title="Bayangan teks">BAYANGAN</button><button id="chOl" title="Garis tepi teks">GARIS</button><button id="chBox" title="Kotak gelap di belakang teks">KOTAK</button><button id="chCaps" title="Huruf kapital semua">KAPITAL</button></div>
-      <div class="chRow"><span class="lab">LATAR</span><select id="chBgD" title="Durasi transisi latar"><option value="0">Cut</option><option value="0.5">0,5 s</option><option value="1">1 s</option><option value="2">2 s</option></select><span class="note">Teks juga tampil di program yang OVERLAY-nya menyala.</span></div>
-      <h4>Teks cepat (ayat, pengumuman)</h4>
+      <p class="note" style="font-size:12px">Teks juga tampil di program yang OVERLAY-nya menyala.</p></div>
+      <div class="chP" data-p="tm">
+        <div class="tmBig" id="tmV">05:00</div>
+        <div class="chRow"><select id="tmMode" title="Jenis timer"><option value="down">Hitung mundur</option><option value="to">Mundur ke jam</option><option value="up">Stopwatch</option></select><input type="text" id="tmDur" value="05:00" title="Durasi, menit:detik (mis. 5 atau 4:30)" style="width:74px;text-align:center"><input type="time" id="tmTo" value="09:00" title="Jam mulai" style="display:none"></div>
+        <div class="chRow" id="tmPre"><button data-m="1">1m</button><button data-m="3">3m</button><button data-m="5">5m</button><button data-m="10">10m</button><button data-m="15">15m</button><button data-m="30">30m</button></div>
+        <div class="chRow"><button id="tmGo" style="flex:1" title="Mulai / jeda (Shift+T)">MULAI</button><button id="tmRst" style="flex:1" title="Kembali ke awal">RESET</button></div>
+        <h4>Tampil di layar</h4>
+        <div class="chRow"><select id="tmShow" title="Tampilkan timer di layar jemaat"><option value="0">Tidak</option><option value="1">Pojok atas</option><option value="2">Pojok bawah</option><option value="3">Layar penuh</option></select><input type="text" id="tmLab" placeholder="Judul, mis. Ibadah dimulai dalam" style="flex:1;width:auto"></div>
+        <div class="chRow"><button id="tmStage" title="Timer tampil di stage display">DI STAGE</button><button id="tmHide" title="Saat waktu habis, timer di layar jemaat disembunyikan">SEMBUNYI SAAT HABIS</button></div>
+        <h4>Slide otomatis</h4>
+        <div class="chRow"><button id="chAuto" title="Ganti slide sendiri, mis. untuk pengumuman sebelum ibadah">AUTO</button><select id="chAutoS" title="Jeda antar slide"><option value="3">3 s</option><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select><button id="chAutoL" title="Setelah slide terakhir mulai lagi dari awal">ULANG</button></div>
+        <p class="note" style="font-size:12px">AUTO mengganti slide item yang sedang tayang. Video menunggu sampai selesai. Tekan slide atau tombol panah untuk tetap mengendalikan.</p>
+      </div>
+      <div class="chP" data-p="ms">
+        <h4>Pesan berjalan di layar</h4>
+        <textarea id="msT" rows="2" placeholder="Mis. Orang tua dari Kevin ditunggu di ruang sekolah minggu"></textarea>
+        <div class="chRow"><select id="msSty" title="Gaya pesan"><option value="1">Berjalan</option><option value="0">Diam</option></select><select id="msPos" title="Posisi pita"><option value="b">Bawah</option><option value="t">Atas</option></select><input type="color" id="msCol" value="#ffffff" title="Warna teks"><input type="color" id="msBg" value="#c8102e" title="Warna pita"><input type="range" id="msSpd" min="0.03" max="0.3" step="0.01" value="0.1" title="Kecepatan"></div>
+        <div class="chRow"><button id="msGo" style="flex:1" title="Tampilkan / sembunyikan pesan (Shift+N)">TAMPILKAN PESAN</button></div>
+        <h4>Pesan ke stage (pembicara, pemusik)</h4>
+        <div class="chRow"><input type="text" id="stT" placeholder="Mis. 5 menit lagi" style="flex:1;width:auto"><button id="stGo" title="Kirim ke stage display">KIRIM</button><button id="stX" title="Hapus pesan stage">HAPUS</button></div>
+        <div class="chRow" id="stPre"><button>5 MENIT LAGI</button><button>PERLAMBAT</button><button>ULANGI REFF</button><button>PENUTUP</button></div>
+        <h4>Teks cepat (ayat, pengumuman)</h4>
       <textarea id="chQt" rows="3" placeholder="Ketik ayat atau pengumuman, lalu TAYANG"></textarea>
       <div class="chRow"><input type="text" id="chQr" placeholder="Referensi, mis. Yohanes 3:16" style="flex:1;width:auto"><button id="chQgo" class="red" style="background:var(--live);color:#fff;border-color:var(--live)">TAYANG</button></div>
+      </div>
     </div>
   </div>
 </section>
@@ -427,6 +456,7 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
     <dt>V / C / P / B</dt><dd>Lompat ke Bait / Reff (Chorus) / Pre-chorus / Bridge berikutnya</dd><dt>I / E / T</dt><dd>Intro / Ending / Tag</dd>
     <dt>Shift+→ / Shift+←</dt><dd>Lagu berikutnya / sebelumnya di susunan ibadah</dd><dt>F1 / F2 / F3 / F4</dt><dd>Hapus semua / teks / latar, logo</dd>
     <dt>Shift+B</dt><dd>Alkitab</dd><dt>Shift+L</dt><dd>Cari lirik online</dd><dt>/ atau Ctrl+F</dt><dd>Cari lagu</dd>
+    <dt>Shift+T</dt><dd>Timer mulai / jeda</dd><dt>Shift+N</dt><dd>Pesan berjalan tampil / sembunyi</dd><dt>Esc</dt><dd>Batal pasang latar (KE SLIDE)</dd>
   </dl>
   <h4 style="margin:10px 0 4px">Mode VJ</h4>
   <dl>
@@ -749,7 +779,7 @@ void main(){
 const FINAL_FS=`#version 300 es
 precision highp float;in vec2 uv;out vec4 o;
 uniform sampler2D s,T,C;uniform float cA,cMode,cFit,cSc,cX,cY,cRot,cAsp,cKey,cHue;uniform vec2 res;uniform float time,bass,beat,mst,hue,oP,oS,oF,oK,oN,oR,tA,tSize,tDepth,tCol,yaw,pitch,roll,ty,gli,aa;
-uniform float cn,cnFr,cnVig,cnGr,cnFl,cnBm,cnLz,cnLd,cnCa,cnLk,cnI,cnHue,cnSpd;uniform sampler2D L0,L1;uniform float lA,lB,lM,lE0,lE1,lAm;
+uniform float cn,cnFr,cnVig,cnGr,cnFl,cnBm,cnLz,cnLd,cnCa,cnLk,cnI,cnHue,cnSpd;uniform sampler2D L0,L1,IN,TK;uniform float lA,lB,lM,lE0,lE1,lAm,inA,tkA,tkO,tkR,tkY,tkH,tc0,tc1,tc2;
 vec4 lyr(sampler2D t,float a,float en){float e=a*a*(3.-2.*a),d=en>.5?1.:-1.;vec2 q=uv-.5;float sc=1.;
   if(lAm>.5&&lAm<1.5)q.y-=sin(time*.9)*.008;else if(lAm>1.5&&lAm<2.5)sc*=1.+beat*.035;else if(lAm>2.5)sc*=1.+sin(time*1.3)*.012;
   if(lM>1.5&&lM<2.5)q.y+=(1.-e)*.07*d;else if(lM>2.5&&lM<3.5)sc*=1.-(1.-e)*.12*d;else if(lM>3.5&&lM<4.5)q.x-=(1.-e)*.09*d;
@@ -889,6 +919,8 @@ void main(){
  if(cn>.5)c=cine(c,uv,p);
  if(lA>0.){vec4 t=lyr(L0,lA,lE0);c=mix(c,t.rgb,t.a*mst);}
  if(lB>0.){vec4 t=lyr(L1,lB,lE1);c=mix(c,t.rgb,t.a*mst);}
+ if(tkA>0.){float yy=(uv.y-tkY)/tkH;if(yy>=0.&&yy<=1.){c=mix(c,vec3(tc0,tc1,tc2),.93*tkA*mst);vec4 t=texture(TK,vec2(fract(uv.x/tkR+tkO),1.-yy));c=mix(c,t.rgb,t.a*tkA*mst);}}
+ if(inA>0.){vec4 t=texture(IN,vec2(uv.x,1.-uv.y));c=mix(c,t.rgb,t.a*inA*mst);}
  o=vec4(c,1);}`;
 const COPY_FS=`#version 300 es
 precision highp float;in vec2 uv;out vec4 o;uniform sampler2D s;void main(){o=texture(s,uv);}`;
@@ -916,7 +948,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-13';
+const MM_VER='2026.12.20-14';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1225,12 +1257,12 @@ function renderProgCine(p,vw,vh){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p
       for(const k in lastVals)U1(pr,k,lastVals[k]);U1(pr,'x',0);U1(pr,'fb',0);U1(pr,'mode',0);U1(pr,'tt',0);U1(pr,'gA',1);gl.drawArrays(gl.TRIANGLES,0,3)}
     src=p.fb2.t}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,vw,vh);const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,src);gl.uniform2f(f.u.res,W,H);
-  const v={time:performance.now()/1000,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:1,hue:S.hue+hueJ,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,cA:0,tA:0,aa:0,lA:0,lB:0,lM:1,lE0:0,lE1:0,lAm:0,...cineU(),cn:S.cnOn&&p.cn?1:0};
-  if(p.ov&&finV){Object.assign(v,finV);bindT(f,'T',1,txtTex);bindT(f,'C',2,cTex);bindT(f,'L0',4,ly.t[0]);bindT(f,'L1',5,ly.t[1])}
+  const v={time:performance.now()/1000,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:1,hue:S.hue+hueJ,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,cA:0,tA:0,aa:0,lA:0,lB:0,lM:1,lE0:0,lE1:0,lAm:0,inA:0,tkA:0,...cineU(),cn:S.cnOn&&p.cn?1:0};
+  if(p.ov&&finV){Object.assign(v,finV);bindT(f,'T',1,txtTex);bindT(f,'C',2,cTex);bindT(f,'L0',4,ly.t[0]);bindT(f,'L1',5,ly.t[1]);bindT(f,'IN',6,inf.t);bindT(f,'TK',7,inf.k)}
   for(const k in v)U1(f,k,v[k]);gl.drawArrays(gl.TRIANGLES,0,3)}
 /* The control window can be covered by a fullscreen output window; the browser then pauses its animation frames.
    Every open output window therefore also drives the same tick, which renders at most once per ~6 ms. */
-let lastTick=-1,finV=null,stOn=0;const OVK=['oP','oS','oF','oK','oN','oR','cA','cMode','cFit','cSc','cX','cY','cRot','cAsp','cKey','cHue','tA','tSize','tDepth','tCol','yaw','pitch','roll','ty','gli','lA','lB','lM','lE0','lE1','lAm'];
+let lastTick=-1,finV=null,stOn=0;const OVK=['oP','oS','oF','oK','oN','oR','cA','cMode','cFit','cSc','cX','cY','cRot','cAsp','cKey','cHue','tA','tSize','tDepth','tCol','yaw','pitch','roll','ty','gli','lA','lB','lM','lE0','lE1','lAm','inA','tkA','tkO','tkR','tkY','tkH','tc0','tc1','tc2'];
 let mainT=-1;
 function tick(pop){const now=performance.now();if(pop&&now-mainT<50)return;if(now-lastTick<(pop?8:2))return;lastTick=now;frame(now)}
 let pace=1,rafN=0,rafT0=0,rafC=0,rrNow=60,fpsNow=60,paceTry=0;
@@ -1287,7 +1319,7 @@ function frame0(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.
     mvX.drawImage(cv,0,H-th,tw,th,tl.x,tl.y,tl.w,tl.h)}}
   gl.viewport(0,0,W,H);
   tT+=dt*S.tSpd;const cv2=S.cOn&&COVS[covSel],ov=S.oP||S.oS||S.oF||S.oK||S.oN||S.oR||cv2,ti=titleHas;
-  finV=null;lyStep(dt);const lyo=lyOn();
+  finV=null;lyStep(dt);infStep(dt);const lyo=lyOn()||infOn();
   if(ov||ti||lyo||(S.cnOn&&S.cnM)){const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,nx.t);bindT(f,'T',1,txtTex);gl.uniform2f(f.u.res,W,H);
     if(cv2){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cTex);covUpload(cv2);gl.uniform1i(f.u.C,2)}
     let yaw=0,pitch=0,roll=0,sc=1,ty=0,gli=0;const a=+S.tAnim,T=tT;
@@ -1297,7 +1329,7 @@ function frame0(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.
     const I=S.ovI,tAv=ti?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
     const v={time:t,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:S.black?0:1,hue:S.hue+hueJ,oP:S.oP*I,oS:S.oS*I,oF:S.oF*I,oK:S.oK*I,oN:S.oN*I,oR:S.oR*I,
       cA:cv2?S.cOp:0,cMode:+S.cMode,cFit:+S.cFit,cSc:S.cSc*(1+(S.cBeat?beatEnv*.15:0)),cX:S.cX,cY:S.cY,cRot:S.cRot*Math.PI/180,cAsp:cv2?cv2.w/cv2.h:1,cKey:S.cKey,cHue:S.cHue,
-      tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli,aa:W*H<=2.2e6&&fpsNow>=rrNow*.9?1:0,...cineU(),lA:ly.a[0],lB:ly.a[1],lM:+CH.anim,lE0:ly.g[0],lE1:ly.g[1],lAm:+CH.amb};bindT(f,'L0',4,ly.t[0]);bindT(f,'L1',5,ly.t[1]);for(const k in v)U1(f,k,v[k]);
+      tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli,aa:W*H<=2.2e6&&fpsNow>=rrNow*.9?1:0,...cineU(),lA:ly.a[0],lB:ly.a[1],lM:+CH.anim,lE0:ly.g[0],lE1:ly.g[1],lAm:+CH.amb,...infU()};bindT(f,'L0',4,ly.t[0]);bindT(f,'L1',5,ly.t[1]);bindT(f,'IN',6,inf.t);bindT(f,'TK',7,inf.k);for(const k in v)U1(f,k,v[k]);
     /* overlay and title values that programs with OVERLAY reuse */
     if(ov||ti||lyo){finV={};for(const k of OVK)finV[k]=v[k];for(const k of['oP','oS','oF','oK','oN','oR'])finV[k]=S[k]*I;finV.tA=tAv}}
   else{gl.useProgram(copyPr.p);bindT(copyPr,'s',0,nx.t)}
@@ -1678,8 +1710,11 @@ function tgl(k,label){S[k]=S[k]?0:1;if(k==='tOn'||k==='lOn')drawText();document.
 function cycleSel(id,dir){const el=$(id),n=el.options.length;el.selectedIndex=(el.selectedIndex+dir+n)%n;S[el.dataset.k]=+el.value;toast(el.options[el.selectedIndex].text,1000)}
 function stepClip(d,dir){const bk=bankOf(d),n=bk.length,k=Math.max(0,bk.indexOf(pend[d]??S.clip[d]));launch(d,bk[(k+dir+n)%n])}
 function setMaster(v){S.master=Math.round(Math.max(0,Math.min(1.5,v))*100)/100;const el=$('f-master');el.value=S.master;fill(el);toast('Master '+S.master.toFixed(2),800)}
-addEventListener('keydown',e=>{if(e.target.matches?.('input[type=text],textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+const isTyping=t=>!!t?.matches?.('textarea,[contenteditable=true],input:not([type=range]):not([type=checkbox]):not([type=color]):not([type=button]):not([type=file]):not([type=radio])');
+addEventListener('keydown',e=>{if(isTyping(e.target)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.target.matches?.('select')){if(/^(Arrow|Enter|Space|Home|End|Page|Tab|Escape)/.test(e.code))return;e.preventDefault();e.target.blur()}const c=e.code,sh=e.shiftKey;
+  /* church mode: only window keys (help, displays, fullscreen, remote, multiview, REC, black) – no clip, scene or effect keys */
+  if(window.CHM&&!(sh&&(c==='KeyM'||c==='KeyR'||c==='KeyD'||c==='Slash'))&&!['KeyF','KeyD','KeyJ','KeyH','KeyK'].includes(c))return;
   if(sh&&/^Digit[1-9]$/.test(c)){const n=+c.slice(5);if(n<=7){const [k,l]=BFX[n-1];tgl(k,l)}else if(n===8)cycleSel('tAnim',1);else{for(const k of['oP','oS','oF','oK','oN','oR']){S[k]=0;$('t-'+k).setAttribute('aria-pressed','false')}toast('Overlay OFF',1000)}}
   else if(/^Digit[1-9]$/.test(c))launch(0,bankOf(0)[+c.slice(5)-1]);
   else if(sh&&c==='Digit0')tgl('cOn','Overlay custom');
@@ -1920,14 +1955,14 @@ function chRenderGrid(){const s=songOf(ch.sel),sl=slidesOf(s);$('chTi').textCont
   chRenderNext()}
 function chNextOf(){const s=songOf(ch.sel);if(!s)return null;const sl=slidesOf(s),i=ch.live&&ch.live.id===s.id?ch.live.idx+1:0;if(i<sl.length)return{id:s.id,idx:i,s:sl[i]};
   const k=SV.indexOf(s.id);if(k>=0&&k<SV.length-1){const n=songOf(SV[k+1]),ns=slidesOf(n);if(ns.length)return{id:n.id,idx:0,s:ns[0],t:n.t}}return null}
-function chRenderNext(){const n=chNextOf();$('chNext').textContent=n?(n.t?`[${n.t}] `:'')+(n.s.lb?n.s.lb+' · ':'')+(n.s.text||n.s.note||'').replace(/\n/g,' / '):'–'}
+function chRenderNext(){const L=ch.live&&!ch.clr?slidesOf(songOf(ch.live.id))[ch.live.idx]:null,nw=$('chNow');if(nw)nw.textContent=L?`[${songOf(ch.live.id)?.t||''}] `+(L.lb?L.lb+' · ':'')+(L.text||L.note||'').replace(/\n/g,' / '):'(kosong)';const n=chNextOf();$('chNext').textContent=n?(n.t?`[${n.t}] `:'')+(n.s.lb?n.s.lb+' · ':'')+(n.s.text||n.s.note||'').replace(/\n/g,' / '):'–'}
 function chSelect(id){ch.sel=id;chRenderLists();chRenderGrid();$('chGrid').scrollTop=0}
-function chGo(id,idx){const s=songOf(id),sl=slidesOf(s)[idx];if(!sl)return;ch.live={id,idx};ch.clr=false;chSlideBg(s,idx);if(ch.sel!==id){ch.sel=id;chRenderLists()}if(sl.vid){chVideo(s,id,idx,sl)}else if(sl.img!=null){deckBmp(id,sl.img).then(b=>{if(b&&ch.live?.id===id&&ch.live.idx===idx&&!ch.clr){sl._b=b;lyShow(sl)}});if(!(s.types?.[sl.img+1]==='v'))deckBmp(id,sl.img+1)}else lyShow(sl);chRenderGrid();chRenderLists();
+function chGo(id,idx){const s=songOf(id),sl=slidesOf(s)[idx];if(!sl)return;ch.live={id,idx};ch.clr=false;chAutoT=performance.now();chSlideBg(s,idx);if(ch.sel!==id){ch.sel=id;chRenderLists()}if(sl.vid){chVideo(s,id,idx,sl)}else if(sl.img!=null){deckBmp(id,sl.img).then(b=>{if(b&&ch.live?.id===id&&ch.live.idx===idx&&!ch.clr){sl._b=b;lyShow(sl)}});if(!(s.types?.[sl.img+1]==='v'))deckBmp(id,sl.img+1)}else lyShow(sl);chRenderGrid();chRenderLists();
   const el=$('chGrid').querySelector(`.sl[data-i="${idx}"]`);el?.scrollIntoView({block:'nearest'})}
 function chNext(){const n=chNextOf();if(n)chGo(n.id,n.idx)}
 function chPrev(){const s=songOf(ch.sel);if(!s)return;if(ch.live&&ch.live.id===s.id&&ch.live.idx>0){chGo(s.id,ch.live.idx-1);return}
   const k=SV.indexOf(s.id);if(k>0){const p=songOf(SV[k-1]),n=slidesOf(p).length;if(n)chGo(p.id,n-1)}}
-function chClearText(){lyHide();ch.clr=true;chRenderGrid();chRenderLists()}
+function chClearText(){lyHide();ch.clr=true;chRenderGrid();chRenderLists();chRenderNext()}
 function chBgSet(i){if(i==null||!CLIPS[i])return;const d=S.x<.5?1:0;pick(d,i);const dur=+CH.bgDur;if(dur>0){trans={from:S.x,to:d,t0:performance.now()/1000,dur}}else cut(d);chRenderBg()}
 function chRenderBg(){const live=S.clip[S.x<.5?0:1],tgt=trans?S.clip[trans.to>.5?1:0]:live;const L=CLIPS.map((c,i)=>[c,i]),med=L.filter(([c])=>c.type!=='gen'),gen=L.filter(([c,i])=>c.type==='gen'&&i<8);
   chRenderLs();$('chBg').innerHTML=[gen[0],...med,...gen.slice(1)].filter(Boolean).map(([c,i])=>`<button data-i="${i}" class="${c.type!=='gen'?'med':''}" aria-pressed="${i===tgt}" title="${esc(c.name)}${c.type!=='gen'?' · klik kanan: loop, mute, crop':''}"><span class="sw" style="background:${c.sw}"></span><b>${c.type==='video'&&!c.cam?'▶ ':c.cam?'● ':''}${esc(c.name)}</b></button>`).join('')}
@@ -1980,7 +2015,7 @@ async function chImportTxt(F){let n=0,last=null;for(const f of F){const raw=awai
   if(n){chSaveSongs();chLibTab('song');chSelect(last.id);toast(n+' lagu diimpor',1500)}}
 $('chImp').addEventListener('change',e=>{const F=[...e.target.files];e.target.value='';chImportTxt(F)});
 /* keys in church mode: arrows / space / page keys move slides, F1–F4 clear layers */
-addEventListener('keydown',e=>{if(!chMode||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.matches?.('input[type=text],textarea,select'))return;if(document.querySelector('.modal.show'))return;const c=e.code;let ok=1;if(e.shiftKey&&/^Arrow/.test(c))return;
+addEventListener('keydown',e=>{if(!chMode||e.ctrlKey||e.metaKey||e.altKey)return;if(isTyping(e.target)||e.target.matches?.('select'))return;if(document.querySelector('.modal.show'))return;const c=e.code;let ok=1;if(e.shiftKey&&/^Arrow/.test(c))return;
   if(c==='Space'||c==='ArrowRight'||c==='ArrowDown'||c==='PageDown'){if(!e.repeat||c!=='Space')chNext()}
   else if(c==='ArrowLeft'||c==='ArrowUp'||c==='PageUp')chPrev();
   else if(c==='F1')$('chC1').click();else if(c==='F2')chClearText();else if(c==='F3')chBgSet(0);else if(c==='F4')$('chC4').click();
@@ -1989,7 +2024,8 @@ addEventListener('keydown',e=>{if(!chMode||e.ctrlKey||e.metaKey||e.altKey)return
 /* stage display: what the singers and the speaker see */
 function drawStage(){for(const o of OUTS){const w=o.win;if(!w||w.closed||o.src!=='stage')continue;const r=w.devicePixelRatio||1,dw=Math.max(1,Math.round(w.innerWidth*r)),dh=Math.max(1,Math.round(w.innerHeight*r)),c=o.cv,g=o.ctx;
   if(c.width!==dw||c.height!==dh){c.width=dw;c.height=dh}g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;stagePaint(g,0,0,dw,dh)}}
-function stagePaint(g,x0,y0,dw,dh,mini){g.save();g.translate(x0,y0);g.beginPath();g.rect(0,0,dw,dh);g.clip();g.fillStyle='#000';g.fillRect(0,0,dw,dh);
+function stagePaint(g,x0,y0,dw,dh,mini){stagePaint0(g,x0,y0,dw,dh,mini);stageExtra(g,x0,y0,dw,dh,mini)}
+function stagePaint0(g,x0,y0,dw,dh,mini){g.save();g.translate(x0,y0);g.beginPath();g.rect(0,0,dw,dh);g.clip();g.fillStyle='#000';g.fillRect(0,0,dw,dh);
   const u=dh/100,s=ch.live&&!ch.clr?slidesOf(songOf(ch.live.id))[ch.live.idx]:null,n=chNextOf(),fam='"Barlow Semi Condensed",Arial,sans-serif';
   g.textBaseline='top';g.textAlign='left';g.fillStyle='#ff3346';g.font=`700 ${4*u}px ${fam}`;if(!mini)g.fillText(s?(songOf(ch.live.id)?.t||'')+(s.lb?' · '+s.lb:''):'(teks kosong)',3*u,3*u);
   g.textAlign='right';g.fillStyle='#fff';g.font=`700 ${7*u}px ${fam}`;g.fillText(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),dw-3*u,2*u);
@@ -2061,11 +2097,11 @@ function chSection(rx){const s=songOf(ch.sel);if(!s)return;const sl=slidesOf(s),
   sl.forEach((x,i)=>{if(rx.test(x.lb||'')&&(i===0||sl[i-1].lb!==x.lb))starts.push(i)});if(!starts.length){toast('Bagian itu tidak ada di lagu ini',1200);return}chGo(s.id,starts.find(i=>i>st)??starts[0])}
 function chSong(d){const k=SV.indexOf(ch.sel);const j=k<0?(d>0?0:SV.length-1):k+d;if(j<0||j>=SV.length)return;chSelect(SV[j]);if(slidesOf(songOf(SV[j])).length)chGo(SV[j],0)}
 const SECK={KeyV:/bait|verse|ayat|^v\d/i,KeyC:/reff|chorus|refrain|koor/i,KeyB:/bridge|jembatan/i,KeyP:/pre/i,KeyI:/intro/i,KeyE:/ending|outro|akhir|coda/i,KeyT:/tag|vamp|worship|interlude/i};
-addEventListener('keydown',e=>{if(!chMode||e.ctrlKey&&e.code!=='KeyF'||e.metaKey||e.altKey)return;if(e.target.matches?.('input[type=text],textarea,select'))return;if(document.querySelector('.modal.show'))return;const c=e.code,sh=e.shiftKey;let ok=1;
+addEventListener('keydown',e=>{if(!chMode||e.ctrlKey&&e.code!=='KeyF'||e.metaKey||e.altKey)return;if(isTyping(e.target)||e.target.matches?.('select'))return;if(document.querySelector('.modal.show'))return;const c=e.code,sh=e.shiftKey;let ok=1;
   if(/^Digit\d$/.test(c)&&!sh){const d=c.slice(5),now=performance.now();const cnt=slidesOf(songOf(ch.sel)).length;chNum=now-chNumT<700&&+(chNum+d)<=cnt?chNum+d:d;chNumT=now;const n=+chNum;chJump((n===0?10:n)-1)}
   else if(sh&&(c==='ArrowRight'||c==='ArrowDown'))chSong(1);else if(sh&&(c==='ArrowLeft'||c==='ArrowUp'))chSong(-1);
   else if(c==='End'){const s=songOf(ch.sel);if(s)chJump(slidesOf(s).length-1)}
-  else if(sh&&c==='KeyB')openBible();else if(sh&&c==='KeyL')openLyrics();
+  else if(sh&&c==='KeyB')openBible();else if(sh&&c==='KeyL')openLyrics();else if(sh&&c==='KeyT')tmToggle();else if(sh&&c==='KeyN')msToggle();
   else if(e.ctrlKey&&c==='KeyF'||c==='Slash'&&!sh){$('chQ').focus();$('chQ').select()}
   else if(!sh&&SECK[c])chSection(SECK[c]);
   else ok=0;
@@ -2179,6 +2215,93 @@ async function chImportMedia(F){F=F.filter(f=>/^(video|image)\//.test(f.type));i
   toast(`${F.length} media siap`,2000);chLibTab('media');chSelect(id)}
 $('chLoop').addEventListener('click',()=>{const s=songOf(ch.sel);if(!s||s.kind!=='media')return;s.loop=s.loop===0?1:0;chSaveSongs();$('chLoop').setAttribute('aria-pressed',s.loop!==0);if(ch.live?.id===s.id)chVs.forEach(v=>v.loop=s.loop!==0)});
 $('chSnd').addEventListener('click',()=>{const s=songOf(ch.sel);if(!s||s.kind!=='media')return;s.snd=s.snd?0:1;chSaveSongs();$('chSnd').setAttribute('aria-pressed',!!s.snd);if(ch.live?.id===s.id){const v=chVs[chVs.length-1];if(v)v.muted=!s.snd}});
+
+/* ---- timer, message ticker, stage message, auto slides (ProPresenter style) ---- */
+const TMK='mixmotion-chtimer';
+const TM=Object.assign({mode:'down',dur:300,to:'09:00',show:0,lab:'',stage:1,hide:0,msg:'',msSty:1,msPos:'b',msSpd:.1,msCol:'#ffffff',msBg:'#c8102e',autoS:10,autoL:1,tab:'bg'},chLoad(TMK,{}));
+const tmSave=()=>chSave(TMK,TM);
+const tm={run:false,t0:0,acc:0},msg={on:false,stage:'',stT:0};var chAutoT=0,chAutoOn=false;
+const tmEl=()=>tm.acc+(tm.run?(Date.now()-tm.t0)/1000:0);
+function tmVal(){if(TM.mode==='up')return tmEl();if(TM.mode==='to'){const [h,m]=String(TM.to||'0:0').split(':').map(Number),d=new Date();d.setHours(h||0,m||0,0,0);return(d-Date.now())/1000}return TM.dur-tmEl()}
+const tmLive=()=>TM.mode==='to'||tm.run||tm.acc>0;
+function tmFmt(v){const neg=v<-.001,a=Math.abs(v),x=TM.mode==='up'||neg?Math.floor(a):Math.ceil(a),h=Math.floor(x/3600),m=Math.floor(x%3600/60),sc=x%60,p=n=>String(n).padStart(2,'0');return(neg?'-':'')+(h?h+':'+p(m):p(m))+':'+p(sc)}
+const tmCol=v=>v<0&&TM.mode!=='up'?'#ff3346':TM.mode!=='up'&&v<=60?'#ffb13d':'#ffffff';
+function tmToggle(){if(TM.mode==='to'){toast('Mode "mundur ke jam" selalu berjalan',1500);return}if(tm.run){tm.acc=tmEl();tm.run=false}else{tm.t0=Date.now();tm.run=true}tmUI()}
+function tmReset(){tm.run=false;tm.acc=0;tmUI()}
+function parseDur(t){t=String(t).trim();if(!t)return null;const p=t.split(/[:.]/).map(Number);if(p.some(isNaN))return null;return p.length===1?p[0]*60:p.length===2?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2]}
+/* the info layer: one canvas for the timer and a still message, one strip for the moving ticker */
+const inf={c:document.createElement('canvas'),t:mkTex(gl.CLAMP_TO_EDGE),k:mkTex(gl.CLAMP_TO_EDGE),kc:document.createElement('canvas'),key:'',kkey:'',a:0,ka:0,o:0,r:1,H:.085};
+[inf.t,inf.k].forEach(t=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))});
+const tmOnScreen=()=>{if(!(+TM.show)||!tmLive())return false;const v=tmVal();return!(TM.hide&&TM.mode!=='up'&&v<=0)};
+const msgOn=()=>msg.on&&!!String(TM.msg||'').trim();
+function infOn(){return inf.a>0||inf.ka>0}
+function hexRgb(h){const n=parseInt(String(h).slice(1),16)||0;return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+function infPaint(){const c=inf.c,w=Math.min(W||1280,1920),h=Math.max(2,Math.round(w*(H||720)/(W||1280)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const g=c.getContext('2d'),fam='"Barlow Semi Condensed",Arial,sans-serif';g.clearRect(0,0,w,h);
+  const still=msgOn()&&+TM.msSty===0,bandH=h*inf.H,by=TM.msPos==='t'?h*.03:h*(1-.03-inf.H);
+  if(still){g.fillStyle=TM.msBg;g.globalAlpha=.93;g.fillRect(0,by,w,bandH);g.globalAlpha=1;let f=bandH*.6;g.font=`700 ${f}px ${fam}`;const t=String(TM.msg).replace(/\s+/g,' ').trim();
+    while(g.measureText(t).width>w*.94&&f>8){f*=.94;g.font=`700 ${f}px ${fam}`}g.fillStyle=TM.msCol;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,by+bandH/2)}
+  if(tmOnScreen()){const v=tmVal(),txt=tmFmt(v);g.textBaseline='middle';
+    if(+TM.show===3){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,h);g.fillStyle=tmCol(v);g.textAlign='center';g.font=`700 ${h*.3}px ${fam}`;g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=h*.02;g.fillText(txt,w/2,h*.55);
+      if(TM.lab){g.font=`600 ${h*.07}px ${fam}`;g.fillStyle='#fff';g.fillText(TM.lab,w/2,h*.3)}g.shadowBlur=0}
+    else{const f=h*.075;g.font=`700 ${f}px ${fam}`;const lab=TM.lab?TM.lab+'  ':'';g.font=`600 ${f*.5}px ${fam}`;const lw=lab?g.measureText(lab).width:0;g.font=`700 ${f}px ${fam}`;const tw=g.measureText(txt).width,pd=f*.35,bw=tw+lw+pd*2,bh=f*1.3;
+      const msgHere=msgOn()&&((TM.msPos==='t')===(+TM.show===1)),x=w-bw-h*.03,y=+TM.show===1?(msgHere?by+bandH+h*.02:h*.03):(msgHere?by-bh-h*.02:h*.97-bh);
+      g.fillStyle='rgba(0,0,0,.66)';g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,f*.2):g.rect(x,y,bw,bh);g.fill();g.textAlign='left';
+      if(lab){g.font=`600 ${f*.5}px ${fam}`;g.fillStyle='#d8dce2';g.fillText(lab,x+pd,y+bh/2)}g.font=`700 ${f}px ${fam}`;g.fillStyle=tmCol(v);g.fillText(txt,x+pd+lw,y+bh/2)}}
+  gl.bindTexture(gl.TEXTURE_2D,inf.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
+function tickPaint(){const c=inf.kc,sh=96,fam='"Barlow Semi Condensed",Arial,sans-serif',g=c.getContext('2d');let f=58;const t=String(TM.msg||'').replace(/\s+/g,' ').trim();
+  g.font=`700 ${f}px ${fam}`;let tw=g.measureText(t).width;const fw=(W||1280)/((H||720)*inf.H)*sh;   /* frame width in strip pixels */
+  while(tw+fw*.25>8000&&f>16){f*=.9;g.font=`700 ${f}px ${fam}`;tw=g.measureText(t).width}
+  const sw=Math.min(8192,Math.ceil(Math.max(tw+fw*.25,fw*1.02)));c.width=sw;c.height=sh;g.clearRect(0,0,sw,sh);g.font=`700 ${f}px ${fam}`;g.fillStyle=TM.msCol;g.textBaseline='middle';g.textAlign='left';g.fillText(t,0,sh/2+2);
+  inf.r=sw/fw;gl.bindTexture(gl.TEXTURE_2D,inf.k);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
+function infStep(dt){const sp=Math.min(1,dt*4),tick=msgOn()&&+TM.msSty===1,show=tmOnScreen()||(msgOn()&&+TM.msSty===0);
+  const key=show?[tmOnScreen()?tmFmt(tmVal())+tmCol(tmVal()):'',TM.show,TM.lab,msgOn()&&+TM.msSty===0?TM.msg+TM.msCol+TM.msBg:'',TM.msPos,msgOn(),W,H].join('|'):'';
+  if(show&&key!==inf.key){inf.key=key;infPaint()}inf.a=show?Math.min(1,inf.a+sp):Math.max(0,inf.a-sp);if(!show&&inf.a===0)inf.key='';
+  if(tick){const kk=[TM.msg,TM.msCol,W,H].join('|');if(kk!==inf.kkey){inf.kkey=kk;tickPaint();if(inf.ka===0)inf.o=-1/inf.r}inf.o+=(+TM.msSpd||.1)*dt/inf.r;if(inf.o>1e4)inf.o-=Math.floor(inf.o)}
+  inf.ka=tick?Math.min(1,inf.ka+sp):Math.max(0,inf.ka-sp);if(inf.ka===0&&!tick)inf.kkey='';
+  /* auto slides */
+  if(chAutoOn&&ch.live&&!ch.clr){const s=songOf(ch.live.id),L=slidesOf(s),cur=L[ch.live.idx],v=cur?.vid?ly.s[ly.cur]?._v:null;let wait=(+TM.autoS||10)*1000;
+    if(cur?.vid){if(v&&isFinite(v.duration)&&v.duration>0)wait=Math.max(wait,(v.loop?v.duration:Math.max(0,v.duration-v.currentTime)+0)*1000)}
+    if(performance.now()-chAutoT>wait){const n=ch.live.idx+1<L.length?ch.live.idx+1:TM.autoL?0:-1;if(n>=0&&(n!==ch.live.idx||L.length>1))chGo(s.id,n);else{chAutoT=performance.now()}}}
+  tmUIT+=dt;if(tmUIT>.2){tmUIT=0;tmUI(true)}}
+let tmUIT=0;
+function infU(){const c=hexRgb(TM.msBg);return{inA:inf.a,tkA:inf.ka,tkO:inf.o,tkR:inf.r,tkH:inf.H,tkY:TM.msPos==='t'?1-.03-inf.H:.03,tc0:c[0],tc1:c[1],tc2:c[2]}}
+/* UI */
+let tmLast='';
+function tmUI(light){const v=tmVal(),t=tmFmt(v),el=$('tmV');if(!el)return;const cls='tmBig'+(tmLive()&&TM.mode!=='up'&&v<0?' over':tmLive()&&TM.mode!=='up'&&v<=60?' warn':tm.run||TM.mode==='to'?' run':'');
+  const k=t+cls+tm.run+msg.on+chAutoOn;if(light&&k===tmLast)return;tmLast=k;el.textContent=t;el.className=cls;
+  $('tmGo').textContent=tm.run?'JEDA':tm.acc>0?'LANJUT':'MULAI';$('tmGo').classList.toggle('on',tm.run);$('tmGo').disabled=TM.mode==='to';
+  $('chTmDot').classList.toggle('on',tm.run||TM.mode==='to'&&+TM.show>0||chAutoOn);$('chMsDot').classList.toggle('on',msg.on||!!msg.stage);
+  $('msGo').textContent=msg.on?'SEMBUNYIKAN PESAN':'TAMPILKAN PESAN';$('msGo').classList.toggle('on',msg.on);$('chAuto').classList.toggle('on',chAutoOn)}
+function tmForm(){$('tmMode').value=TM.mode;$('tmDur').value=tmFmt(TM.dur).replace('-','');$('tmTo').value=TM.to;$('tmDur').style.display=TM.mode==='down'?'':'none';$('tmTo').style.display=TM.mode==='to'?'':'none';$('tmPre').style.display=TM.mode==='down'?'':'none';
+  $('tmShow').value=String(TM.show);$('tmLab').value=TM.lab;$('tmStage').setAttribute('aria-pressed',!!TM.stage);$('tmHide').setAttribute('aria-pressed',!!TM.hide);
+  $('msT').value=TM.msg;$('msSty').value=String(TM.msSty);$('msPos').value=TM.msPos;$('msCol').value=TM.msCol;$('msBg').value=TM.msBg;$('msSpd').value=TM.msSpd;$('chAutoS').value=String(TM.autoS);$('chAutoL').setAttribute('aria-pressed',!!TM.autoL);tmUI()}
+$('tmMode').addEventListener('change',e=>{TM.mode=e.target.value;tmReset();tmSave();tmForm()});
+$('tmDur').addEventListener('change',e=>{const d=parseDur(e.target.value);if(d!=null&&d>0){TM.dur=d;tmSave()}else toast('Tulis durasi seperti 5 atau 4:30',2000);tmForm()});
+$('tmTo').addEventListener('change',e=>{if(e.target.value){TM.to=e.target.value;tmSave();tmUI()}});
+$('tmPre').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;TM.dur=+b.dataset.m*60;tmReset();tmSave();tmForm()});
+$('tmGo').addEventListener('click',tmToggle);$('tmRst').addEventListener('click',tmReset);
+$('tmShow').addEventListener('change',e=>{TM.show=+e.target.value;tmSave()});$('tmLab').addEventListener('input',e=>{TM.lab=e.target.value;tmSave()});
+$('tmStage').addEventListener('click',()=>{TM.stage=TM.stage?0:1;tmSave();tmForm()});$('tmHide').addEventListener('click',()=>{TM.hide=TM.hide?0:1;tmSave();tmForm()});
+function msToggle(){if(!msg.on&&!String(TM.msg||'').trim()){toast('Tulis pesannya dulu di tab PESAN',2000);chPanel('ms');$('msT').focus();return}msg.on=!msg.on;tmUI()}
+$('msGo').addEventListener('click',msToggle);
+$('msT').addEventListener('input',e=>{TM.msg=e.target.value;tmSave()});
+for(const [id,k,num] of[['msSty','msSty',1],['msPos','msPos',0],['msCol','msCol',0],['msBg','msBg',0],['msSpd','msSpd',1]])$(id).addEventListener('input',e=>{TM[k]=num?+e.target.value:e.target.value;tmSave()});
+function stSend(t){t=String(t||'').trim();msg.stage=t;msg.stT=performance.now();if(t)toast('Terkirim ke stage: '+t,1500);tmUI()}
+$('stGo').addEventListener('click',()=>stSend($('stT').value));$('stT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();stSend(e.target.value)}});
+$('stX').addEventListener('click',()=>{$('stT').value='';stSend('')});
+$('stPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('stT').value=b.textContent;stSend(b.textContent)}});
+$('chAuto').addEventListener('click',()=>{chAutoOn=!chAutoOn;chAutoT=performance.now();if(chAutoOn&&!ch.live)toast('AUTO aktif. Tayangkan satu slide untuk mulai.',2500);tmUI()});
+$('chAutoS').addEventListener('change',e=>{TM.autoS=+e.target.value;tmSave()});$('chAutoL').addEventListener('click',()=>{TM.autoL=TM.autoL?0:1;tmSave();tmForm()});
+function chPanel(p){TM.tab=p;tmSave();document.querySelectorAll('#chPT [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));document.querySelectorAll('.chP').forEach(d=>d.classList.toggle('on',d.dataset.p===p))}
+$('chPT').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)chPanel(b.dataset.p)});
+chPanel(['bg','ov','tx','tm','ms'].includes(TM.tab)?TM.tab:'bg');tmForm();
+/* stage display: timer and the message for the speaker */
+function stageExtra(g,x0,y0,dw,dh,mini){const u=dh/100,fam='"Barlow Semi Condensed",Arial,sans-serif';g.save();g.translate(x0,y0);g.beginPath();g.rect(0,0,dw,dh);g.clip();
+  if(TM.stage&&tmLive()){const v=tmVal();g.font=`700 ${7*u}px ${fam}`;g.textAlign='center';g.textBaseline='top';g.fillStyle=tmCol(v);g.fillText(tmFmt(v),dw/2,2*u)}
+  if(msg.stage){const age=(performance.now()-msg.stT)/1000,blink=age<6&&Math.floor(age*2.5)%2===0;g.fillStyle=blink?'#ffd400':'#ff3346';g.fillRect(0,dh-13*u,dw,13*u);
+    let f=8*u;g.font=`700 ${f}px ${fam}`;while(g.measureText(msg.stage).width>dw*.94&&f>6){f*=.92;g.font=`700 ${f}px ${fam}`}g.fillStyle=blink?'#000':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(msg.stage,dw/2,dh-6.5*u)}
+  g.restore()}
 
 /* ---- church library strip: media and cameras, assigned by button or by drag & drop ---- */
 function clipByName(n){return n?CLIPS.findIndex(c=>c.type!=='gen'&&c.name===n):-1}
