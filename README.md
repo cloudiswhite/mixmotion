@@ -29,6 +29,17 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 - Kalau dibuka langsung di HP, muncul pemberitahuan bahwa MixMotion khusus desktop/laptop, beserta petunjuk memakai REMOTE.
 - Saat dibuka, kedua deck berisi klip **Hitam**, jadi output gelap sampai kamu memilih klip.
 - **Dukungan 4K:** resolusi Auto mengikuti layar sampai 4K (3840×2160), atau pilih 4K/1440p/1080p/720p/540p. Bila FPS turun, kualitas render deck turun dulu, lalu resolusi auto turun bertahap. Span multi-display bisa sampai ±8 MP. Tekstur teks/logo 3D otomatis jadi 2048 px di resolusi tinggi.
+- **Mode Gereja (tab GEREJA di kiri atas):** tampilan operator ala ProPresenter.
+  - Kiri: **Ibadah** (susunan lagu/teks untuk satu ibadah, bisa diurutkan ↑↓) dan **Lagu & teks** (pencarian, + BARU, IMPOR file .txt).
+  - Tengah: semua slide lagu terpilih. Klik slide untuk menayangkannya; label bagian berwarna (Bait biru, Reff merah, Bridge ungu, Intro abu-abu).
+  - Kanan: monitor program, slide BERIKUTNYA, tombol HAPUS SEMUA (F1), HAPUS TEKS (F2), HAPUS LATAR (F3), LOGO (F4), pilihan latar (generator atau media Library, dengan crossfade), gaya teks (huruf, posisi tengah/bawah/atas/lower third, warna, ukuran, bayangan, garis, kotak, kapital, durasi fade) dan **Teks cepat** untuk ayat atau pengumuman beserta referensinya.
+  - Latar: + MEDIA (impor video/gambar langsung dari tab Gereja), CAM, atau pilih media Library dan generator; klik kanan media untuk loop, mute dan crop.
+  - Overlay di tab Gereja: partikel, asap, api, percikan, salju, hujan, overlay custom (CUSTOM), sinematik (SINEMA) dan intensitas.
+  - Animasi lirik: Fade, Naik, Zoom, Geser, Sapuan, Blur, dengan durasi 0,25–1,2 s, plus gerak saat tampil: Melayang, Denyut beat, Bernapas.
+  - Keyboard: Spasi / → / ↓ / PageDown = slide berikutnya (di akhir lagu lanjut ke item ibadah berikutnya), ← / ↑ / PageUp = sebelumnya, Home = slide pertama.
+  - Format lirik: baris kosong memisahkan slide, [Bait 1], [Reff], [Bridge] memberi label. Bisa juga dipecah otomatis tiap 1–4 baris. Lagu, susunan ibadah dan gaya teks tersimpan di browser.
+  - Teks tampil di master dan di program yang OVERLAY-nya menyala, jadi bisa ada program bersih tanpa teks (misalnya untuk livestream).
+  - **Stage display:** di DISPLAY pilih sumber "Stage display (gereja)" untuk layar pemusik/pembicara: slide sekarang, slide berikutnya dan jam.
 - **Render adaptif (bawaan aktif):** bila GPU tidak kuat, resolusi render turun bertahap (85% → 50%) supaya gerakan tetap mulus di master, program dan semua output, lalu naik lagi saat GPU longgar. Label FPS menampilkan waktu GPU per frame ("GPU 12.3 ms") dan persentase render. Bisa dimatikan di bantuan (H) → RENDER: Tetap (tajam). Versi app terlihat di sana dan di tooltip label FPS. Rekaman (REC) mengambil tepat satu frame per render, dan nama filenya memuat versi app.
 - **Skala tampilan:** UI otomatis membesar di layar 1440p (125%) dan 4K (200%), atau atur manual di panel bantuan (H).
 - **Siap dipakai live:** label LIVE/PREVIEW di tiap deck menunjukkan deck mana yang sedang tampil di program; BLACKOUT darurat ada di samping AUTO; layar tidak tidur selama aplikasi dipakai (Wake Lock); browser meminta konfirmasi sebelum tab ditutup saat ada output, rekaman atau media terbuka.
