@@ -277,7 +277,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 <section id="rack">
   <div class="pan fx"><div class="ph2"><h2>Efek master</h2><div class="sp"></div><button id="reset" title="Kembalikan semua efek">RESET</button></div>
     <div class="body"><div class="fds" id="fxf"></div>
-    <div class="btns"><button data-t="mir" data-midi id="t-mir">CERMIN</button><button data-t="inv" data-midi id="t-inv">INVERT</button><button id="strobe" data-midi class="red" title="Tahan (S)">STROBO</button></div></div></div>
+    <div class="btns"><button data-t="mir" data-midi id="t-mir">CERMIN</button><button data-t="inv" data-midi id="t-inv">INVERT</button><button id="strobe" data-midi class="red" title="Tahan = sesaat, ketuk = nyala terus, ketuk lagi = mati (S)">STROBO</button></div></div></div>
   <div class="pan"><div class="ph2"><h2>Beat FX</h2></div>
     <div class="body"><div class="btns">
       <button data-t="bZoom" data-midi id="t-bZoom" title="Denyut mengikuti beat di semua visual. Matikan agar visual tidak berdenyut (Shift+1)">DENYUT</button><button data-t="bFlash" data-midi id="t-bFlash">KILAT</button><button data-t="bHue" data-midi id="t-bHue">WARNA</button>
@@ -314,7 +314,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
     <dt>V</dt><dd>Ganti jenis transisi</dd><dt>Shift+V</dt><dd>Ganti durasi transisi</dd>
     <dt>Spasi</dt><dd>Tap tempo</dd><dt>[ / ]</dt><dd>BPM −1 / +1 (Shift = 0.1)</dd>
     <dt>\</dt><dd>SYNC, ketukan berikut jadi 1</dd><dt>L</dt><dd>Lock BPM</dd>
-    <dt>S (tahan)</dt><dd>Strobo</dd><dt>K</dt><dd>Blackout semua display</dd>
+    <dt>S</dt><dd>Strobo: tahan sesaat, ketuk = terus</dd><dt>K</dt><dd>Blackout semua display</dd>
     <dt>M / N</dt><dd>Cermin / invert</dd><dt>↑ ↓</dt><dd>Kecerahan master</dd>
     <dt>0</dt><dd>Reset efek</dd><dt>G / Shift+G</dt><dd>Tampilkan teks / logo</dd>
     <dt>Shift+C</dt><dd>Efek sinematik tampil / sembunyi</dd><dt>Shift+M</dt><dd>Multiview di monitor tengah</dd><dt>Shift+L</dt><dd>Impor media ke Library</dd><dt>Shift+P</dt><dd>Panel program output</dd>
@@ -760,7 +760,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-3';
+const MM_VER='2026.12.20-4';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1050,7 +1050,8 @@ function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
 /* draws deck d with the current framebuffer and viewport */
 function drawDeck(d){drawSrc(CLIPS[S.clip[d]],dTime[d],S.sp[d],S.hu[d],S.re[d])}
 /* draws program p into the canvas at vw×vh; with master effects it goes through the composite shader */
-function renderProg(p,vw,vh){
+function renderProg(p,vw,vh){renderProg0(p,vw,vh);if(stOn&&!p.fx){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,vw,vh);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST)}}
+function renderProg0(p,vw,vh){
   if((S.cnOn&&p.cn)||(p.ov&&finV)){renderProgCine(p,vw,vh);return}
   if(p.fx&&lastVals){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p.fbo);p.fbo=mkFbo(DW,DH)}
     if(p.ff!==fr){p.ff=fr;gl.bindFramebuffer(gl.FRAMEBUFFER,p.fbo.f);gl.viewport(0,0,DW,DH);drawSrc(p.src,p.t,p.sp,p.hu,p.re)}
@@ -1073,7 +1074,7 @@ function renderProgCine(p,vw,vh){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p
   for(const k in v)U1(f,k,v[k]);gl.drawArrays(gl.TRIANGLES,0,3)}
 /* The control window can be covered by a fullscreen output window; the browser then pauses its animation frames.
    Every open output window therefore also drives the same tick, which renders at most once per ~6 ms. */
-let lastTick=-1,finV=null;const OVK=['oP','oS','oF','oK','oN','oR','cA','cMode','cFit','cSc','cX','cY','cRot','cAsp','cKey','cHue','tA','tSize','tDepth','tCol','yaw','pitch','roll','ty','gli'];
+let lastTick=-1,finV=null,stOn=0;const OVK=['oP','oS','oF','oK','oN','oR','cA','cMode','cFit','cSc','cX','cY','cRot','cAsp','cKey','cHue','tA','tSize','tDepth','tCol','yaw','pitch','roll','ty','gli'];
 let mainT=-1;
 function tick(pop){const now=performance.now();if(pop&&now-mainT<50)return;if(now-lastTick<(pop?8:2))return;lastTick=now;frame(now)}
 let pace=1,rafN=0,rafT0=0,rafC=0,rrNow=60,fpsNow=60,paceTry=0;
@@ -1105,7 +1106,7 @@ function frame0(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.
   for(const d of[0,1])if(vis[d]){gl.bindFramebuffer(gl.FRAMEBUFFER,deckF[d].f);gl.viewport(0,0,DW,DH);drawDeck(d)}
   const nx=fbF[cur],pv=fbF[1-cur],pr=compPr;gl.bindFramebuffer(gl.FRAMEBUFFER,nx.f);gl.viewport(0,0,W,H);gl.useProgram(pr.p);
   bindT(pr,'A',0,deckF[0].t);bindT(pr,'B',1,deckF[1].t);bindT(pr,'P',2,pv.t);bindT(pr,'T',3,txtTex);gl.uniform2f(pr.u.res,W,H);
-  const st=strobe?((fpsNow>45?fr>>1:fr)&1):0,tA=S.tOn?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
+  const st=stOn=strobe?((fpsNow>45?fr>>1:fr)&1):0,tA=S.tOn?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
   const vals={x:S.x,mode:+S.mode,tt:+S.tt,kal:S.bKal&&kalStep?kalStep:+S.kal,mir:S.mir,ang:(rotA+=dt*S.rot*1.5),zoom:S.zoom*(1+(S.bZoom?beatEnv*.09:0)),warp:S.warp,
     rgb:S.rgb+(S.bZoom?beatEnv*S.rgb*.5:0),pix:S.pix,fb:S.fb,hue:S.hue+hueJ,sat:S.sat,inv:S.inv,flash:Math.max(st,flashEnv*.85),master:S.black?0:S.master,gA:S.lv[0],gB:S.lv[1],tA:0,time:t};
   for(const k in vals)U1(pr,k,vals[k]);lastVals=vals;
@@ -1172,7 +1173,9 @@ document.addEventListener('input',e=>{const el=e.target,k=el.dataset?.k;if(!k)re
   if(k==='x'){trans=null;linkState()}if(k==='text')drawText()});
 document.addEventListener('click',e=>{if(document.body.classList.contains('learn'))return;const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;S[k]=S[k]?0:1;b.setAttribute('aria-pressed',!!S[k]);if(k==='tOn'||k==='lOn')drawText();if(k==='bKal'&&!S[k])kalStep=0});
 const sOn=()=>{strobe=true;$('strobe').setAttribute('aria-pressed','true')},sOff=()=>{strobe=false;$('strobe').setAttribute('aria-pressed','false')};
-$('strobe').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('learn'))sOn()});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('strobe').addEventListener(ev,sOff));
+/* strobe: hold = momentary, quick tap = latch on, tap again = off */
+let sHeld=false,sWas=false,sT0=0;const sDown=()=>{if(sHeld)return;sHeld=true;sWas=strobe;sT0=performance.now();sOn()},sUp=()=>{if(!sHeld)return;sHeld=false;if(sWas||performance.now()-sT0>250)sOff()};
+$('strobe').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('learn'))sDown()});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('strobe').addEventListener(ev,sUp));
 $('reset').addEventListener('click',()=>{for(const k of['kal','mir','rot','zoom','warp','rgb','pix','fb','hue','sat','inv','master','black'])S[k]=DEF[k];hueJ=0;rotA=0;kalStep=0;syncUI()});
 $('resSel').addEventListener('change',e=>{S.res=e.target.value;setRes()});
 $('qSel').addEventListener('change',e=>{S.q=e.target.value;scale=S.q==='auto'?1:+S.q;good=0;setRes()});
@@ -1532,7 +1535,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e
   else if((c==='Enter'&&!e.target.matches('button'))||c==='KeyA'){e.preventDefault();startTrans()}
   else if(c==='KeyB')cycleSel('mode',sh?-1:1);
   else if(c==='KeyV')cycleSel(sh?'tb':'tt',1);
-  else if(c==='KeyS'){if(!e.repeat)sOn()}
+  else if(c==='KeyS'){if(!e.repeat)sDown()}
   else if(c==='KeyK')tgl('black');
   else if(sh&&c==='KeyM')setMv(!mvOn);
   else if(c==='KeyM')tgl('mir');
@@ -1550,7 +1553,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e
   else if(c==='Comma')stepClip(sh?1:0,-1);
   else if(c==='Period')stepClip(sh?1:0,1);
   else if(c==='Escape'){document.querySelectorAll('.modal:not(#mob)').forEach(m=>m.classList.remove('show'));if(medC)closeMed();if(document.body.classList.contains('learn'))toggleLearn()}});
-addEventListener('keyup',e=>{if(e.code==='KeyS')sOff()});
+addEventListener('keyup',e=>{if(e.code==='KeyS')sUp()});
 
 /* ---------- MIDI learn ---------- */
 let maps={},learnEl=null,midiOk=false;try{maps=JSON.parse(localStorage.getItem('mixdeck-vj-midi')||'{}')}catch(_){}
