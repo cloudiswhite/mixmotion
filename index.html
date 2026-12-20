@@ -813,7 +813,7 @@ for(const d of[0,1]){const dk=$('deck'+d);
   dk.addEventListener('dragover',e=>{e.preventDefault();dk.classList.add('drop')});dk.addEventListener('dragleave',()=>dk.classList.remove('drop'));
   dk.addEventListener('drop',e=>{e.preventDefault();dk.classList.remove('drop');const li=e.dataTransfer.getData('text/x-mm-clip');if(li!==''&&!e.dataTransfer.files.length){toDeck(CLIPS[+li],d);return}
     [...e.dataTransfer.files].forEach((f,k)=>addMedia(f,k===0?d:-1))})}
-function removeClip(i){const c=CLIPS[i];if(!c||c.type==='gen')return;if(c.el){c.el.pause?.();if(c.cam)c.el.srcObject?.getTracks().forEach(t=>t.stop())}CLIPS.splice(i,1);
+function removeClip(i){const c=CLIPS[i];if(!c||c.type==='gen')return;if(c.el){c.el.pause?.();if(c.el.tagName==='VIDEO')c.el.remove();if(c.cam)c.el.srcObject?.getTracks().forEach(t=>t.stop())}CLIPS.splice(i,1);
   if(c.pcam)camDrop(c.pcam);if(c.lbT)gl.deleteTexture(c.lbT);
   if(c.tex)gl.deleteTexture(c.tex);if(c.url)URL.revokeObjectURL(c.url);if(libSel===c)libSel=null;if(medC===c)closeMed();
   if(PROGS.some(p=>p.src===c)){PROGS.forEach(p=>{if(p.src===c)p.src=CLIPS[0]});saveProgs();renderProgs()}
@@ -821,13 +821,13 @@ function removeClip(i){const c=CLIPS[i];if(!c||c.type==='gen')return;if(c.el){c.
 $('mf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';fs.forEach(f=>addMedia(f,-1))});
 function addMedia(f,deck){const url=URL.createObjectURL(f),name=f.name.replace(/\.[^.]+$/,'');
   if(f.type.startsWith('image/')){const img=new Image();img.onload=()=>push({type:'image',name,url,el:img,w:img.naturalWidth,h:img.naturalHeight,crop:[0,0,1,1],sw:`url('${url}') center/cover`},deck);img.onerror=()=>toast('Gambar tidak bisa dibuka: '+f.name);img.src=url}
-  else if(f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src=url;
+  else if(f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name)){const v=mkVid();v.muted=true;v.loop=true;v.playsInline=true;v.src=url;
    v.addEventListener('loadeddata',()=>{const c={type:'video',name,url,el:v,w:v.videoWidth,h:v.videoHeight,crop:[0,0,1,1],sw:'#222'};
      const th=()=>{try{const k=document.createElement('canvas');k.width=192;k.height=108;k.getContext('2d').drawImage(v,0,0,192,108);c.sw=`url('${k.toDataURL('image/jpeg',.7)}') center/cover`}catch(_){}};th();
      push(c,deck);
      /* the first frame is often black: take the thumbnail a little later in the clip */
      if(v.duration>.6){v.addEventListener('seeked',()=>{th();v.currentTime=0;renderLib()},{once:true});v.currentTime=Math.min(1.5,v.duration*.25)}},{once:true});
-   v.onerror=()=>toast('Video tidak bisa diputar browser ini: '+f.name+'. Gunakan MP4 (H.264) atau WebM.')}
+   v.onerror=()=>{v.remove();toast('Video tidak bisa diputar browser ini: '+f.name+'. Gunakan MP4 (H.264) atau WebM. Video HEVC/.MOV dari iPhone perlu dikonversi dulu.',7000)}}
   else toast('Format tidak didukung: '+f.name)}
 function push(c,deck){CLIPS.push(c);renderClips();remoteSync(1);c.dk=[0,0];if(deck>=0)c.dk[deck]=1;renderClips();toast('Masuk library: '+c.name+(deck>=0?' → list deck '+'AB'[deck]:''))}
 async function addCam(d){try{const used=new Set(CLIPS.filter(c=>c.devId).map(c=>c.devId));
@@ -835,7 +835,7 @@ async function addCam(d){try{const used=new Set(CLIPS.filter(c=>c.devId).map(c=>
   if(ds.length&&!dev){toast('Semua kamera di komputer ini sudah ada di library. Untuk kamera tambahan pakai CAM HP.',4000);return}
   const st=await navigator.mediaDevices.getUserMedia({video:{...(dev?{deviceId:{exact:dev.deviceId}}:{}),width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});
   const tr=st.getVideoTracks()[0],id=tr.getSettings?.().deviceId||'';if(id&&used.has(id)){st.getTracks().forEach(t=>t.stop());toast('Kamera ini sudah ada di library.',3000);return}
-  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=st;await v.play();const n=CLIPS.filter(c=>c.cam&&!c.pcam).length+1;
+  const v=mkVid();v.muted=true;v.playsInline=true;v.srcObject=st;await v.play();const n=CLIPS.filter(c=>c.cam&&!c.pcam).length+1;
   push({type:'video',cam:1,devId:id,mir:1,name:(tr.label||'Kamera').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i,'').slice(0,20)||'Kamera '+n,el:v,w:v.videoWidth,h:v.videoHeight,crop:[0,0,1,1],sw:'linear-gradient(135deg,#2a2f37,#111)'},d);camThumb(CLIPS[CLIPS.length-1])}catch(e){toast('Kamera '+BLOCK,6000)}}
 function camThumb(c){setTimeout(()=>{try{if(!c.el.videoWidth)return;const k=document.createElement('canvas');k.width=192;k.height=108;k.getContext('2d').drawImage(c.el,0,0,192,108);c.sw=`url('${k.toDataURL('image/jpeg',.7)}') center/cover`;renderLib()}catch(_){}},1500)}
 
@@ -920,11 +920,20 @@ function U1(pr,n,v){const l=pr.u[n];if(l)gl.uniform1f(l,v)}
 function bindT(pr,n,unit,t){const l=pr.u[n];if(!l)return;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(l,unit)}
 /* texture upload that keeps the storage when the size is unchanged (much cheaper per frame than texImage2D) */
 function upTex(c,el,w,h){if(c.tw===w&&c.th===h&&w>0)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,el);else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);c.tw=w;c.th=h}}
+/* Video elements live in a tiny, almost transparent box inside the page. Chrome decodes and schedules frames for
+   videos that are in the page at full rate; detached videos can be throttled, which made some overlays stutter or stop. */
+function mkVid(){let h=document.getElementById('vhost');if(!h){h=document.createElement('div');h.id='vhost';h.setAttribute('aria-hidden','true');
+    h.style.cssText='position:fixed;left:0;bottom:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(h)}
+  const v=document.createElement('video');v.style.cssText='width:4px;height:4px;display:block';v.disablePictureInPicture=true;h.appendChild(v);return v}
+/* a playing video whose time stops moving for ~1.5 s is restarted (decoder stall) */
+const vStall=new Map();setInterval(()=>{const act=new Set([CLIPS[S.clip[0]],CLIPS[S.clip[1]],...PROGS.map(p=>p.src)]);if(S.cOn&&COVS[covSel])act.add(COVS[covSel]);
+  for(const c of act){if(c?.type!=='video'||c.cam)continue;const v=c.el;if(v.paused||v.ended||c.hold){vStall.delete(v);continue}
+    const st=vStall.get(v)||{t:-1,n:0};if(v.currentTime===st.t){if(++st.n>=3){st.n=0;const t=v.currentTime;v.pause();if(v.duration&&t>=v.duration-.1)v.currentTime=0;v.play().catch(()=>{})}}else{st.t=v.currentTime;st.n=0}vStall.set(v,st)}},500);
 /* true once per newly decoded video frame (requestVideoFrameCallback), so a 30 fps camera is uploaded 30× a second, not every render */
 function newFrame(c,v){if(v.requestVideoFrameCallback){if(c.vfv!==v){c.vfv=v;c.nf=1;const cb=()=>{if(c.vfv!==v)return;c.nf=1;c.nfT=performance.now();v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb)}
     if(c.nf||c.uf==null){c.nf=0;return true}
     /* safety: a seek while paused, or a browser that stops calling back for a hidden video */
-    return v.currentTime!==c.lt&&(v.paused||performance.now()-(c.nfT||0)>250)}
+    return v.currentTime!==c.lt&&(v.paused||performance.now()-(c.nfT||0)>90)}
   return c.cam?c.uf!==fr:v.currentTime!==c.lt}
 /* ---------- Digital stabilizer ----------
    Each new video frame is shrunk to 128 px wide and matched against the previous one (two-level block matching):
@@ -1100,7 +1109,7 @@ $('helpB').addEventListener('click',()=>$('help').classList.add('show'));$('help
 const COVS=[],cTex=mkTex(gl.CLAMP_TO_EDGE);let covSel=-1,covUp=null;
 function covUpload(c){const e=c.el;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cTex);
   if(c.type==='video'){if(e.readyState<2)return;const r=Math.max(.1,Math.min(4,S.cSpd||.1));if(Math.abs(e.playbackRate-r)>.01)e.playbackRate=r;if(S.cSpd<.05){if(!e.paused)e.pause()}else if(e.paused)e.play().catch(()=>{});
-    if(covUp===c&&!newFrame(c,e))return;c.lt=e.currentTime;c.w=e.videoWidth||c.w;c.h=e.videoHeight||c.h}
+    if(covUp===c&&!newFrame(c,e))return;c.lt=e.currentTime;c.uf=fr;c.w=e.videoWidth||c.w;c.h=e.videoHeight||c.h}
   else if(covUp===c)return;
   const cw=c.type==='video'?e.videoWidth:e.naturalWidth,ch=c.type==='video'?e.videoHeight:e.naturalHeight;if(covUp!==c)covT.tw=0;upTex(covT,e,cw,ch);covUp=c}
 const covT={};
@@ -1109,13 +1118,13 @@ function renderCov(){$('clib').innerHTML=COVS.length?COVS.map((c,i)=>`<button cl
 function pickCov(i){covSel=i;covUp=null;COVS.forEach((c,j)=>{if(c.type==='video'){if(j===i)c.el.play().catch(()=>{});else c.el.pause()}});if(i>=0&&!S.cOn){S.cOn=1;$('t-cOn').setAttribute('aria-pressed','true')}renderCov()}
 $('cf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';fs.forEach(f=>{const url=URL.createObjectURL(f),name=f.name.replace(/\.[^.]+$/,'').slice(0,40);
   if(f.type.startsWith('image/')){const im=new Image();im.onload=()=>{COVS.push({type:'image',name,el:im,w:im.naturalWidth,h:im.naturalHeight,sw:`url('${url}') center/contain no-repeat #111`});pickCov(COVS.length-1)};im.onerror=()=>toast('Gambar tidak bisa dibuka: '+f.name);im.src=url}
-  else if(f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src=url;
+  else if(f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v)$/i.test(f.name)){const v=mkVid();v.muted=true;v.loop=true;v.playsInline=true;v.src=url;
     v.addEventListener('loadeddata',()=>{const c={type:'video',name,el:v,w:v.videoWidth,h:v.videoHeight,sw:'#222',lt:-1};
       try{const k=document.createElement('canvas');k.width=160;k.height=90;k.getContext('2d').drawImage(v,0,0,160,90);c.sw=`url('${k.toDataURL('image/jpeg',.7)}') center/cover`}catch(_){}
-      COVS.push(c);pickCov(COVS.length-1)},{once:true});v.onerror=()=>toast('Video tidak bisa diputar: '+f.name)}
+      COVS.push(c);pickCov(COVS.length-1)},{once:true});v.onerror=()=>{v.remove();toast('Video tidak bisa diputar browser ini: '+f.name+'. Gunakan MP4 (H.264) atau WebM. Video HEVC/.MOV dari iPhone perlu dikonversi dulu.',7000)}}
   else toast('Format tidak didukung: '+f.name)})});
 $('clib').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(b)pickCov(+b.dataset.ci)});
-$('clib').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-ci]');if(!b)return;e.preventDefault();const i=+b.dataset.ci,c=COVS[i];c.el.pause?.();URL.revokeObjectURL(c.el.src);COVS.splice(i,1);
+$('clib').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-ci]');if(!b)return;e.preventDefault();const i=+b.dataset.ci,c=COVS[i];c.el.pause?.();if(c.el.tagName==='VIDEO')c.el.remove();URL.revokeObjectURL(c.el.src);COVS.splice(i,1);
   covSel=covSel===i?(COVS.length?0:-1):covSel>i?covSel-1:covSel;covUp=null;renderCov()});
 $('covB').addEventListener('click',()=>{renderCov();$('cov').classList.add('show')});$('cX').addEventListener('click',()=>$('cov').classList.remove('show'));
 $('cff').innerHTML=fd('cOp','Opacity',0,1,.01,'f-cOp')+fd('cSc','Ukuran',.05,3,.01,'f-cSc')+fd('cX','Posisi X',-1,1,.005,'f-cX')+fd('cY','Posisi Y',-1,1,.005,'f-cY')
@@ -1547,7 +1556,7 @@ function remSend(m){for(const c of rconns)try{if(c.open)c.send(m)}catch(_){}}
 /* ---------- Phone cameras: each phone that opens #cam-<id> becomes its own live camera in the library ---------- */
 const camId=m=>String(m&&m.cam||'').replace(/[^a-z0-9]/g,'').slice(0,12);
 const camsOn=()=>CLIPS.filter(c=>c.pcam&&!c.off).length;
-function camClip(id,name){let c=CLIPS.find(x=>x.pcam===id);if(c)return c;const v=document.createElement('video');v.muted=true;v.playsInline=true;v.autoplay=true;
+function camClip(id,name){let c=CLIPS.find(x=>x.pcam===id);if(c)return c;const v=mkVid();v.muted=true;v.playsInline=true;v.autoplay=true;
   const n=CLIPS.filter(x=>x.pcam).length+1;c={type:'video',cam:1,pcam:id,mir:0,off:1,f:{...F0,stb:.6},name:String(name||'').trim().slice(0,24)||'Kamera HP '+n,el:v,w:1280,h:720,crop:[0,0,1,1],sw:'linear-gradient(135deg,#3a1d22,#111)'};push(c,-1);return c}
 function camConn(k){const id=camId(k.metadata);if(!id){k.close();return}const P=PCAM[id]||(PCAM[id]={});
   k.on('open',()=>{if(P.conn&&P.conn!==k)try{P.conn.close()}catch(_){}P.conn=k;P.ts=-1;camList()});
