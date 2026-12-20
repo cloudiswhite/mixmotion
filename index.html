@@ -815,7 +815,7 @@ for(const d of[0,1]){const dk=$('deck'+d);
   dk.addEventListener('drop',e=>{e.preventDefault();dk.classList.remove('drop');const li=e.dataTransfer.getData('text/x-mm-clip');if(li!==''&&!e.dataTransfer.files.length){toDeck(CLIPS[+li],d);return}
     [...e.dataTransfer.files].forEach((f,k)=>addMedia(f,k===0?d:-1))})}
 function removeClip(i){const c=CLIPS[i];if(!c||c.type==='gen')return;if(c.el){c.el.pause?.();if(c.el.tagName==='VIDEO')c.el.remove();if(c.cam)c.el.srcObject?.getTracks().forEach(t=>t.stop())}CLIPS.splice(i,1);
-  if(c.pcam)camDrop(c.pcam);if(c.lbT)gl.deleteTexture(c.lbT);
+  if(c.pcam)camDrop(c.pcam);if(c.sbReady){c.sbReady.close();c.sbReady=null}if(c.lbT)gl.deleteTexture(c.lbT);
   if(c.tex)gl.deleteTexture(c.tex);if(c.url)URL.revokeObjectURL(c.url);if(libSel===c)libSel=null;if(medC===c)closeMed();
   if(PROGS.some(p=>p.src===c)){PROGS.forEach(p=>{if(p.src===c)p.src=CLIPS[0]});saveProgs();renderProgs()}
   S.clip=S.clip.map(v=>v===i?0:v>i?v-1:v);for(const d of[0,1])if(pend[d]!=null)pend[d]=pend[d]===i?null:pend[d]>i?pend[d]-1:pend[d];renderClips();remoteSync(1);toast('Klip dihapus: '+c.name)}
@@ -950,31 +950,52 @@ function sbMatch(P,C,w,h,x0,y0,x1,y1,cx,cy,r,st){let best=1e30,bx=cx,by=cy;const
     s=n?s/n:1e30;sad[(dy+r)*n2+dx+r]=s;if(s<best){best=s;bx=ox;by=oy}}
   const g=(x,y)=>{const i=x-cx+r,j=y-cy+r;return i<0||j<0||i>=n2||j>=n2?best:sad[j*n2+i]},q=(a,b,c)=>{const d=a-2*b+c;return d>1e-6?Math.max(-.5,Math.min(.5,(a-c)/(2*d))):0};
   return[bx+q(g(bx-1,by),best,g(bx+1,by)),by+q(g(bx,by-1),best,g(bx,by+1)),best]}
-function stabStep(c,v){const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const w=SBW,h=Math.max(16,Math.round(w*vh/vw/2)*2);
-  const s=c.sb||(c.sb={dx:0,dy:0,da:0,C:[0,0,0],S1:[0,0,0],S2:[0,0,0]});if(!s.k||s.w!==w||s.h!==h){s.k=document.createElement('canvas');s.k.width=w;s.k.height=h;s.x=s.k.getContext('2d',{willReadFrequently:true});s.w=w;s.h=h;s.g=null}
-  s.x.drawImage(v,0,0,w,h);const d=s.x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);let mu=0;for(let i=0,j=0;i<g.length;i++,j+=4){g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;mu+=g[i]}
-  const P=s.g;s.g=g;if(!P)return;mu/=g.length;let vr=0;for(let i=0;i<g.length;i+=7)vr+=(g[i]-mu)**2;vr/=g.length/7;
+/* gray image (Float32) and its variance from RGBA pixels */
+function sbGray(d,n){const g=new Float32Array(n);let mu=0;for(let i=0,j=0;i<n;i++,j+=4){g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;mu+=g[i]}
+  mu/=n;let vr=0;for(let i=0;i<n;i+=7)vr+=(g[i]-mu)**2;return[g,vr/(n/7)]}
+/* motion between two gray frames: [dx, dy (fractions of the frame), roll (rad), cut] */
+function sbEst(P,g,w,h,vr){
   /* coarse: half size, whole picture, ±8 px (≈10% of the width per frame) */
   const w2=w>>1,h2=h>>1,P2=sbDown(P,w,h),C2=sbDown(g,w,h),m2=9,[ax,ay,e2]=sbMatch(P2,C2,w2,h2,m2,m2,w2-m2,h2-m2,0,0,8,2);
   const cx=Math.round(ax*2),cy=Math.round(ay*2),m=Math.min(22,Math.abs(cx)+5),mY=Math.min(22,Math.abs(cy)+5);
-  /* fine: full size, every pixel, ±2 px around the coarse result */
-  const [tx,ty,e1]=sbMatch(P,g,w,h,m,mY,w-m,h-mY,cx,cy,2,1),rx=Math.round(tx),ry=Math.round(ty);
+  /* fine: full size, ±2 px around the coarse result */
+  const [tx,ty]=sbMatch(P,g,w,h,m,mY,w-m,h-mY,cx,cy,2,1),rx=Math.round(tx),ry=Math.round(ty);
   /* roll: four quadrants, least squares fit of d_i - t = a * perp(p_i) */
   const mx=w>>1,my=h>>1,Q=[[m,mY,mx-2,my-2],[mx+2,mY,w-m,my-2],[m,my+2,mx-2,h-mY],[mx+2,my+2,w-m,h-mY]];let num=0,den=0;const res=[];
   for(const [x0,y0,x1,y1] of Q){const r=sbMatch(P,g,w,h,x0,y0,x1,y1,rx,ry,2,2),px=(x0+x1)/2-w/2,py=(y0+y1)/2-h/2;res.push([r[0]-tx,r[1]-ty,px,py]);num+=-py*(r[0]-tx)+px*(r[1]-ty);den+=px*px+py*py}
   let a=den>0?num/den:0;
   /* the quadrants must agree, otherwise the roll is noise (moving people, flashing lights) */
   let err=0;for(const [ex,ey,px,py] of res)err+=(ex+a*py)**2+(ey-a*px)**2;err=Math.sqrt(err/4);if(err>.6)a*=Math.max(0,1-(err-.6)/.6);
-  const f=c.f,st=Math.min(1,f.stb),lim=(1-1/(1+.16*f.stb))*.5,cut=e2>40||vr<25||!isFinite(tx+ty+a);
-  const dd=cut?[0,0,0]:[tx/w,ty/h,Math.max(-.05,Math.min(.05,a))];
-  /* camera path C, smoothed twice (two-pole low-pass: smooth speed, not only smooth position); output = C - S2 */
+  const cut=e2>40||vr<25||!isFinite(tx+ty+a);return cut?[0,0,0,1]:[tx/w,ty/h,Math.max(-.05,Math.min(.05,a)),0]}
+/* smoothing of the camera path and the correction that removes the shake */
+function sbApply(c,dd){const s=c.sb,f=c.f||F0,st=Math.min(1,f.stb||0),lim=(1-1/(1+.16*st))*.5;
   /* camera path C, smoothed twice (two-pole low-pass: smooth speed, not only smooth position); output = C - S2 */
   const q=1-st,k=.22*q*q+.03;for(let i=0;i<3;i++){s.C[i]+=dd[i];s.S1[i]+=(s.C[i]-s.S1[i])*k;s.S2[i]+=(s.S1[i]-s.S2[i])*k}
   /* soft limit to what the zoom can hide; the filter state follows so it never jumps back */
-  const L3=[lim,lim,lim*.6];const out=[0,0,0];
+  const L3=[lim,lim,lim*.6],out=[0,0,0];
   for(let i=0;i<3;i++){const raw=s.C[i]-s.S2[i],lv=L3[i]*Math.tanh(raw/L3[i]),sh=raw-lv;s.S2[i]+=sh;s.S1[i]+=sh;out[i]=lv;
     if(Math.abs(s.C[i])>4){const o=s.C[i];s.C[i]-=o;s.S1[i]-=o;s.S2[i]-=o}}
   s.dx=out[0];s.dy=out[1];s.da=out[2]}
+const sbNew=()=>({busy:0,busyT:0,dx:0,dy:0,da:0,C:[0,0,0],S1:[0,0,0],S2:[0,0,0],key:Math.random().toString(36).slice(2)});
+const sbSize=v=>[SBW,Math.max(16,Math.round(SBW*v.videoHeight/v.videoWidth/2)*2)];
+/* main-thread version (used when a worker cannot be started) */
+function stabStep(c,v){const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const [w,h]=sbSize(v);
+  const s=c.sb||(c.sb=sbNew());if(!s.k||s.w!==w||s.h!==h){s.k=document.createElement('canvas');s.k.width=w;s.k.height=h;s.x=s.k.getContext('2d',{willReadFrequently:true});s.w=w;s.h=h;s.g=null}
+  s.x.drawImage(v,0,0,w,h);const [g,vr]=sbGray(s.x.getImageData(0,0,w,h).data,w*h);const P=s.g;s.g=g;if(!P)return;sbApply(c,sbEst(P,g,w,h,vr))}
+/* Worker version: the motion search runs off the main thread, so video and previews keep their frame rate.
+   The frame that was analysed is kept as an ImageBitmap and uploaded together with its correction, so the two always match. */
+let sbW=null,sbSeq=0;const sbCb=new Map();
+try{const src=[sbGray,sbDown,sbMatch,sbEst].map(f=>f.toString()).join('\n')+`
+const prev=new Map();onmessage=e=>{const {id,key,bmp,w,h}=e.data;let out=[0,0,0,1];try{const k=new OffscreenCanvas(w,h),x=k.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,w,h);bmp.close();
+  const [g,vr]=sbGray(x.getImageData(0,0,w,h).data,w*h),p=prev.get(key);prev.set(key,{g,w,h});if(p&&p.w===w&&p.h===h)out=sbEst(p.g,g,w,h,vr)}catch(_){}postMessage({id,out})};`;
+  sbW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));sbW.onmessage=e=>{const f=sbCb.get(e.data.id);sbCb.delete(e.data.id);f&&f(e.data.out)};sbW.onerror=()=>{sbW=null}}catch(_){sbW=null}
+function stabQueue(c,v){const s=c.sb||(c.sb=sbNew()),now=performance.now();if(s.busy>=3&&now-s.busyT<400)return false;if(now-s.busyT>=400)s.busy=0;
+  const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return false;const [w,h]=sbSize(v);s.busy++;s.busyT=now;
+  /* up to 3 frames in flight; the worker answers in order, so frames are shown in order with their own correction */
+  Promise.all([createImageBitmap(v),createImageBitmap(v,{resizeWidth:w,resizeHeight:h,resizeQuality:'low'})]).then(([full,sm])=>{
+    if(!sbW||!(c.f?.stb>0)){full.close();sm.close();s.busy=Math.max(0,s.busy-1);return}const id=++sbSeq;
+    sbCb.set(id,out=>{s.busy=Math.max(0,s.busy-1);sbApply(c,out);c.sbReady?.close();c.sbReady=full;c.sbRW=vw;c.sbRH=vh});sbW.postMessage({id,key:s.key,bmp:sm,w,h},[sm])})
+   .catch(()=>{s.busy=Math.max(0,s.busy-1)});return true}
 /* filter and frame settings per media / camera (c.f) */
 const F0={flt:0,fI:1,fB:0,fC:1,fS:1,frm:0,fH:0,stb:0,shp:0,lbl:''},FK=['flt','fI','fB','fC','fS','frm','fH','shp'];
 const blankTex=mkTex(gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
@@ -989,7 +1010,9 @@ function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
   if(c.type==='gen'){pr=c.pr;gl.useProgram(pr.p);U1(pr,'t',tm);bindT(pr,'fft',0,fftTex)}
   else{pr=mediaPr;gl.useProgram(pr.p);gl.activeTexture(gl.TEXTURE1);if(!c.tex)c.tex=mkTex(gl.CLAMP_TO_EDGE);gl.bindTexture(gl.TEXTURE_2D,c.tex);
     if(c.type==='video'){const v=c.el;if(v.readyState>=2){if(!c.cam&&c.rf!==fr){c.rf=fr;const rate=Math.max(.1,Math.min(4,sp||.1));if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate}
-      if(newFrame(c,v)){upTex(c,v,v.videoWidth,v.videoHeight);if(c.f?.stb>0)stabStep(c,v);c.lt=v.currentTime;c.uf=fr;c.w=v.videoWidth||c.w;c.h=v.videoHeight||c.h}}}
+      if(c.f?.stb>0&&sbW){if(newFrame(c,v)){stabQueue(c,v);c.lt=v.currentTime;c.uf=fr}
+        if(c.sbReady){upTex(c,c.sbReady,c.sbRW,c.sbRH);c.sbReady.close();c.sbReady=null;c.w=c.sbRW;c.h=c.sbRH}}
+      else if(newFrame(c,v)){if(c.sbReady){c.sbReady.close();c.sbReady=null}upTex(c,v,v.videoWidth,v.videoHeight);if(c.f?.stb>0)stabStep(c,v);c.lt=v.currentTime;c.uf=fr;c.w=v.videoWidth||c.w;c.h=v.videoHeight||c.h}}}
     else if(!c.up){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c.el);c.up=1}
     const cr=c.crop||[0,0,1,1];gl.uniform1i(pr.u.src,1);gl.uniform2f(pr.u.sres,(c.w||16)*cr[2],(c.h||9)*cr[3]);if(pr.u.crop)gl.uniform4f(pr.u.crop,cr[0],cr[1],cr[2],cr[3]);
     const f=c.f||F0,z=c.sb&&f.stb>0?c.sb:null;if(pr.u.stb)gl.uniform4f(pr.u.stb,z?z.dx:0,z?z.dy:0,z?z.da:0,z?1+.16*f.stb:1);U1(pr,'fa',(c.w||16)/(c.h||9));U1(pr,'mir',c.mir??(c.cam?1:0));U1(pr,'t',performance.now()/1000);for(const k of FK)U1(pr,k,f[k]??F0[k]);
