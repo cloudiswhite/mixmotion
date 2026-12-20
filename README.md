@@ -57,7 +57,7 @@ Remote dan kamera HP memakai server sinyal publik PeerJS dan library dari jsDeli
 | [ / ] (Shift = 0.1) | BPM −1 / +1 |
 | \ | SYNC (ketukan berikut = 1) |
 | L | Lock BPM |
-| S (tahan) | Strobo |
+| S | Strobo: tahan = sesaat, ketuk = nyala terus, ketuk lagi = mati (juga berlaku di output program) |
 | K | Blackout |
 | M / N | Cermin / invert |
 | ↑ ↓ | Kecerahan master |
