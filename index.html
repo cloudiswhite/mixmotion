@@ -512,7 +512,7 @@ const GENS=[
   c=hsv(hue+floor(z)*.09,.85,step(.5,fract(z))*(1.2-r*.4));`)},
 ];
 
-const MEDIA_FS=COMMON+`uniform sampler2D src,lbl;uniform vec2 sres,lw;uniform float mir,flt,fI,fB,fC,fS,frm,fH,fa;uniform vec4 crop,stb;
+const MEDIA_FS=COMMON+`uniform sampler2D src,lbl;uniform vec2 sres,lw;uniform float mir,flt,fI,fB,fC,fS,frm,fH,fa,shp;uniform vec4 crop,stb;
 /* stb = (shift x, shift y, angle, zoom) from the digital stabilizer, in full-frame image coordinates */
 vec3 tx(vec2 u){vec2 f=crop.xy+clamp(u,0.,1.)*crop.zw;if(stb.w>1.){vec2 p=f-.5;p.x*=fa;float cs=cos(stb.z),sn=sin(stb.z);p=mat2(cs,sn,-sn,cs)*p/stb.w;p.x/=fa;f=clamp(p+.5+stb.xy,0.,1.);}return texture(src,f).rgb;}
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
@@ -563,7 +563,8 @@ vec3 frame(vec3 c,vec2 q){if(frm<.5)return c;float ra=res.x/res.y,px=2./res.y,k=
   else{float e=length(p)-.9;c=mix(c,vec3(0),smoothstep(0.,px,e));c=mix(c,fc,1.-smoothstep(px*2.,px*4.,abs(e)));c=txt(c,q,vec2(.5-lw.x*.04*k*.5,.012),.04,0.,Wh);}
   return c;}
 void main(){vec2 u=uv-.5;float ra=res.x/res.y,sa=sres.x/sres.y;if(ra>sa)u.y*=sa/ra;else u.x*=ra/sa;u+=.5;u.y=1.-u.y;if(mir>.5)u.x=1.-u.x;
-vec3 c=filt(u,tx(u));float l=lum(c);c=mix(vec3(l),c,fS);c=(c-.5)*fC+.5;c*=1.+fB;c=clamp(c,0.,1.);
+vec3 c=tx(u);if(shp>0.){vec2 e=1./sres;vec3 b=(tx(u+vec2(e.x,0))+tx(u-vec2(e.x,0))+tx(u+vec2(0,e.y))+tx(u-vec2(0,e.y)))*.25;c=clamp(c+(c-b)*shp*1.8,0.,1.);}
+c=filt(u,c);float l=lum(c);c=mix(vec3(l),c,fS);c=(c-.5)*fC+.5;c*=1.+fB;c=clamp(c,0.,1.);
 o=vec4(frame(hrot(c,hue),uv),1);}`;
 const COMP_FS=`#version 300 es
 precision highp float;in vec2 uv;out vec4 o;
@@ -939,36 +940,43 @@ function newFrame(c,v){if(v.requestVideoFrameCallback){if(c.vfv!==v){c.vfv=v;c.n
    Each new video frame is shrunk to 128 px wide and matched against the previous one (two-level block matching):
    the whole picture gives the shake, left/right and top/bottom halves give the roll. The correction keeps only the
    fast part of the motion (exponential smoothing), so slow pans pass through and hand shake is removed. A small zoom hides the edges. */
-const SBW=128;
+const SBW=240;
 function sbDown(g,w,h){const w2=w>>1,h2=h>>1,o=new Float32Array(w2*h2);for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){const i=2*y*w+2*x;o[y*w2+x]=(g[i]+g[i+1]+g[i+w]+g[i+w+1])*.25}return o}
 /* best (dx,dy) so that cur(p+d) ≈ prev(p) inside the box, searched around (cx,cy) within ±r, sub-pixel by parabola fit */
-function sbMatch(P,C,w,h,x0,y0,x1,y1,cx,cy,r,st){let best=1e30,bx=cx,by=cy;const sad=new Map();
-  for(let dy=cy-r;dy<=cy+r;dy++)for(let dx=cx-r;dx<=cx+r;dx++){let s=0,n=0;
-    for(let y=y0;y<y1;y+=st){const yy=y+dy;if(yy<0||yy>=h)continue;const ro=y*w,rc=yy*w;for(let x=x0;x<x1;x+=st){const xx=x+dx;if(xx<0||xx>=w)continue;s+=Math.abs(C[rc+xx]-P[ro+x]);n++}}
-    s=n?s/n:1e30;sad.set(dx+','+dy,s);if(s<best){best=s;bx=dx;by=dy}}
-  const q=(a,b,c)=>{const d=a-2*b+c;return d>1e-6?Math.max(-.5,Math.min(.5,(a-c)/(2*d))):0},g=k=>sad.get(k)??best;
-  return[bx+q(g((bx-1)+','+by),best,g((bx+1)+','+by)),by+q(g(bx+','+(by-1)),best,g(bx+','+(by+1))),best]}
+function sbMatch(P,C,w,h,x0,y0,x1,y1,cx,cy,r,st){let best=1e30,bx=cx,by=cy;const n2=2*r+1,sad=new Float64Array(n2*n2).fill(1e30);
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const ox=cx+dx,oy=cy+dy;let s=0,n=0;
+    const ya=Math.max(y0,-oy),yb=Math.min(y1,h-oy),xa=Math.max(x0,-ox),xb=Math.min(x1,w-ox);
+    for(let y=ya;y<yb;y+=st){const ro=y*w,rc=(y+oy)*w+ox;for(let x=xa;x<xb;x+=st){const q=C[rc+x]-P[ro+x];s+=q<0?-q:q;n++}}
+    s=n?s/n:1e30;sad[(dy+r)*n2+dx+r]=s;if(s<best){best=s;bx=ox;by=oy}}
+  const g=(x,y)=>{const i=x-cx+r,j=y-cy+r;return i<0||j<0||i>=n2||j>=n2?best:sad[j*n2+i]},q=(a,b,c)=>{const d=a-2*b+c;return d>1e-6?Math.max(-.5,Math.min(.5,(a-c)/(2*d))):0};
+  return[bx+q(g(bx-1,by),best,g(bx+1,by)),by+q(g(bx,by-1),best,g(bx,by+1)),best]}
 function stabStep(c,v){const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const w=SBW,h=Math.max(16,Math.round(w*vh/vw/2)*2);
-  const s=c.sb||(c.sb={dx:0,dy:0,da:0});if(!s.k||s.w!==w||s.h!==h){s.k=document.createElement('canvas');s.k.width=w;s.k.height=h;s.x=s.k.getContext('2d',{willReadFrequently:true});s.w=w;s.h=h;s.g=null}
-  s.x.drawImage(v,0,0,w,h);const d=s.x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;
-  const P=s.g;s.g=g;if(!P)return;
-  /* coarse: half size, whole picture, ±7 px (≈11% of the width per frame) */
-  const w2=w>>1,h2=h>>1,P2=sbDown(P,w,h),C2=sbDown(g,w,h),m2=8,[ax,ay,e2]=sbMatch(P2,C2,w2,h2,m2,m2,w2-m2,h2-m2,0,0,7,2);
-  const cx=Math.round(ax*2),cy=Math.round(ay*2),m=Math.min(18,Math.abs(cx)+4),mY=Math.min(18,Math.abs(cy)+4),mx=w>>1,my=h>>1;
-  /* fine: full size, ±2 px around the coarse result, then left/right and top/bottom halves for the roll */
-  const [tx,ty]=sbMatch(P,g,w,h,m,mY,w-m,h-mY,cx,cy,2,2);
-  const L=sbMatch(P,g,w,h,m,mY,mx-4,h-mY,Math.round(tx),Math.round(ty),2,2),Rr=sbMatch(P,g,w,h,mx+4,mY,w-m,h-mY,Math.round(tx),Math.round(ty),2,2);
-  const T=sbMatch(P,g,w,h,m,mY,w-m,my-3,Math.round(tx),Math.round(ty),2,2),B=sbMatch(P,g,w,h,m,my+3,w-m,h-mY,Math.round(tx),Math.round(ty),2,2);
-  const X=((w-m)-m)/2,Y=((h-mY)-mY)/2;let a=((Rr[1]-L[1])/X+(T[0]-B[0])/Y)*.5;
-  const f=c.f,q=1-Math.min(1,f.stb),k=.25*q*q+.015,lim=(1-1/(1+.16*f.stb))*.5,cut=e2>40;
-  if(cut||!isFinite(tx+ty+a)){s.dx*=.5;s.dy*=.5;s.da*=.5;return}
-  a=Math.max(-.08,Math.min(.08,a));
-  /* keep only the shake: delta = (delta + motion) * (1 - k), limited to what the zoom can hide */
-  /* soft limit (tanh) instead of a hard stop, so big moves ease into the edge instead of jumping */
-  const cl=(v,l)=>l*Math.tanh(v/l);
-  s.dx=cl((s.dx+tx/w)*(1-k),lim);s.dy=cl((s.dy+ty/h)*(1-k),lim);s.da=cl((s.da+a)*(1-k),lim*.6)}
+  const s=c.sb||(c.sb={dx:0,dy:0,da:0,C:[0,0,0],S1:[0,0,0],S2:[0,0,0]});if(!s.k||s.w!==w||s.h!==h){s.k=document.createElement('canvas');s.k.width=w;s.k.height=h;s.x=s.k.getContext('2d',{willReadFrequently:true});s.w=w;s.h=h;s.g=null}
+  s.x.drawImage(v,0,0,w,h);const d=s.x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);let mu=0;for(let i=0,j=0;i<g.length;i++,j+=4){g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;mu+=g[i]}
+  const P=s.g;s.g=g;if(!P)return;mu/=g.length;let vr=0;for(let i=0;i<g.length;i+=7)vr+=(g[i]-mu)**2;vr/=g.length/7;
+  /* coarse: half size, whole picture, ±8 px (≈10% of the width per frame) */
+  const w2=w>>1,h2=h>>1,P2=sbDown(P,w,h),C2=sbDown(g,w,h),m2=9,[ax,ay,e2]=sbMatch(P2,C2,w2,h2,m2,m2,w2-m2,h2-m2,0,0,8,2);
+  const cx=Math.round(ax*2),cy=Math.round(ay*2),m=Math.min(22,Math.abs(cx)+5),mY=Math.min(22,Math.abs(cy)+5);
+  /* fine: full size, every pixel, ±2 px around the coarse result */
+  const [tx,ty,e1]=sbMatch(P,g,w,h,m,mY,w-m,h-mY,cx,cy,2,1),rx=Math.round(tx),ry=Math.round(ty);
+  /* roll: four quadrants, least squares fit of d_i - t = a * perp(p_i) */
+  const mx=w>>1,my=h>>1,Q=[[m,mY,mx-2,my-2],[mx+2,mY,w-m,my-2],[m,my+2,mx-2,h-mY],[mx+2,my+2,w-m,h-mY]];let num=0,den=0;const res=[];
+  for(const [x0,y0,x1,y1] of Q){const r=sbMatch(P,g,w,h,x0,y0,x1,y1,rx,ry,2,2),px=(x0+x1)/2-w/2,py=(y0+y1)/2-h/2;res.push([r[0]-tx,r[1]-ty,px,py]);num+=-py*(r[0]-tx)+px*(r[1]-ty);den+=px*px+py*py}
+  let a=den>0?num/den:0;
+  /* the quadrants must agree, otherwise the roll is noise (moving people, flashing lights) */
+  let err=0;for(const [ex,ey,px,py] of res)err+=(ex+a*py)**2+(ey-a*px)**2;err=Math.sqrt(err/4);if(err>.6)a*=Math.max(0,1-(err-.6)/.6);
+  const f=c.f,st=Math.min(1,f.stb),lim=(1-1/(1+.16*f.stb))*.5,cut=e2>40||vr<25||!isFinite(tx+ty+a);
+  const dd=cut?[0,0,0]:[tx/w,ty/h,Math.max(-.05,Math.min(.05,a))];
+  /* camera path C, smoothed twice (two-pole low-pass: smooth speed, not only smooth position); output = C - S2 */
+  /* camera path C, smoothed twice (two-pole low-pass: smooth speed, not only smooth position); output = C - S2 */
+  const q=1-st,k=.22*q*q+.03;for(let i=0;i<3;i++){s.C[i]+=dd[i];s.S1[i]+=(s.C[i]-s.S1[i])*k;s.S2[i]+=(s.S1[i]-s.S2[i])*k}
+  /* soft limit to what the zoom can hide; the filter state follows so it never jumps back */
+  const L3=[lim,lim,lim*.6];const out=[0,0,0];
+  for(let i=0;i<3;i++){const raw=s.C[i]-s.S2[i],lv=L3[i]*Math.tanh(raw/L3[i]),sh=raw-lv;s.S2[i]+=sh;s.S1[i]+=sh;out[i]=lv;
+    if(Math.abs(s.C[i])>4){const o=s.C[i];s.C[i]-=o;s.S1[i]-=o;s.S2[i]-=o}}
+  s.dx=out[0];s.dy=out[1];s.da=out[2]}
 /* filter and frame settings per media / camera (c.f) */
-const F0={flt:0,fI:1,fB:0,fC:1,fS:1,frm:0,fH:0,stb:0,lbl:''},FK=['flt','fI','fB','fC','fS','frm','fH'];
+const F0={flt:0,fI:1,fB:0,fC:1,fS:1,frm:0,fH:0,stb:0,shp:0,lbl:''},FK=['flt','fI','fB','fC','fS','frm','fH','shp'];
 const blankTex=mkTex(gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
 /* label texture (512×192): row 0 name, row 1 clock, row 2 LIVE; redrawn only when the text changes (once a second for the clock) */
 function camLbl(c){const name=((c.f&&c.f.lbl)||c.name).toUpperCase().slice(0,30),d=new Date(),tc=[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':'),key=name+'|'+tc;
@@ -984,7 +992,7 @@ function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
       if(newFrame(c,v)){upTex(c,v,v.videoWidth,v.videoHeight);if(c.f?.stb>0)stabStep(c,v);c.lt=v.currentTime;c.uf=fr;c.w=v.videoWidth||c.w;c.h=v.videoHeight||c.h}}}
     else if(!c.up){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c.el);c.up=1}
     const cr=c.crop||[0,0,1,1];gl.uniform1i(pr.u.src,1);gl.uniform2f(pr.u.sres,(c.w||16)*cr[2],(c.h||9)*cr[3]);if(pr.u.crop)gl.uniform4f(pr.u.crop,cr[0],cr[1],cr[2],cr[3]);
-    const f=c.f||F0,z=c.sb&&f.stb>0?c.sb:null;if(pr.u.stb)gl.uniform4f(pr.u.stb,z?z.dx:0,z?z.dy:0,z?z.da:0,z?1+.16*f.stb:1);U1(pr,'fa',(c.w||16)/(c.h||9));U1(pr,'mir',c.mir??(c.cam?1:0));U1(pr,'t',performance.now()/1000);for(const k of FK)U1(pr,k,f[k]);
+    const f=c.f||F0,z=c.sb&&f.stb>0?c.sb:null;if(pr.u.stb)gl.uniform4f(pr.u.stb,z?z.dx:0,z?z.dy:0,z?z.da:0,z?1+.16*f.stb:1);U1(pr,'fa',(c.w||16)/(c.h||9));U1(pr,'mir',c.mir??(c.cam?1:0));U1(pr,'t',performance.now()/1000);for(const k of FK)U1(pr,k,f[k]??F0[k]);
     if(f.frm)camLbl(c);bindT(pr,'lbl',3,f.frm&&c.lbT||blankTex);if(pr.u.lw)gl.uniform2f(pr.u.lw,c.lw0||.3,c.lw1||.15);gl.activeTexture(gl.TEXTURE0)}
   gl.uniform2f(pr.u.res,W,H);U1(pr,'bass',L.b*re);U1(pr,'mid',L.m*re);U1(pr,'high',L.h*re);U1(pr,'beat',(S.bZoom?beatEnv:0)*re);U1(pr,'hue',hu);
   gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -1264,7 +1272,7 @@ function openMed(c){if(!c||c.type==='gen')return;medC=c;libSel=c;libInfo(c);rend
   $('medInfo').textContent=`${c.cam?'Kamera':c.type==='video'?'Video':'Gambar'} ${c.w}×${c.h}`+(isVid(c)&&isFinite(c.el.duration)?` · durasi ${fmt(c.el.duration)}`:'');
   medSync();mfSync();$('med').classList.add('show');syncPlay();uiTick()}
 function closeMed(){$('med').classList.remove('show');medC=null;syncPlay()}
-const MFS=[['stb','Stabilizer (0 = mati)',0,1,.01],['fI','Kekuatan',0,1,.01],['fB','Terang',-1,1,.01],['fC','Kontras',0,2,.01],['fS','Saturasi',0,2,.01],['fH','Warna filter / frame',0,1,.005]];
+const MFS=[['stb','Stabilizer (0 = mati)',0,1,.01],['shp','Ketajaman',0,1,.01],['fI','Kekuatan',0,1,.01],['fB','Terang',-1,1,.01],['fC','Kontras',0,2,.01],['fS','Saturasi',0,2,.01],['fH','Warna filter / frame',0,1,.005]];
 $('mfs').innerHTML=MFS.map(([k,l,a,b,st])=>`<label class="fd"><span>${l}</span><input type="range" id="mf-${k}" data-mf="${k}" min="${a}" max="${b}" step="${st}"><output id="mf-${k}-v"></output></label>`).join('');
 function mfSync(){const c=medC;if(!c)return;const f={...F0,...c.f};$('mFlt').value=f.flt;$('mFrm').value=f.frm;$('mLbl').value=f.lbl||'';$('mLbl').placeholder=c.name;
   MFS.forEach(([k])=>{const e=$('mf-'+k);e.value=f[k];fill(e);$('mf-'+k+'-v').textContent=(+f[k]).toFixed(2)});$('mMir').setAttribute('aria-pressed',!!(c.mir??(c.cam?1:0)))}
@@ -1272,7 +1280,7 @@ $('mff').addEventListener('input',e=>{const c=medC,k=e.target.dataset.mf;if(!c)r
   if(e.target.id==='mLbl'){c.f.lbl=e.target.value.slice(0,30);return}if(!k)return;c.f[k]=+e.target.value;if(e.target.type==='range'){fill(e.target);$('mf-'+k+'-v').textContent=(+e.target.value).toFixed(2)}});
 $('mff').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&medC){medC.f??={...F0};medC.f[e.target.dataset.mf]=+e.target.value}});
 $('mMir').addEventListener('click',()=>{const c=medC;if(!c)return;c.mir=(c.mir??(c.cam?1:0))?0:1;mfSync()});
-$('mFRst').addEventListener('click',()=>{if(!medC)return;medC.f={...F0,stb:medC.f?.stb||0};mfSync()});
+$('mFRst').addEventListener('click',()=>{if(!medC)return;medC.f={...F0,stb:medC.f?.stb||0,shp:medC.f?.shp||0};mfSync()});
 function medSync(){const c=medC;if(!c)return;c.crop??=[0,0,1,1];const cr=c.crop;MCF.forEach(([,k])=>{const e=$('mc'+k);e.value=cr[k];fill(e)});
   const r=$('medR').style;r.left=cr[0]*100+'%';r.top=cr[1]*100+'%';r.width=cr[2]*100+'%';r.height=cr[3]*100+'%';
   if(isVid(c)){$('mLoop').setAttribute('aria-pressed',!!c.el.loop);$('mMute').setAttribute('aria-pressed',!!c.el.muted)}}
@@ -1557,7 +1565,7 @@ function remSend(m){for(const c of rconns)try{if(c.open)c.send(m)}catch(_){}}
 const camId=m=>String(m&&m.cam||'').replace(/[^a-z0-9]/g,'').slice(0,12);
 const camsOn=()=>CLIPS.filter(c=>c.pcam&&!c.off).length;
 function camClip(id,name){let c=CLIPS.find(x=>x.pcam===id);if(c)return c;const v=mkVid();v.muted=true;v.playsInline=true;v.autoplay=true;
-  const n=CLIPS.filter(x=>x.pcam).length+1;c={type:'video',cam:1,pcam:id,mir:0,off:1,f:{...F0,stb:.6},name:String(name||'').trim().slice(0,24)||'Kamera HP '+n,el:v,w:1280,h:720,crop:[0,0,1,1],sw:'linear-gradient(135deg,#3a1d22,#111)'};push(c,-1);return c}
+  const n=CLIPS.filter(x=>x.pcam).length+1;c={type:'video',cam:1,pcam:id,mir:0,off:1,f:{...F0,stb:.6,shp:.35},name:String(name||'').trim().slice(0,24)||'Kamera HP '+n,el:v,w:1280,h:720,crop:[0,0,1,1],sw:'linear-gradient(135deg,#3a1d22,#111)'};push(c,-1);return c}
 function camConn(k){const id=camId(k.metadata);if(!id){k.close();return}const P=PCAM[id]||(PCAM[id]={});
   k.on('open',()=>{if(P.conn&&P.conn!==k)try{P.conn.close()}catch(_){}P.conn=k;P.ts=-1;camList()});
   k.on('data',d=>{if(!d||typeof d!=='object')return;const c=CLIPS.find(x=>x.pcam===id);if(!c)return;
@@ -1707,10 +1715,10 @@ R.innerHTML=`<header class="rh"><span class="brand"><img src="${icon}" alt="" wi
 <div id="cBox"><video id="cVid" playsinline muted autoplay></video><span id="cAir">ON AIR</span></div>
 <label class="rf">Nama kamera<input type="text" id="cName" maxlength="24" placeholder="mis. Kamera panggung kiri"></label>
 <div class="rrow" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px"><button id="cGo" style="background:var(--live);border-color:var(--live);color:#fff">MULAI KAMERA</button><button id="cFlip">BALIK</button>
-<select id="cQ" aria-label="Kualitas"><option value="480">480p hemat</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></div>
+<select id="cQ" aria-label="Kualitas"><option value="480">480p hemat</option><option value="720">720p</option><option value="1080" selected>1080p (paling jernih)</option></select></div>
 <div class="rrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><select id="cF" aria-label="Frame rate"><option value="30">30 fps</option><option value="60">60 fps (lebih halus)</option></select><span class="note" style="align-self:center">Wi-Fi yang sama dengan laptop = paling tajam.</span></div>
 <p class="note">Biarkan layar HP menyala dan halaman ini tetap terbuka selama tampil. Pasang HP di tripod dan isi daya bila dipakai lama. Lampu merah ON AIR menyala saat kamera ini sedang tayang.</p>`;
-const Q={480:[854,480,2.5e6],720:[1280,720,6e6],1080:[1920,1080,10e6]};
+const Q={480:[854,480,3e6],720:[1280,720,7e6],1080:[1920,1080,12e6]};
 let peer=null,conn=null,call=null,stream=null,fm=ls('mixmotion-camfm')==='user'?'user':'environment',on=false,wl=null,rc=0;
 $('cName').value=ls('mixmotion-camname')||'';
 const msg=t=>{$('rMsg').textContent=t},nm=()=>$('cName').value.trim().slice(0,24),meta=()=>({cam:cid,name:nm(),fm});
