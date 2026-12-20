@@ -215,6 +215,7 @@ button.on{background:var(--live);border-color:var(--live);color:#fff}
 .chClr button{height:44px;flex-direction:column;gap:0;font-size:13px;padding:0 4px;white-space:normal;line-height:1.05}
 .chClr kbd{font-size:11px;color:var(--dim)}.chClr button[aria-pressed=true] kbd{color:inherit}
 #chBg{display:flex;flex-wrap:wrap;gap:4px}
+#tmFS{display:flex;flex-direction:column;gap:6px}#tmPv{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;border:1px solid var(--line);flex:none}
 #chPv{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;border:1px solid var(--line);background:#000;flex:none}
 #chFont optgroup{color:var(--dim)}#chFont option{color:var(--ink)}
 .chx{display:flex;flex-direction:column;gap:6px;margin:8px 0}.chx label{display:flex;gap:8px;align-items:center;font-size:14px}
@@ -415,6 +416,12 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
         <div class="chRow"><button id="tmGo" style="flex:1" title="Mulai / jeda (Shift+T)">MULAI</button><button id="tmRst" style="flex:1" title="Kembali ke awal">RESET</button></div>
         <h4>Tampil di layar</h4>
         <div class="chRow"><select id="tmShow" title="Tampilkan timer di layar jemaat"><option value="0">Tidak</option><option value="1">Pojok atas</option><option value="2">Pojok bawah</option><option value="3">Layar penuh</option></select><input type="text" id="tmLab" placeholder="Judul, mis. Ibadah dimulai dalam" style="flex:1;width:auto"></div>
+        <div id="tmFS">
+        <canvas id="tmPv" width="480" height="270" title="Pratinjau hitung mundur layar penuh"></canvas>
+        <div class="chRow"><span class="lab">GAYA</span><select id="tmSty" title="Tampilan hitung mundur layar penuh" style="flex:1"><option value="0">Klasik</option><option value="1">Cincin progres</option><option value="2">Flip clock</option><option value="3">Gulir (odometer)</option><option value="4">Neon</option><option value="5">Minimal + bar</option><option value="6">Denyut</option><option value="7">Kaca (glass)</option></select><input type="color" id="tmAcc" title="Warna aksen"></div>
+        <div class="chRow"><span class="lab">GELAP</span><input type="range" id="tmDim" min="0" max="0.9" step="0.05" title="Gelapkan latar di belakang timer"><button id="tmFontT" title="Pakai font yang dipilih di tab TEKS">FONT TEKS</button><button id="tmFin" title="10 detik terakhir: angka besar yang berdenyut">10 DETIK</button></div>
+        <div class="chRow"><input type="text" id="tmEnd" placeholder="Teks saat waktu habis, mis. Selamat beribadah" style="flex:1;width:auto"></div>
+        </div>
         <div class="chRow"><button id="tmStage" title="Timer tampil di stage display">DI STAGE</button><button id="tmHide" title="Saat waktu habis, timer di layar jemaat disembunyikan">SEMBUNYI SAAT HABIS</button></div>
         <h4>Slide otomatis</h4>
         <div class="chRow"><button id="chAuto" title="Ganti slide sendiri, mis. untuk pengumuman sebelum ibadah">AUTO</button><select id="chAutoS" title="Jeda antar slide"><option value="3">3 s</option><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select><button id="chAutoL" title="Setelah slide terakhir mulai lagi dari awal">ULANG</button></div>
@@ -1029,7 +1036,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-17';
+const MM_VER='2026.12.20-18';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -2305,7 +2312,7 @@ $('chSnd').addEventListener('click',()=>{const s=songOf(ch.sel);if(!s||s.kind!==
 
 /* ---- timer, message ticker, stage message, auto slides (ProPresenter style) ---- */
 const TMK='mixmotion-chtimer';
-const TM=Object.assign({mode:'down',dur:300,to:'09:00',show:0,lab:'',stage:1,hide:0,msg:'',msSty:1,msPos:'b',msSpd:.1,msCol:'#ffffff',msBg:'#c8102e',autoS:10,autoL:1,tab:'bg'},chLoad(TMK,{}));
+const TM=Object.assign({sty:1,acc:'#3d9bff',dim:.55,fontT:0,fin:1,endTxt:'',mode:'down',dur:300,to:'09:00',show:0,lab:'',stage:1,hide:0,msg:'',msSty:1,msPos:'b',msSpd:.1,msCol:'#ffffff',msBg:'#c8102e',autoS:10,autoL:1,tab:'bg'},chLoad(TMK,{}));
 const tmSave=()=>chSave(TMK,TM);
 const tm={run:false,t0:0,acc:0},msg={on:false,stage:'',stT:0};var chAutoT=0,chAutoOn=false;
 const tmEl=()=>tm.acc+(tm.run?(Date.now()-tm.t0)/1000:0);
@@ -2329,8 +2336,7 @@ function infPaint(){const c=inf.c,w=Math.min(W||1280,1920),h=Math.max(2,Math.rou
   if(still){g.fillStyle=TM.msBg;g.globalAlpha=.93;g.fillRect(0,by,w,bandH);g.globalAlpha=1;let f=bandH*.6;g.font=`700 ${f}px ${fam}`;const t=String(TM.msg).replace(/\s+/g,' ').trim();
     while(g.measureText(t).width>w*.94&&f>8){f*=.94;g.font=`700 ${f}px ${fam}`}g.fillStyle=TM.msCol;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,by+bandH/2)}
   if(tmOnScreen()){const v=tmVal(),txt=tmFmt(v);g.textBaseline='middle';
-    if(+TM.show===3){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,h);g.fillStyle=tmCol(v);g.textAlign='center';g.font=`700 ${h*.3}px ${fam}`;g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=h*.02;g.fillText(txt,w/2,h*.55);
-      if(TM.lab){g.font=`600 ${h*.07}px ${fam}`;g.fillStyle='#fff';g.fillText(TM.lab,w/2,h*.3)}g.shadowBlur=0}
+    if(+TM.show===3){g.save();cdDraw(g,w,h,v);g.restore()}
     else{const f=h*.075;g.font=`700 ${f}px ${fam}`;const lab=TM.lab?TM.lab+'  ':'';g.font=`600 ${f*.5}px ${fam}`;const lw=lab?g.measureText(lab).width:0;g.font=`700 ${f}px ${fam}`;const tw=g.measureText(txt).width,pd=f*.35,bw=tw+lw+pd*2,bh=f*1.3;
       const msgHere=msgOn()&&((TM.msPos==='t')===(+TM.show===1)),x=w-bw-h*.03,y=+TM.show===1?(msgHere?by+bandH+h*.02:h*.03):(msgHere?by-bh-h*.02:h*.97-bh);
       g.fillStyle='rgba(0,0,0,.66)';g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,f*.2):g.rect(x,y,bw,bh);g.fill();g.textAlign='left';
@@ -2342,7 +2348,7 @@ function tickPaint(){const c=inf.kc,sh=96,fam='"Barlow Semi Condensed",Arial,san
   const sw=Math.min(8192,Math.ceil(Math.max(tw+fw*.25,fw*1.02)));c.width=sw;c.height=sh;g.clearRect(0,0,sw,sh);g.font=`700 ${f}px ${fam}`;g.fillStyle=TM.msCol;g.textBaseline='middle';g.textAlign='left';g.fillText(t,0,sh/2+2);
   inf.r=sw/fw;gl.bindTexture(gl.TEXTURE_2D,inf.k);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
 function infStep(dt){const sp=Math.min(1,dt*4),tick=msgOn()&&+TM.msSty===1,show=tmOnScreen()||(msgOn()&&+TM.msSty===0);
-  const key=show?[tmOnScreen()?tmFmt(tmVal())+tmCol(tmVal()):'',TM.show,TM.lab,msgOn()&&+TM.msSty===0?TM.msg+TM.msCol+TM.msBg:'',TM.msPos,msgOn(),W,H].join('|'):'';
+  const key=show?[tmOnScreen()?tmFmt(tmVal())+tmCol(tmVal())+(+TM.show===3?'|'+Math.floor(performance.now()/33)+TM.sty+TM.acc+TM.dim+TM.fontT+TM.fin+TM.endTxt:''):'',TM.show,TM.lab,msgOn()&&+TM.msSty===0?TM.msg+TM.msCol+TM.msBg:'',TM.msPos,msgOn(),W,H].join('|'):'';
   if(show&&key!==inf.key){inf.key=key;infPaint()}inf.a=show?Math.min(1,inf.a+sp):Math.max(0,inf.a-sp);if(!show&&inf.a===0)inf.key='';
   if(tick){const kk=[TM.msg,TM.msCol,W,H].join('|');if(kk!==inf.kkey){inf.kkey=kk;tickPaint();if(inf.ka===0)inf.o=-1/inf.r}inf.o+=(+TM.msSpd||.1)*dt/inf.r;if(inf.o>1e4)inf.o-=Math.floor(inf.o)}
   inf.ka=tick?Math.min(1,inf.ka+sp):Math.max(0,inf.ka-sp);if(inf.ka===0&&!tick)inf.kkey='';
@@ -2350,7 +2356,7 @@ function infStep(dt){const sp=Math.min(1,dt*4),tick=msgOn()&&+TM.msSty===1,show=
   if(chAutoOn&&ch.live&&!ch.clr){const s=songOf(ch.live.id),L=slidesOf(s),cur=L[ch.live.idx],v=cur?.vid?ly.s[ly.cur]?._v:null;let wait=(+TM.autoS||10)*1000;
     if(cur?.vid){if(v&&isFinite(v.duration)&&v.duration>0)wait=Math.max(wait,(v.loop?v.duration:Math.max(0,v.duration-v.currentTime)+0)*1000)}
     if(performance.now()-chAutoT>wait){const n=ch.live.idx+1<L.length?ch.live.idx+1:TM.autoL?0:-1;if(n>=0&&(n!==ch.live.idx||L.length>1))chGo(s.id,n);else{chAutoT=performance.now()}}}
-  tmUIT+=dt;if(tmUIT>.2){tmUIT=0;tmUI(true)}}
+  tmUIT+=dt;if(tmUIT>.2){tmUIT=0;tmUI(true)}tmPreview(dt)}
 let tmUIT=0;
 function infU(){const c=hexRgb(TM.msBg);return{inA:inf.a,tkA:inf.ka,tkO:inf.o,tkR:inf.r,tkH:inf.H,tkY:TM.msPos==='t'?1-.03-inf.H:.03,tc0:c[0],tc1:c[1],tc2:c[2]}}
 /* UI */
@@ -2552,6 +2558,75 @@ $('chExB').addEventListener('click',()=>{const n=SV.length;$('chExInfo').textCon
 $('chExX').addEventListener('click',()=>$('chEx').classList.remove('show'));$('chExGo').addEventListener('click',chExport);
 $('chExI').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)chImportFile(f)});
 
+/* ---- full-screen countdown looks (TM.sty): 0 klasik, 1 cincin, 2 flip, 3 gulir, 4 neon, 5 minimal, 6 denyut, 7 kaca ---- */
+function cdState(v){const up=TM.mode==='up',x=up||v<0?Math.floor(Math.abs(v))*(v<0?-1:1):Math.ceil(v),since=up?v-Math.floor(v):v<0?(-v)-Math.floor(-v):x-v;
+  const prog=TM.mode==='down'?Math.max(0,Math.min(1,v/Math.max(1,TM.dur))):TM.mode==='to'?((v%60)+60)%60/60:(v%60)/60;return{x,since:Math.max(0,Math.min(1,since)),prog}}
+function cdDraw(g,w,h,v){const u=h/100,acc=TM.acc||'#3d9bff',fam=TM.fontT?`"${CH.font}",Arial,sans-serif`:'"Barlow Semi Condensed",Arial,sans-serif',T=performance.now()/1000,st=cdState(v),sty=+TM.sty||0;
+  const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3),txt=tmFmt(v),col=tmCol(v),cx=w/2;
+  g.fillStyle=`rgba(0,0,0,${TM.dim??.55})`;g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
+  const label=(y,size,c)=>{if(!TM.lab)return;g.save();g.font=`600 ${size}px ${fam}`;if('letterSpacing' in g)g.letterSpacing=(size*.04).toFixed(1)+'px';g.fillStyle=c||'#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=u;g.fillText(TM.lab,cx,y);g.restore()};
+  const big=(s,y,size,fill,wt,x)=>{g.font=`${wt||700} ${size}px ${fam}`;g.fillStyle=fill;g.fillText(s,x??cx,y)};
+  /* end of the countdown: the end text, zoomed in */
+  if(TM.mode!=='up'&&v<=0&&TM.endTxt){const k=ease(-v/.9);g.save();g.globalAlpha=k;g.translate(cx,h*.5);g.scale(.85+.15*k,.85+.15*k);let f=h*.13;g.font=`700 ${f}px ${fam}`;while(g.measureText(TM.endTxt).width>w*.9&&f>10){f*=.93;g.font=`700 ${f}px ${fam}`}
+    g.shadowColor=acc;g.shadowBlur=u*3*k;g.fillStyle='#fff';g.fillText(TM.endTxt,0,0);g.restore();return}
+  /* last ten seconds: one big number that pops every second */
+  if(TM.fin&&TM.mode!=='up'&&v>0&&v<=10){const k=ease(st.since/.5),n=String(st.x);label(h*.14,h*.06);
+    for(let i=0;i<2;i++){const r=h*(.18+.5*((st.since+i*.5)%1)),a=(1-((st.since+i*.5)%1))*.35;g.strokeStyle=acc;g.globalAlpha=a;g.lineWidth=u*.8;g.beginPath();g.arc(cx,h*.56,r,0,7);g.stroke()}g.globalAlpha=1;
+    g.save();g.translate(cx,h*.56);const sc=1.35-.35*k;g.scale(sc,sc);g.shadowColor=acc;g.shadowBlur=u*4;big(n,0,h*.42,'#fff',800,0);g.restore();return}
+  if(sty===1){const cy=h*.56,R=h*.31;label(h*.13,h*.06);g.lineCap='round';
+    g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=u*2.2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    for(let i=0;i<60;i++){const a=i/60*6.2832-1.5708,on=i<Math.round(st.prog*60),r1=R+u*3.2,r2=R+u*(i%5?4.2:5.2);g.strokeStyle=on?acc:'rgba(255,255,255,.18)';g.lineWidth=u*(i%5?.35:.6);g.beginPath();g.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);g.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);g.stroke()}
+    const e=-1.5708+st.prog*6.2832;const gr=g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);gr.addColorStop(0,acc);gr.addColorStop(1,'#ffffff');g.strokeStyle=gr;g.shadowColor=acc;g.shadowBlur=u*2.5;g.lineWidth=u*2.2;
+    if(st.prog>0.001){g.beginPath();g.arc(cx,cy,R,-1.5708,e);g.stroke()}g.fillStyle='#fff';g.beginPath();g.arc(cx+Math.cos(e)*R,cy+Math.sin(e)*R,u*1.8+u*.5*Math.sin(T*6),0,7);g.fill();g.shadowBlur=0;
+    big(txt,cy,h*.17,col);g.font=`600 ${h*.035}px ${fam}`;g.fillStyle='rgba(255,255,255,.6)';g.fillText(TM.mode==='up'?'BERJALAN':'TERSISA',cx,cy+h*.12);return}
+  if(sty===2){const G=txt.replace('-','').split(':'),neg=txt.startsWith('-'),n=G.length,cw=Math.min(w*.8/n-u*3,h*.36),ch2=cw*1.25,gap=u*3,x0=cx-(n*cw+(n-1)*gap)/2,cy=h*.55;label(h*.12,h*.06);
+    const prev=tmFmt(TM.mode==='up'?v-1:v+1).replace('-','').split(':'),f=Math.min(1,st.since/.45),names=n===3?['JAM','MENIT','DETIK']:['MENIT','DETIK'];
+    const half=(x,y,s,top,sy)=>{g.save();g.beginPath();g.rect(x,top?y-ch2/2:y,cw,ch2/2);g.clip();if(sy!=null){g.translate(0,y);g.scale(1,Math.max(.001,sy));g.translate(0,-y)}
+      const gr=g.createLinearGradient(0,y-ch2/2,0,y+ch2/2);gr.addColorStop(0,'#2a2f38');gr.addColorStop(.5,'#1a1e25');gr.addColorStop(1,'#111419');g.fillStyle=gr;g.beginPath();g.roundRect?g.roundRect(x,y-ch2/2,cw,ch2,u*1.5):g.rect(x,y-ch2/2,cw,ch2);g.fill();
+      g.font=`700 ${ch2*.62}px ${fam}`;g.fillStyle=col;g.fillText(s,x+cw/2,y+ch2*.03);g.restore()};
+    for(let i=0;i<n;i++){const x=x0+i*(cw+gap),a=G[i],b=prev[i]??a,ch=a!==b&&f<1;g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=u*2;g.fillStyle='#000';g.fillRect(x,cy-ch2/2,cw,ch2);g.restore();
+      half(x,cy,a,true);half(x,cy,ch?b:a,false);if(ch){if(f<.5)half(x,cy,b,true,1-f*2);else half(x,cy,a,false,(f-.5)*2)}
+      g.fillStyle='rgba(0,0,0,.55)';g.fillRect(x,cy-u*.25,cw,u*.5);g.font=`600 ${h*.032}px ${fam}`;g.fillStyle='rgba(255,255,255,.65)';g.fillText(names[i]||'',x+cw/2,cy+ch2/2+h*.045)}
+    if(neg){g.font=`700 ${h*.1}px ${fam}`;g.fillStyle=col;g.fillText('−',x0-u*5,cy)}return}
+  if(sty===3){const cy=h*.55,fs=h*.3;label(h*.13,h*.06);g.font=`700 ${fs}px ${fam}`;const dw=g.measureText('0').width*1.02,cwid=dw*.45,prev=tmFmt(TM.mode==='up'?v-1:v+1),cur=txt;
+    const chars=[...cur],tot=chars.reduce((s,c)=>s+(c===':'?cwid:dw),0);let x=cx-tot/2;const k=ease(st.since/.45),pc=[...prev.padStart(cur.length,' ')].slice(-cur.length);
+    g.save();g.beginPath();g.rect(0,cy-fs*.55,w,fs*1.1);g.clip();
+    chars.forEach((c,i)=>{const cwd=c===':'?cwid:dw,mx=x+cwd/2;g.fillStyle=col;
+      if(c===':'){g.globalAlpha=.4+.6*(Math.sin(T*Math.PI*2)>0?1:.4);g.fillText(c,mx,cy-fs*.05);g.globalAlpha=1}
+      else if(pc[i]!==c&&k<1){const dir=TM.mode==='up'?1:-1;g.globalAlpha=1-k;g.fillText(pc[i],mx,cy-dir*fs*k);g.globalAlpha=k;g.fillText(c,mx,cy+dir*fs*(1-k));g.globalAlpha=1}
+      else g.fillText(c,mx,cy);x+=cwd});
+    g.restore();const gr=g.createLinearGradient(0,cy-fs*.55,0,cy+fs*.55);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(.18,'rgba(0,0,0,0)');gr.addColorStop(.82,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gr;g.fillRect(0,cy-fs*.55,w,fs*1.1);
+    g.fillStyle=acc;g.fillRect(cx-tot/2,cy+fs*.6,tot*st.prog,u*.6);g.fillStyle='rgba(255,255,255,.15)';g.fillRect(cx-tot/2+tot*st.prog,cy+fs*.6,tot*(1-st.prog),u*.6);return}
+  if(sty===4){const cy=h*.56,fs=h*.3,fl=.88+.12*Math.sin(T*23)*Math.sin(T*7.3);g.save();g.strokeStyle='rgba(255,255,255,.035)';g.lineWidth=1;for(let y=0;y<h;y+=4){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.restore();
+    g.save();g.font=`600 ${h*.06}px ${fam}`;g.shadowColor='#ff3ea5';g.shadowBlur=u*2;g.fillStyle='#ffd1ec';if(TM.lab)g.fillText(TM.lab,cx,h*.15);g.restore();
+    g.font=`700 ${fs}px ${fam}`;g.lineJoin='round';const tc=v<0&&TM.mode!=='up'?'#ff3346':acc;g.globalAlpha=fl;
+    for(const [b,lw,c] of[[u*5,u*1.1,tc],[u*2,u*.8,tc],[0,u*.35,'#ffffff']]){g.shadowColor=tc;g.shadowBlur=b;g.lineWidth=lw;g.strokeStyle=c;g.strokeText(txt,cx,cy)}
+    g.globalAlpha=1;g.shadowBlur=0;g.strokeStyle=tc;g.globalAlpha=.25;g.lineWidth=u*.3;g.beginPath();g.roundRect?g.roundRect(w*.12,h*.3,w*.76,h*.52,u*3):g.rect(w*.12,h*.3,w*.76,h*.52);g.stroke();g.globalAlpha=1;return}
+  if(sty===5){const x0=w*.09;g.textAlign='left';if(TM.lab){g.save();g.font=`600 ${h*.04}px ${fam}`;if('letterSpacing' in g)g.letterSpacing=(h*.006).toFixed(1)+'px';g.fillStyle='rgba(255,255,255,.75)';g.fillText(TM.lab.toUpperCase(),x0,h*.3);g.restore()}
+    g.font=`500 ${h*.27}px ${fam}`;g.fillStyle=col;g.fillText(txt,x0-h*.01,h*.5);g.fillStyle='rgba(255,255,255,.15)';g.fillRect(x0,h*.72,w-2*x0,u*.5);g.fillStyle=acc;g.fillRect(x0,h*.72,(w-2*x0)*st.prog,u*.5);
+    g.beginPath();g.arc(x0+(w-2*x0)*st.prog,h*.72+u*.25,u*1.1,0,7);g.fill();g.font=`600 ${h*.03}px ${fam}`;g.fillStyle='rgba(255,255,255,.6)';g.fillText(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),x0,h*.8);
+    g.textAlign='right';g.fillText(TM.mode==='to'?'Mulai '+TM.to:TM.mode==='down'?Math.round(st.prog*100)+'% tersisa':'Stopwatch',w-x0,h*.8);g.textAlign='center';return}
+  if(sty===6){const cy=h*.56;label(h*.13,h*.06);for(let i=0;i<3;i++){const t=(st.since+i/3)%1;g.strokeStyle=acc;g.globalAlpha=(1-t)*.3;g.lineWidth=u*(1.2-t);g.beginPath();g.arc(cx,cy,h*(.2+t*.45),0,7);g.stroke()}g.globalAlpha=1;
+    const sc=1+.07*Math.exp(-st.since*7);g.save();g.translate(cx,cy);g.scale(sc,sc);const fs=h*.26;const gr=g.createLinearGradient(0,-fs/2,0,fs/2);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,v<0&&TM.mode!=='up'?'#ff3346':acc);g.shadowColor=acc;g.shadowBlur=u*3*Math.exp(-st.since*4);big(txt,0,fs,gr,800,0);g.restore();return}
+  if(sty===7){const G=txt.replace('-','').split(':'),n=G.length,names=n===3?['JAM','MENIT','DETIK']:['MENIT','DETIK'],pw=Math.min(w*.8,h*(n===3?1.25:.95)),ph=h*.42,px=cx-pw/2,py=h*.33;label(h*.2,h*.06);
+    g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=u*5;g.fillStyle='rgba(255,255,255,.09)';g.beginPath();g.roundRect?g.roundRect(px,py,pw,ph,u*4):g.rect(px,py,pw,ph);g.fill();g.restore();
+    g.save();g.beginPath();g.roundRect?g.roundRect(px,py,pw,ph,u*4):g.rect(px,py,pw,ph);g.clip();const s=((T%5)/5)*(pw+ph*2)-ph;const gr=g.createLinearGradient(px+s,py,px+s+ph*.6,py+ph);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(px,py,pw,ph);
+    g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=u*.25;g.beginPath();g.roundRect?g.roundRect(px+1,py+1,pw-2,ph-2,u*4):g.rect(px,py,pw,ph);g.stroke();g.restore();
+    const cw=pw/n;for(let i=0;i<n;i++){const mx=px+cw*(i+.5);g.font=`700 ${ph*.5}px ${fam}`;g.fillStyle=col;g.fillText(G[i],mx,py+ph*.45);g.font=`600 ${h*.03}px ${fam}`;g.fillStyle='rgba(255,255,255,.65)';g.fillText(names[i]||'',mx,py+ph*.82);if(i){g.fillStyle='rgba(255,255,255,.2)';g.fillRect(px+cw*i,py+ph*.2,u*.2,ph*.6)}}
+    g.fillStyle=acc;g.fillRect(px+u*4,py+ph-u*1.2,(pw-u*8)*st.prog,u*.5);
+    return}
+  /* 0 klasik */
+  g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=h*.02;big(txt,h*.55,h*.3,col);if(TM.lab){g.font=`600 ${h*.07}px ${fam}`;g.fillStyle='#fff';g.fillText(TM.lab,cx,h*.3)}g.shadowBlur=0}
+
+$('tmSty').addEventListener('change',e=>{TM.sty=+e.target.value;tmSave()});$('tmAcc').addEventListener('input',e=>{TM.acc=e.target.value;tmSave()});$('tmDim').addEventListener('input',e=>{TM.dim=+e.target.value;tmSave()});
+$('tmFontT').addEventListener('click',()=>{TM.fontT=TM.fontT?0:1;tmSave();tmFS()});$('tmFin').addEventListener('click',()=>{TM.fin=TM.fin?0:1;tmSave();tmFS()});$('tmEnd').addEventListener('input',e=>{TM.endTxt=e.target.value;tmSave()});
+$('tmShow').addEventListener('change',()=>tmFS());
+function tmFS(){$('tmSty').value=String(TM.sty);$('tmAcc').value=TM.acc;$('tmDim').value=TM.dim;$('tmFontT').setAttribute('aria-pressed',!!TM.fontT);$('tmFin').setAttribute('aria-pressed',!!TM.fin);$('tmEnd').value=TM.endTxt||''}
+/* live preview in the TIMER tab: the real countdown, or a sample when the timer is idle */
+let tmPvT=0;function tmPreview(dt){tmPvT+=dt;if(tmPvT<1/20)return;tmPvT=0;const c=$('tmPv');if(!c||!c.offsetParent)return;const g=c.getContext('2d'),w=c.width,h=c.height;
+  const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#16425b');gr.addColorStop(1,'#4b2a6b');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const v=tmLive()?tmVal():TM.mode==='up'?75+(performance.now()/1000)%60:Math.max(1,(TM.mode==='down'?TM.dur:300)-(performance.now()/1000)%60);g.save();cdDraw(g,w,h,v);g.restore()}
+tmFS();
 /* ---- church library strip: media and cameras, assigned by button or by drag & drop ---- */
 function clipByName(n){return n?CLIPS.findIndex(c=>c.type!=='gen'&&c.name===n):-1}
 function chLiveBg(){return trans?S.clip[trans.to>.5?1:0]:S.clip[S.x<.5?0:1]}
