@@ -953,20 +953,29 @@ function sbMatch(P,C,w,h,x0,y0,x1,y1,cx,cy,r,st){let best=1e30,bx=cx,by=cy;const
 /* gray image (Float32) and its variance from RGBA pixels */
 function sbGray(d,n){const g=new Float32Array(n);let mu=0;for(let i=0,j=0;i<n;i++,j+=4){g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;mu+=g[i]}
   mu/=n;let vr=0;for(let i=0;i<n;i+=7)vr+=(g[i]-mu)**2;return[g,vr/(n/7)]}
-/* motion between two gray frames: [dx, dy (fractions of the frame), roll (rad), cut] */
-function sbEst(P,g,w,h,vr){
-  /* coarse: half size, whole picture, ±8 px (≈10% of the width per frame) */
-  const w2=w>>1,h2=h>>1,P2=sbDown(P,w,h),C2=sbDown(g,w,h),m2=9,[ax,ay,e2]=sbMatch(P2,C2,w2,h2,m2,m2,w2-m2,h2-m2,0,0,8,2);
-  const cx=Math.round(ax*2),cy=Math.round(ay*2),m=Math.min(22,Math.abs(cx)+5),mY=Math.min(22,Math.abs(cy)+5);
-  /* fine: full size, ±2 px around the coarse result */
-  const [tx,ty]=sbMatch(P,g,w,h,m,mY,w-m,h-mY,cx,cy,2,1),rx=Math.round(tx),ry=Math.round(ty);
-  /* roll: four quadrants, least squares fit of d_i - t = a * perp(p_i) */
-  const mx=w>>1,my=h>>1,Q=[[m,mY,mx-2,my-2],[mx+2,mY,w-m,my-2],[m,my+2,mx-2,h-mY],[mx+2,my+2,w-m,h-mY]];let num=0,den=0;const res=[];
-  for(const [x0,y0,x1,y1] of Q){const r=sbMatch(P,g,w,h,x0,y0,x1,y1,rx,ry,2,2),px=(x0+x1)/2-w/2,py=(y0+y1)/2-h/2;res.push([r[0]-tx,r[1]-ty,px,py]);num+=-py*(r[0]-tx)+px*(r[1]-ty);den+=px*px+py*py}
-  let a=den>0?num/den:0;
-  /* the quadrants must agree, otherwise the roll is noise (moving people, flashing lights) */
-  let err=0;for(const [ex,ey,px,py] of res)err+=(ex+a*py)**2+(ey-a*px)**2;err=Math.sqrt(err/4);if(err>.6)a*=Math.max(0,1-(err-.6)/.6);
-  const cut=e2>40||vr<25||!isFinite(tx+ty+a);return cut?[0,0,0,1]:[tx/w,ty/h,Math.max(-.05,Math.min(.05,a)),0]}
+/* motion between two gray frames: [dx, dy (fractions of the frame), roll (rad), cut]
+   Robust against people moving in front of a still camera: the picture is split into 24 blocks, each block finds its
+   own motion, and only blocks that agree with the background are used. "No motion" wins when enough blocks are still. */
+function sbEst(P,g,w,h,vr){if(vr<25)return[0,0,0,1];
+  const w2=w>>1,h2=h>>1,P2=sbDown(P,w,h),C2=sbDown(g,w,h),GX=6,GY=4,M=7,R=6,bw=(w2-2*M)/GX,bh=(h2-2*M)/GY,B=[];
+  for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const x0=Math.round(M+i*bw),x1=Math.round(M+(i+1)*bw),y0=Math.round(M+j*bh),y1=Math.round(M+(j+1)*bh);
+    let mu=0,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){mu+=P2[y*w2+x];n++}mu/=n;let va=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)va+=(P2[y*w2+x]-mu)**2;
+    if(va/n<40)continue;const r=sbMatch(P2,C2,w2,h2,x0,y0,x1,y1,0,0,R,1);B.push({x0,x1,y0,y1,dx:r[0],dy:r[1]})}
+  if(B.length<5)return[0,0,0,1];
+  const med=a=>{const s=[...a].sort((p,q)=>p-q),k=s.length>>1;return s.length%2?s[k]:(s[k-1]+s[k])/2};
+  /* two hypotheses: the camera did not move, or it moved like the median block; the one more blocks agree with wins (tie = still) */
+  const hm=med(B.map(b=>b.dx)),vm=med(B.map(b=>b.dy)),cnt=(x,y,t)=>B.filter(b=>Math.abs(b.dx-x)<t&&Math.abs(b.dy-y)<t).length;
+  let mx=0,my=0;if(cnt(hm,vm,.4)>cnt(0,0,.4)){mx=hm;my=vm}
+  const I=B.filter(b=>Math.abs(b.dx-mx)<.6&&Math.abs(b.dy-my)<.6);if(I.length<Math.max(4,B.length*.3))return[0,0,0,1];
+  /* full size: refine each agreeing block, then fit shift + roll, drop blocks that do not fit and fit again */
+  const cx=Math.round(mx*2),cy=Math.round(my*2);
+  let L=I.map(b=>{const X0=b.x0*2,X1=b.x1*2,Y0=b.y0*2,Y1=b.y1*2,r=sbMatch(P,g,w,h,X0,Y0,X1,Y1,cx,cy,2,1);return{px:(X0+X1)/2-w/2,py:(Y0+Y1)/2-h/2,dx:r[0],dy:r[1]}});
+  const fit=L=>{let tx=0,ty=0;for(const b of L){tx+=b.dx;ty+=b.dy}tx/=L.length;ty/=L.length;let nu=0,de=0;for(const b of L){nu+=-b.py*(b.dx-tx)+b.px*(b.dy-ty);de+=b.px*b.px+b.py*b.py}
+    const sp=new Set(L.map(b=>Math.sign(b.px)+','+Math.sign(b.py))).size,a=L.length>=8&&sp>=3&&de>0?nu/de:0;return[tx,ty,a]};
+  let [tx,ty,a]=fit(L);const K=L.filter(b=>Math.hypot(b.dx-(tx-a*b.py),b.dy-(ty+a*b.px))<.5);if(K.length>=4&&K.length<L.length)[tx,ty,a]=fit(K);
+  /* soft dead zone: sensor noise on a still camera must not move the picture */
+  const sm=(e0,e1,x)=>{const t=Math.max(0,Math.min(1,(x-e0)/(e1-e0)));return t*t*(3-2*t)},m=Math.hypot(tx,ty),km=sm(.06,.25,m);tx*=km;ty*=km;a*=sm(.0008,.0025,Math.abs(a));
+  if(!isFinite(tx+ty+a))return[0,0,0,1];return[tx/w,ty/h,Math.max(-.05,Math.min(.05,a)),0]}
 /* smoothing of the camera path and the correction that removes the shake */
 function sbApply(c,dd){const s=c.sb,f=c.f||F0,st=Math.min(1,f.stb||0),lim=(1-1/(1+.16*st))*.5;
   /* camera path C, smoothed twice (two-pole low-pass: smooth speed, not only smooth position); output = C - S2 */
