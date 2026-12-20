@@ -760,7 +760,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-4';
+const MM_VER='2026.12.20-5';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1174,7 +1174,7 @@ document.addEventListener('input',e=>{const el=e.target,k=el.dataset?.k;if(!k)re
 document.addEventListener('click',e=>{if(document.body.classList.contains('learn'))return;const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;S[k]=S[k]?0:1;b.setAttribute('aria-pressed',!!S[k]);if(k==='tOn'||k==='lOn')drawText();if(k==='bKal'&&!S[k])kalStep=0});
 const sOn=()=>{strobe=true;$('strobe').setAttribute('aria-pressed','true')},sOff=()=>{strobe=false;$('strobe').setAttribute('aria-pressed','false')};
 /* strobe: hold = momentary, quick tap = latch on, tap again = off */
-let sHeld=false,sWas=false,sT0=0;const sDown=()=>{if(sHeld)return;sHeld=true;sWas=strobe;sT0=performance.now();sOn()},sUp=()=>{if(!sHeld)return;sHeld=false;if(sWas||performance.now()-sT0>250)sOff()};
+let sHeld=false,sWas=false,sT0=0;const sDown=()=>{sHeld=true;sWas=strobe;sT0=performance.now();sOn()},sUp=()=>{if(!sHeld)return;sHeld=false;if(sWas||performance.now()-sT0>250)sOff()};
 $('strobe').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('learn'))sDown()});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('strobe').addEventListener(ev,sUp));
 $('reset').addEventListener('click',()=>{for(const k of['kal','mir','rot','zoom','warp','rgb','pix','fb','hue','sat','inv','master','black'])S[k]=DEF[k];hueJ=0;rotA=0;kalStep=0;syncUI()});
 $('resSel').addEventListener('change',e=>{S.res=e.target.value;setRes()});
@@ -1411,7 +1411,8 @@ function openOut(o){if(o.win&&!o.win.closed){o.win.focus();return}
   const hint=d.createElement('div');hint.textContent=o.name+' · klik dua kali atau tekan F untuk layar penuh';
   hint.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);color:#777;font:16px system-ui,sans-serif;transition:opacity 1s';d.body.appendChild(hint);setTimeout(()=>{hint.style.opacity=0},4000);
   const fsT=()=>{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen?.().catch(()=>{})};
-  d.addEventListener('dblclick',fsT);w.addEventListener('keydown',e=>{if(e.code==='KeyF')fsT()});
+  d.addEventListener('dblclick',fsT);w.addEventListener('keydown',e=>{if(e.code==='KeyF'){fsT();return}if(e.code==='Escape')return;const k=new KeyboardEvent('keydown',{code:e.code,key:e.key,shiftKey:e.shiftKey,repeat:e.repeat,bubbles:true,cancelable:true});document.body.dispatchEvent(k);if(k.defaultPrevented)e.preventDefault()});
+  w.addEventListener('keyup',e=>document.body.dispatchEvent(new KeyboardEvent('keyup',{code:e.code,key:e.key,bubbles:true})));w.addEventListener('blur',()=>{if(sHeld){sHeld=false;sOff()}});
   w.addEventListener('pagehide',()=>{o.win=null;countOpen();renderDisp()});
   try{w.moveTo(s.l,s.t);w.resizeTo(s.aw||s.w,s.ah||s.h)}catch(_){}
   o.win=w;o.cv=c;o.ctx=c.getContext('2d',{alpha:false});countOpen();renderDisp();
@@ -1515,7 +1516,8 @@ function tgl(k,label){S[k]=S[k]?0:1;if(k==='tOn'||k==='lOn')drawText();$('t-'+k)
 function cycleSel(id,dir){const el=$(id),n=el.options.length;el.selectedIndex=(el.selectedIndex+dir+n)%n;S[el.dataset.k]=+el.value;toast(el.options[el.selectedIndex].text,1000)}
 function stepClip(d,dir){const bk=bankOf(d),n=bk.length,k=Math.max(0,bk.indexOf(pend[d]??S.clip[d]));launch(d,bk[(k+dir+n)%n])}
 function setMaster(v){S.master=Math.round(Math.max(0,Math.min(1.5,v))*100)/100;const el=$('f-master');el.value=S.master;fill(el);toast('Master '+S.master.toFixed(2),800)}
-addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code,sh=e.shiftKey;
+addEventListener('keydown',e=>{if(e.target.matches?.('input[type=text],textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.matches?.('select')){if(/^(Arrow|Enter|Space|Home|End|Page|Tab|Escape)/.test(e.code))return;e.preventDefault();e.target.blur()}const c=e.code,sh=e.shiftKey;
   if(sh&&/^Digit[1-9]$/.test(c)){const n=+c.slice(5);if(n<=7){const [k,l]=BFX[n-1];tgl(k,l)}else if(n===8)cycleSel('tAnim',1);else{for(const k of['oP','oS','oF','oK','oN','oR']){S[k]=0;$('t-'+k).setAttribute('aria-pressed','false')}toast('Overlay OFF',1000)}}
   else if(/^Digit[1-9]$/.test(c))launch(0,bankOf(0)[+c.slice(5)-1]);
   else if(sh&&c==='Digit0')tgl('cOn','Overlay custom');
@@ -1554,6 +1556,9 @@ addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select')||e
   else if(c==='Period')stepClip(sh?1:0,1);
   else if(c==='Escape'){document.querySelectorAll('.modal:not(#mob)').forEach(m=>m.classList.remove('show'));if(medC)closeMed();if(document.body.classList.contains('learn'))toggleLearn()}});
 addEventListener('keyup',e=>{if(e.code==='KeyS')sUp()});
+addEventListener('change',e=>{if(e.target.matches?.('select'))e.target.blur()},true);
+/* a release that never arrives (focus moved to an output window) must not leave the strobe stuck */
+addEventListener('blur',()=>{if(sHeld){sHeld=false;sOff()}});
 
 /* ---------- MIDI learn ---------- */
 let maps={},learnEl=null,midiOk=false;try{maps=JSON.parse(localStorage.getItem('mixdeck-vj-midi')||'{}')}catch(_){}
