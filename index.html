@@ -185,7 +185,7 @@ body.church #church{display:grid;grid-column:1/-1;grid-row:2/4;grid-template-col
 .ci i{font-style:normal;color:var(--dim);font-size:12px;min-width:16px;text-align:right}
 .ci .on{width:8px;height:8px;border-radius:50%;background:var(--live);flex-shrink:0}
 .ci span.ca{display:none;gap:2px}.ci:hover span.ca,.ci.sel span.ca{display:flex}
-.ci span.ca button{height:24px;padding:0 6px;font-size:13px}
+.ci span.ca button{height:24px;padding:0 6px;font-size:13px}.ci span.ca button.del:hover,.ci span.ca button.arm{background:var(--live);border-color:var(--live);color:#fff}
 #chGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,200px),1fr));grid-auto-rows:auto;gap:12px;padding:12px;align-content:start;align-items:start}
 .sl{aspect-ratio:16/9;position:relative;cursor:pointer;border-radius:8px;background:#050607;outline:1px solid #262b32;transition:outline-color .12s}
 .sl:hover{outline-color:#4a515c}
@@ -336,12 +336,12 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
   <div class="pan chL">
     <div class="ph2"><h2>Ibadah</h2><span class="note" id="chSvN"></span><div class="sp"></div><button id="chSvClr" title="Kosongkan susunan ibadah (klik dua kali)">KOSONGKAN</button></div>
     <div id="chSv" class="chList"></div>
-    <div class="ph2"><div class="tabs" style="margin:0"><button id="chTabS" aria-pressed="true" title="Lagu dan teks">LAGU</button><button id="chTabD" aria-pressed="false" title="Slide pastor dari PDF atau PPTX">SLIDE PASTOR</button></div><div class="sp"></div><button id="chNew" title="Buat lagu atau teks baru">+ BARU</button><label class="btn" id="chImpL" for="chImp" title="Impor lirik dari file .txt (boleh banyak sekaligus)">IMPOR</label><label class="btn" id="chImpDL" for="chImpD" style="display:none" title="Impor slide khotbah dari PDF atau PowerPoint (.pptx)">IMPOR</label><input type="file" id="chImp" accept=".txt,text/plain" multiple hidden><input type="file" id="chImpD" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden></div>
+    <div class="ph2"><div class="tabs" style="margin:0"><button id="chTabS" aria-pressed="true" title="Lagu dan teks">LAGU</button><button id="chTabD" aria-pressed="false" title="Slide pastor dari PDF atau PPTX">SLIDE</button><button id="chTabM" aria-pressed="false" title="Video dan gambar sebagai slide">MEDIA</button></div><div class="sp"></div><button id="chNew" title="Buat lagu atau teks baru">+ BARU</button><label class="btn" id="chImpL" for="chImp" title="Impor lirik dari file .txt (boleh banyak sekaligus)">IMPOR</label><label class="btn" id="chImpDL" for="chImpD" style="display:none" title="Impor slide khotbah dari PDF atau PowerPoint (.pptx)">IMPOR</label><input type="file" id="chImp" accept=".txt,text/plain" multiple hidden><label class="btn" id="chImpML" for="chImpM" style="display:none" title="Impor video atau gambar sebagai slide (boleh banyak sekaligus)">IMPOR</label><input type="file" id="chImpM" accept="video/*,image/*" multiple hidden><input type="file" id="chImpD" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden></div>
     <input type="text" id="chQ" placeholder="Cari lagu…" aria-label="Cari lagu">
     <div id="chLib" class="chList"></div>
   </div>
   <div class="pan chC">
-    <div class="ph2"><h2 id="chTi">Pilih lagu</h2><span class="note" id="chInfo"></span><div class="sp"></div><button id="chBibB" title="Alkitab: cari ayat dan tayangkan (Shift+B)">ALKITAB</button><button id="chLyB" title="Cari lirik di internet (Shift+L)">CARI LIRIK</button><button id="chKeys" title="Pintasan keyboard (H)">PINTASAN</button><input type="range" id="chTw" min="140" max="340" step="10" value="200" title="Ukuran slide" style="width:80px"><button id="chEdit" title="Edit lirik lagu ini">EDIT</button><button id="chAdd" title="Masukkan ke susunan ibadah">+ IBADAH</button></div>
+    <div class="ph2"><h2 id="chTi">Pilih lagu</h2><span class="note" id="chInfo"></span><div class="sp"></div><button id="chBibB" title="Alkitab: cari ayat dan tayangkan (Shift+B)">ALKITAB</button><button id="chLyB" title="Cari lirik di internet (Shift+L)">CARI LIRIK</button><button id="chKeys" title="Pintasan keyboard (H)">PINTASAN</button><input type="range" id="chTw" min="140" max="340" step="10" value="200" title="Ukuran slide" style="width:80px"><button id="chLoop" style="display:none" title="Video diulang terus">LOOP</button><button id="chSnd" style="display:none" title="Suara video">SUARA</button><button id="chEdit" title="Edit lirik lagu ini">EDIT</button><button id="chAdd" title="Masukkan ke susunan ibadah">+ IBADAH</button></div>
     <div id="chGrid"></div>
   </div>
   <div class="chR">
@@ -896,7 +896,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-11';
+const MM_VER='2026.12.20-12';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1846,7 +1846,7 @@ const CH=Object.assign({anim:1,amb:0,font:'Barlow Semi Condensed',pos:'c',col:'#
 const ch={sel:SONGS[0]?.id||null,live:null,clr:false,quick:null,edit:null};
 const songOf=id=>id==='quick'?{id:'quick',t:'Teks cepat',n:0,raw:''}:id==='bible'?(ch.bible?{id:'bible',t:ch.bible.t,n:0,raw:''}:null):SONGS.find(s=>s.id===id);
 const SECRX=/^((?:verse|bait|ayat|chorus|reff?|refrain|koor|pre[- ]?chorus|bridge|jembatan|intro|outro|ending|coda|interlude|instrumen\w*|tag|open worship|vamp)(?:\s*\d+)?(?:\s*\([^)]*\))?)\s*:?\s*((?:\d+\s*[xX×])?)$/i;
-function slidesOf(s){if(!s)return[];if(s.id==='quick')return ch.quick?[ch.quick]:[];if(s.id==='bible')return ch.bible?ch.bible.slides:[];if(s.kind==='deck'){const d=DECK.get(s.id);if(!d)deckLoad(s.id);return Array.from({length:s.n},(_,i)=>({lb:'Slide '+(i+1),text:'',img:i,note:d?.notes?.[i]||''}))}const out=[];let lb='';
+function slidesOf(s){if(!s)return[];if(s.id==='quick')return ch.quick?[ch.quick]:[];if(s.id==='bible')return ch.bible?ch.bible.slides:[];if(s.kind==='deck'||s.kind==='media'){const d=DECK.get(s.id),M=s.kind==='media';if(!d)deckLoad(s.id);return Array.from({length:s.n},(_,i)=>({lb:M?(s.names?.[i]||'Media '+(i+1)):'Slide '+(i+1),text:'',img:i,vid:M&&s.types?.[i]==='v',note:M?'':d?.notes?.[i]||''}))}const out=[];let lb='';
   const blocks=[];let cur=[];const push=()=>{if(cur.length)blocks.push({lb,lines:cur});cur=[]};
   for(const raw of String(s.raw||'').replace(/\r/g,'').split('\n')){const l=raw.trim();const m=l.match(/^\[([^\]]+)\]\s*(.{0,20})$/)||l.match(SECRX);
     if(m){push();lb=(m[1].trim()+(m[2]?' '+m[2].trim():'')).replace(/:$/,'');continue}if(!l||/^[-–—_=*~.]{3,}$/.test(l)){push();continue}cur.push(l)}push();
@@ -1860,6 +1860,7 @@ const ly={c:[document.createElement('canvas'),document.createElement('canvas')],
 ly.t.forEach(t=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))});
 function lyPaint(k){const k0=k,sl=ly.s[k],c=ly.c[k];if(!sl||!W)return;const w=Math.min(W,1920),h=Math.max(2,Math.round(w*H/W));if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   const g=c.getContext('2d');g.clearRect(0,0,w,h);
+  if(sl._v){const v=sl._v,vw=v.videoWidth||16,vh=v.videoHeight||9,k=Math.min(w/vw,h/vh);g.fillStyle='#000';g.fillRect(0,0,w,h);if(v.readyState>=2)g.drawImage(v,(w-vw*k)/2,(h-vh*k)/2,vw*k,vh*k);gl.bindTexture(gl.TEXTURE_2D,ly.t[k0]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);return}
   if(sl._b){const b=sl._b,k=Math.min(w/b.width,h/b.height);g.fillStyle='#000';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(b,(w-b.width*k)/2,(h-b.height*k)/2,b.width*k,b.height*k);gl.bindTexture(gl.TEXTURE_2D,ly.t[k0]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);return}
   const caps=s=>CH.caps?s.toUpperCase():s,l3=CH.pos==='l3';
   const maxW=w*(l3?.86:.88),boxH=h*(l3?.24:CH.pos==='c'?.82:.42);let f=h*CH.size/100*(l3?.8:1);const fam=`"${CH.font}",Arial,sans-serif`;
@@ -1875,26 +1876,27 @@ function lyPaint(k){const k0=k,sl=ly.s[k],c=ly.c[k];if(!sl||!W)return;const w=Ma
   gl.bindTexture(gl.TEXTURE_2D,ly.t[k]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
 function lyShow(sl){const k=1-ly.cur;ly.s[k]=sl;lyPaint(k);ly.g[k]=1;ly.g[ly.cur]=0;ly.cur=k;if(!(CH.dur>0)){ly.a[k]=1;ly.a[1-k]=0}}
 function lyHide(){ly.g=[0,0];if(!(CH.dur>0))ly.a=[0,0]}
-function lyStep(dt){const s=CH.dur>0?dt/CH.dur:1;for(const k of[0,1])ly.a[k]=ly.g[k]>ly.a[k]?Math.min(ly.g[k],ly.a[k]+s):Math.max(ly.g[k],ly.a[k]-s)}
+function lyStep(dt){const s=CH.dur>0?dt/CH.dur:1;for(const k of[0,1]){ly.a[k]=ly.g[k]>ly.a[k]?Math.min(ly.g[k],ly.a[k]+s):Math.max(ly.g[k],ly.a[k]-s);
+    const v=ly.s[k]?._v;if(v){if(ly.a[k]===0&&ly.g[k]===0){if(!v.paused)v.pause()}else if(v.currentTime!==ly.s[k]._t||ly.s[k]._t==null){ly.s[k]._t=v.currentTime;lyPaint(k)}}}}
 const lyOn=()=>ly.a[0]>0||ly.a[1]>0;
 window.lyRefresh=()=>{for(const k of[0,1])if(ly.s[k])lyPaint(k)};
 /* ---- UI ---- */
 function chRenderLists(){const q=($('chQ').value||'').toLowerCase().trim(),liveId=ch.live&&!ch.clr?ch.live.id:null;
-  $('chSv').innerHTML=SV.length?SV.map((id,i)=>{const s=songOf(id);return s?`<div class="ci${ch.sel===id?' sel':''}" data-id="${id}" data-sv="${i}">${liveId===id?'<span class="on"></span>':''}<i>${i+1}</i><b>${s.kind==='deck'?'▣ ':''}${esc(s.t)}</b><span class="ca"><button data-a="up" title="Naik">↑</button><button data-a="dn" title="Turun">↓</button><button data-a="rm" title="Keluarkan dari ibadah">✕</button></span></div>`:''}).join(''):'<p class="empty note" style="padding:8px">Susunan ibadah kosong. Pilih lagu di bawah lalu tekan + atau + IBADAH.</p>';
+  $('chSv').innerHTML=SV.length?SV.map((id,i)=>{const s=songOf(id);return s?`<div class="ci${ch.sel===id?' sel':''}" data-id="${id}" data-sv="${i}">${liveId===id?'<span class="on"></span>':''}<i>${i+1}</i><b>${s.kind==='deck'?'▣ ':s.kind==='media'?'▶ ':''}${esc(s.t)}</b><span class="ca"><button data-a="up" title="Naik">↑</button><button data-a="dn" title="Turun">↓</button><button data-a="rm" title="Keluarkan dari ibadah">✕</button></span></div>`:''}).join(''):'<p class="empty note" style="padding:8px">Susunan ibadah kosong. Pilih lagu di bawah lalu tekan + atau + IBADAH.</p>';
   $('chSvN').textContent=SV.length?SV.length+' item':'';
-  const L=SONGS.filter(s=>(chTab==='deck')===(s.kind==='deck')).filter(s=>!q||s.t.toLowerCase().includes(q)||s.raw.toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t,'id'));
-  $('chLib').innerHTML=L.map(s=>`<div class="ci${ch.sel===s.id?' sel':''}" data-id="${s.id}">${liveId===s.id?'<span class="on"></span>':''}<b>${esc(s.t)}</b><span class="ca"><button data-a="add" title="Masukkan ke susunan ibadah">+</button></span></div>`).join('')||(chTab==='deck'?'<p class="note" style="padding:8px">Belum ada slide pastor. Tekan IMPOR untuk memilih file PDF atau PowerPoint (.pptx).</p>':'<p class="note" style="padding:8px">Tidak ada lagu.</p>')}
+  const L=SONGS.filter(s=>(s.kind||'song')===chTab).filter(s=>!q||s.t.toLowerCase().includes(q)||s.raw.toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t,'id'));
+  $('chLib').innerHTML=L.map(s=>`<div class="ci${ch.sel===s.id?' sel':''}" data-id="${s.id}">${liveId===s.id?'<span class="on"></span>':''}<b>${s.kind==='media'?(s.vids?'▶ ':'▣ '):''}${esc(s.t)}</b><span class="ca"><button data-a="add" title="Masukkan ke susunan ibadah">+</button><button data-a="del" class="del" title="Hapus (klik dua kali)">✕</button></span></div>`).join('')||(chTab==='media'?'<p class="note" style="padding:8px">Belum ada media. Tekan IMPOR untuk memilih video atau gambar. Satu kali impor menjadi satu set slide.</p>':chTab==='deck'?'<p class="note" style="padding:8px">Belum ada slide pastor. Tekan IMPOR untuk memilih file PDF atau PowerPoint (.pptx).</p>':'<p class="note" style="padding:8px">Tidak ada lagu.</p>')}
 function chRenderGrid(){const s=songOf(ch.sel),sl=slidesOf(s);$('chTi').textContent=s?s.t:'Pilih lagu';$('chInfo').textContent=s?sl.length+' slide':'';
-  $('chEdit').disabled=!s||s.id==='quick'||s.id==='bible';$('chEdit').textContent=s?.kind==='deck'?'NAMA':'EDIT';$('chAdd').disabled=!s||s.id==='quick'||s.id==='bible';
+  $('chEdit').disabled=!s||s.id==='quick'||s.id==='bible';$('chEdit').textContent=s?.kind==='deck'||s?.kind==='media'?'NAMA':'EDIT';$('chLoop').style.display=$('chSnd').style.display=s?.kind==='media'&&s.vids?'':'none';if(s?.kind==='media'){$('chLoop').setAttribute('aria-pressed',s.loop!==0);$('chSnd').setAttribute('aria-pressed',!!s.snd)}$('chAdd').disabled=!s||s.id==='quick'||s.id==='bible';
   const nx=chNextOf(),ni=nx&&nx.id===s?.id?nx.idx:-1;let prevLb=null;
   $('chGrid').innerHTML=sl.map((x,i)=>{const lv=ch.live&&ch.live.id===s.id&&ch.live.idx===i;
-    return `<div class="sl${lv?' live'+(ch.clr?' clr':''):''}${i===ni&&!lv?' next':''}" data-i="${i}" style="--sc:${secCol(x.lb)}"><span class="n">${i+1}</span>${x.img!=null?`<div class="in" style="padding:0 0 20px">${DECK.get(s.id)?.thumbs?.[x.img]?`<img src="${DECK.get(s.id).thumbs[x.img]}" alt="" style="width:100%;height:100%;object-fit:contain;display:block">`:'<span class="note">Memuat…</span>'}</div>`:`<div class="in">${esc(CH.caps?x.text.toUpperCase():x.text)}${x.ref?`<small>${esc(x.ref)}</small>`:''}</div>`}<span class="lb">${esc(x.lb||'Slide')}</span></div>`}).join('')||'<p class="note" style="grid-column:1/-1">Belum ada slide. Tekan EDIT untuk menulis lirik.</p>';
+    return `<div class="sl${lv?' live'+(ch.clr?' clr':''):''}${i===ni&&!lv?' next':''}" data-i="${i}" style="--sc:${x.img!=null?'#c9ced5':secCol(x.lb)}"><span class="n">${i+1}</span>${x.img!=null?`<div class="in" style="padding:0 0 20px">${DECK.get(s.id)?.thumbs?.[x.img]?`<img src="${DECK.get(s.id).thumbs[x.img]}" alt="" style="width:100%;height:100%;object-fit:contain;display:block">`:'<span class="note">Memuat…</span>'}</div>`:`<div class="in">${esc(CH.caps?x.text.toUpperCase():x.text)}${x.ref?`<small>${esc(x.ref)}</small>`:''}</div>`}<span class="lb">${esc(x.lb||'Slide')}</span></div>`}).join('')||'<p class="note" style="grid-column:1/-1">Belum ada slide. Tekan EDIT untuk menulis lirik.</p>';
   chRenderNext()}
 function chNextOf(){const s=songOf(ch.sel);if(!s)return null;const sl=slidesOf(s),i=ch.live&&ch.live.id===s.id?ch.live.idx+1:0;if(i<sl.length)return{id:s.id,idx:i,s:sl[i]};
   const k=SV.indexOf(s.id);if(k>=0&&k<SV.length-1){const n=songOf(SV[k+1]),ns=slidesOf(n);if(ns.length)return{id:n.id,idx:0,s:ns[0],t:n.t}}return null}
 function chRenderNext(){const n=chNextOf();$('chNext').textContent=n?(n.t?`[${n.t}] `:'')+(n.s.lb?n.s.lb+' · ':'')+(n.s.text||n.s.note||'').replace(/\n/g,' / '):'–'}
 function chSelect(id){ch.sel=id;chRenderLists();chRenderGrid();$('chGrid').scrollTop=0}
-function chGo(id,idx){const s=songOf(id),sl=slidesOf(s)[idx];if(!sl)return;ch.live={id,idx};ch.clr=false;if(ch.sel!==id){ch.sel=id;chRenderLists()}if(sl.img!=null){deckBmp(id,sl.img).then(b=>{if(b&&ch.live?.id===id&&ch.live.idx===idx&&!ch.clr){sl._b=b;lyShow(sl)}});deckBmp(id,sl.img+1)}else lyShow(sl);chRenderGrid();chRenderLists();
+function chGo(id,idx){const s=songOf(id),sl=slidesOf(s)[idx];if(!sl)return;ch.live={id,idx};ch.clr=false;if(ch.sel!==id){ch.sel=id;chRenderLists()}if(sl.vid){chVideo(s,id,idx,sl)}else if(sl.img!=null){deckBmp(id,sl.img).then(b=>{if(b&&ch.live?.id===id&&ch.live.idx===idx&&!ch.clr){sl._b=b;lyShow(sl)}});if(!(s.types?.[sl.img+1]==='v'))deckBmp(id,sl.img+1)}else lyShow(sl);chRenderGrid();chRenderLists();
   const el=$('chGrid').querySelector(`.sl[data-i="${idx}"]`);el?.scrollIntoView({block:'nearest'})}
 function chNext(){const n=chNextOf();if(n)chGo(n.id,n.idx)}
 function chPrev(){const s=songOf(ch.sel);if(!s)return;if(ch.live&&ch.live.id===s.id&&ch.live.idx>0){chGo(s.id,ch.live.idx-1);return}
@@ -1917,7 +1919,8 @@ $('tabVJ').addEventListener('click',()=>setMode(false));$('tabCH').addEventListe
 $('chSv').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r)return;const i=+r.dataset.sv,a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='up'&&i>0){[SV[i-1],SV[i]]=[SV[i],SV[i-1]]}else if(a==='dn'&&i<SV.length-1){[SV[i+1],SV[i]]=[SV[i],SV[i+1]]}else if(a==='rm')SV.splice(i,1);else{chSelect(r.dataset.id);return}
   chSaveSongs();chRenderLists();chRenderNext()});
-$('chLib').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r)return;const id=r.dataset.id;
+$('chLib').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r)return;const id=r.dataset.id;const db=e.target.closest('[data-a="del"]');
+  if(db){if(db.dataset.arm){chDelete(id)}else{db.dataset.arm=1;db.textContent='HAPUS?';db.classList.add('arm');setTimeout(()=>{if(db.isConnected){delete db.dataset.arm;db.textContent='✕';db.classList.remove('arm')}},2500)}return}
   if(e.target.closest('[data-a="add"]')){SV.push(id);chSaveSongs();chRenderLists();chRenderNext();toast('Masuk susunan ibadah',1200);return}chSelect(id)});
 $('chLib').addEventListener('dblclick',e=>{const r=e.target.closest('.ci');if(r)chEdit(r.dataset.id)});
 $('chQ').addEventListener('input',chRenderLists);
@@ -1938,14 +1941,15 @@ $('chDur').addEventListener('change',e=>{CH.dur=+e.target.value;chSave(CHST,CH)}
 for(const [id,k] of[['chSh','sh'],['chOl','ol'],['chBox','box'],['chCaps','caps']])$(id).addEventListener('click',()=>{CH[k]=CH[k]?0:1;chStyleUI();chStyle()});
 $('chQgo').addEventListener('click',()=>{const t=$('chQt').value.trim();if(!t){toast('Ketik teksnya dulu',1500);return}ch.quick={lb:'Teks cepat',text:t,ref:$('chQr').value.trim()};chGo('quick',0)});
 /* editor */
-function chEdit(id){const s=id?SONGS.find(x=>x.id===id):null;ch.edit=s?s.id:null;const dk=s?.kind==='deck';$('chEdTx').style.display=$('chEdN').style.display=$('chEdN').previousElementSibling.style.display=dk?'none':'';$('chEdT').textContent=dk?'Slide pastor: ganti nama atau hapus':s?'Edit lagu':'Lagu baru';$('chEdTi').value=s?s.t:'';$('chEdTx').value=s?s.raw:'';$('chEdN').value=String(s?.n||0);
+function chEdit(id){const s=id?SONGS.find(x=>x.id===id):null;ch.edit=s?s.id:null;const dk=s?.kind==='deck'||s?.kind==='media';$('chEdTx').style.display=$('chEdN').style.display=$('chEdN').previousElementSibling.style.display=dk?'none':'';$('chEdT').textContent=dk?(s.kind==='media'?'Media: ganti nama atau hapus':'Slide pastor: ganti nama atau hapus'):s?'Edit lagu':'Lagu baru';$('chEdTi').value=s?s.t:'';$('chEdTx').value=s?s.raw:'';$('chEdN').value=String(s?.n||0);
   $('chEdDel').style.display=s?'':'none';$('chEd').classList.add('show');setTimeout(()=>(s?$('chEdTx'):$('chEdTi')).focus(),30)}
 $('chNew').addEventListener('click',()=>chEdit(null));$('chEdit').addEventListener('click',()=>chEdit(ch.sel));$('chEdX').addEventListener('click',()=>$('chEd').classList.remove('show'));
 $('chEdOk').addEventListener('click',()=>{const t=$('chEdTi').value.trim()||'Tanpa judul',raw=$('chEdTx').value,n=+$('chEdN').value;
-  let s=ch.edit&&SONGS.find(x=>x.id===ch.edit);if(s)Object.assign(s,s.kind==='deck'?{t}:{t,raw,n});else{s={id:'s'+Date.now().toString(36),t,raw,n};SONGS.push(s)}
+  let s=ch.edit&&SONGS.find(x=>x.id===ch.edit);if(s)Object.assign(s,s.kind==='deck'||s.kind==='media'?{t}:{t,raw,n});else{s={id:'s'+Date.now().toString(36),t,raw,n};SONGS.push(s)}
   chSaveSongs();$('chEd').classList.remove('show');chSelect(s.id);if(ch.live?.id===s.id&&!ch.clr){const sl=slidesOf(s);if(sl[ch.live.idx])lyShow(sl[ch.live.idx])}});
-let chDelT=0;$('chEdDel').addEventListener('click',()=>{const n=performance.now();if(n-chDelT>600){chDelT=n;toast('Klik dua kali untuk menghapus lagu',1500);return}
-  if(SONGS.find(x=>x.id===ch.edit)?.kind==='deck'){idbDel(ch.edit);DECK.delete(ch.edit)}SONGS=SONGS.filter(x=>x.id!==ch.edit);SV=SV.filter(x=>x!==ch.edit);if(ch.sel===ch.edit)ch.sel=SONGS[0]?.id||null;chSaveSongs();$('chEd').classList.remove('show');chRenderLists();chRenderGrid()});
+function chDelete(id){const s=SONGS.find(x=>x.id===id);if(!s)return;if(s.kind==='deck'||s.kind==='media'){idbDel(id);const D=DECK.get(id);D?.thumbs?.forEach(u=>URL.revokeObjectURL(u));DECK.delete(id)}
+  if(ch.live?.id===id){lyHide();ch.live=null}SONGS=SONGS.filter(x=>x.id!==id);SV=SV.filter(x=>x!==id);if(ch.sel===id)ch.sel=null;chSaveSongs();chRenderLists();chRenderGrid();toast(`"${s.t}" dihapus`,1500)}
+let chDelT=0;$('chEdDel').addEventListener('click',()=>{const n=performance.now();if(n-chDelT>600){chDelT=n;toast('Klik dua kali untuk menghapus',1500);return}$('chEd').classList.remove('show');chDelete(ch.edit)});
 $('chImp').addEventListener('change',async e=>{let n=0,last=null;for(const f of e.target.files){const raw=await f.text();const t=f.name.replace(/\.[^.]+$/,'');last={id:'s'+Date.now().toString(36)+n,t,raw,n:0};SONGS.push(last);n++}
   e.target.value='';if(n){chSaveSongs();chSelect(last.id);toast(n+' lagu diimpor',1500)}});
 /* keys in church mode: arrows / space / page keys move slides, F1–F4 clear layers */
@@ -1964,8 +1968,8 @@ function stagePaint(g,x0,y0,dw,dh,mini){g.save();g.translate(x0,y0);g.beginPath(
   g.textAlign='right';g.fillStyle='#fff';g.font=`700 ${7*u}px ${fam}`;g.fillText(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),dw-3*u,2*u);
   const fit=(txt,x,y,mw,mh,fs,col)=>{let L;for(let i=0;i<20;i++){g.font=`700 ${fs}px ${fam}`;L=[];for(const p of txt.split('\n')){let l='';for(const wd of p.split(/\s+/)){const t=l?l+' '+wd:wd;if(g.measureText(t).width>mw&&l){L.push(l);l=wd}else l=t}L.push(l)}if(L.length*fs*1.15<=mh)break;fs*=.92}
     g.fillStyle=col;g.textAlign='left';L.forEach((l,i)=>g.fillText(l,x,y+i*fs*1.15))};
-  if(s&&s.img!=null){const D=DECK.get(ch.live.id),cb=D?.bv?.get(s.img),nb=n&&n.id===ch.live.id&&n.s.img!=null?D?.bv?.get(n.s.img):null,cw=dw*.6-4*u;
-    const pic=(b,x,y,mw,mh)=>{if(!b){g.strokeStyle='#333';g.strokeRect(x,y,mw,mh);return}const k=Math.min(mw/b.width,mh/b.height);g.drawImage(b,x,y,b.width*k,b.height*k)};
+  if(s&&s.img!=null){const D=DECK.get(ch.live.id),cb=s.vid?ly.s[ly.cur]?._v:D?.bv?.get(s.img),nb=n&&n.id===ch.live.id&&n.s.img!=null?D?.bv?.get(n.s.img):null,cw=dw*.6-4*u;
+    const pic=(b,x,y,mw,mh)=>{const bw=b?.videoWidth||b?.width,bh=b?.videoHeight||b?.height;if(!b||!bw){g.strokeStyle='#333';g.strokeRect(x,y,mw,mh);return}const k=Math.min(mw/bw,mh/bh);g.drawImage(b,x,y,bw*k,bh*k)};
     pic(cb,3*u,13*u,cw,84*u);g.fillStyle='#ffd400';g.font=`700 ${3.5*u}px ${fam}`;g.textAlign='left';const rx=dw*.6+2*u,rw=dw-rx-3*u;g.fillText('BERIKUTNYA',rx,13*u);pic(nb,rx,18*u,rw,rw*9/16);
     if(s.note)fit(s.note,rx,20*u+rw*9/16+2*u,rw,80*u-rw*9/16-4*u,4.5*u,'#fff');g.restore();return}
   if(s)fit(s.text+(s.ref?'\n'+s.ref:''),3*u,13*u,dw-6*u,52*u,10*u,'#fff');
@@ -2123,8 +2127,29 @@ async function importDeck(f){const ext=f.name.split('.').pop().toLowerCase(),t=f
   try{await idbPut(id,r)}catch(_){toast('Penyimpanan browser penuh. Hapus slide lama dulu.',6000);return null}
   const s={id,t,kind:'deck',n:r.slides.length,src:ext,raw:r.notes.join(' ')};SONGS.push(s);chSaveSongs();toast(`${t}: ${r.slides.length} slide siap`+(ext==='pptx'?' (PPTX dibaca sederhana; untuk tampilan persis simpan sebagai PDF)':''),ext==='pptx'?7000:3000);return s}
 $('chImpD').addEventListener('change',async e=>{const F=[...e.target.files];e.target.value='';let last=null;for(const f of F){const s=await importDeck(f);if(s)last=s}if(last){chLibTab('deck');chSelect(last.id)}});
-let chTab='song';function chLibTab(t){chTab=t;$('chTabS').setAttribute('aria-pressed',t==='song');$('chTabD').setAttribute('aria-pressed',t==='deck');$('chNew').style.display=t==='song'?'':'none';$('chImpL').style.display=t==='song'?'':'none';$('chImpDL').style.display=t==='deck'?'':'none';chRenderLists()}
-$('chTabS').addEventListener('click',()=>chLibTab('song'));$('chTabD').addEventListener('click',()=>chLibTab('deck'));
+let chTab='song';function chLibTab(t){chTab=t;$('chTabS').setAttribute('aria-pressed',t==='song');$('chTabD').setAttribute('aria-pressed',t==='deck');$('chTabM').setAttribute('aria-pressed',t==='media');$('chImpML').style.display=t==='media'?'':'none';$('chNew').style.display=t==='song'?'':'none';$('chImpL').style.display=t==='song'?'':'none';$('chImpDL').style.display=t==='deck'?'':'none';chRenderLists()}
+$('chTabS').addEventListener('click',()=>chLibTab('song'));$('chTabD').addEventListener('click',()=>chLibTab('deck'));$('chTabM').addEventListener('click',()=>chLibTab('media'));
+
+/* ---- media slides: videos and pictures, kept in IndexedDB like the pastor slides ---- */
+let chVs=[];
+async function chVideo(s,id,idx,sl){await deckLoad(id);const b=DECK.get(id)?.slides[sl.img];if(!b)return;
+  const v=mkVid();v.playsInline=true;v.preload='auto';v.loop=s.loop!==0;v.muted=!s.snd;v.src=URL.createObjectURL(b);
+  chVs.push(v);while(chVs.length>2){const o=chVs.shift();try{o.pause();URL.revokeObjectURL(o.src);o.removeAttribute('src');o.load();o.remove()}catch(_){}}
+  v.addEventListener('loadeddata',()=>{if(ch.live?.id===id&&ch.live.idx===idx&&!ch.clr){sl._v=v;sl._t=null;lyShow(sl)}},{once:true});
+  try{await v.play()}catch(_){v.muted=true;try{await v.play()}catch(_){}}}
+async function mediaThumb(f){const c=document.createElement('canvas');c.width=320;c.height=180;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,320,180);
+  const fit=(el,w,h)=>{const k=Math.min(320/w,180/h);g.drawImage(el,(320-w*k)/2,(180-h*k)/2,w*k,h*k)};
+  try{if(f.type.startsWith('video')){const v=document.createElement('video');v.muted=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;
+      await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(ok,8000)});v.currentTime=Math.min(1,(v.duration||2)/3);await new Promise(ok=>{v.onseeked=ok;setTimeout(ok,4000)});
+      if(v.videoWidth)fit(v,v.videoWidth,v.videoHeight);g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(160,90,22,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(152,77);g.lineTo(152,103);g.lineTo(174,90);g.fill();URL.revokeObjectURL(u)}
+    else{const b=await createImageBitmap(f);fit(b,b.width,b.height);b.close()}}catch(_){}return toBlob(c,.8)}
+$('chImpM').addEventListener('change',async e=>{const F=[...e.target.files].filter(f=>/^(video|image)\//.test(f.type));e.target.value='';if(!F.length)return;
+  const rec={slides:[],thumbs:[],notes:[]},names=[],types=[];let i=0;for(const f of F){toast(`Impor media ${++i}/${F.length}…`,60000);rec.slides.push(f);rec.thumbs.push(await mediaThumb(f));rec.notes.push('');names.push(f.name.replace(/\.[^.]+$/,''));types.push(f.type.startsWith('video')?'v':'i')}
+  const id='m'+Date.now().toString(36);try{await idbPut(id,rec)}catch(_){toast('Penyimpanan browser penuh. Hapus media lama dulu.',6000);return}
+  const s={id,t:F.length===1?names[0]:`${names[0]} +${F.length-1}`,kind:'media',n:F.length,names,types,vids:types.includes('v'),loop:1,snd:0,raw:names.join(' ')};SONGS.push(s);chSaveSongs();
+  toast(`${F.length} media siap`,2000);chLibTab('media');chSelect(id)});
+$('chLoop').addEventListener('click',()=>{const s=songOf(ch.sel);if(!s||s.kind!=='media')return;s.loop=s.loop===0?1:0;chSaveSongs();$('chLoop').setAttribute('aria-pressed',s.loop!==0);if(ch.live?.id===s.id)chVs.forEach(v=>v.loop=s.loop!==0)});
+$('chSnd').addEventListener('click',()=>{const s=songOf(ch.sel);if(!s||s.kind!=='media')return;s.snd=s.snd?0:1;chSaveSongs();$('chSnd').setAttribute('aria-pressed',!!s.snd);if(ch.live?.id===s.id){const v=chVs[chVs.length-1];if(v)v.muted=!s.snd}});
 
 try{if(localStorage.getItem('mixmotion-mode')==='church')setTimeout(()=>setMode(true),0)}catch(_){}
 
