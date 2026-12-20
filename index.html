@@ -816,7 +816,7 @@ for(const d of[0,1]){const dk=$('deck'+d);
   dk.addEventListener('drop',e=>{e.preventDefault();dk.classList.remove('drop');const li=e.dataTransfer.getData('text/x-mm-clip');if(li!==''&&!e.dataTransfer.files.length){toDeck(CLIPS[+li],d);return}
     [...e.dataTransfer.files].forEach((f,k)=>addMedia(f,k===0?d:-1))})}
 function removeClip(i){const c=CLIPS[i];if(!c||c.type==='gen')return;if(c.el){c.el.pause?.();if(c.el.tagName==='VIDEO')c.el.remove();if(c.cam)c.el.srcObject?.getTracks().forEach(t=>t.stop())}CLIPS.splice(i,1);
-  if(c.pcam)camDrop(c.pcam);if(c.sbReady){c.sbReady.close();c.sbReady=null}if(c.lbT)gl.deleteTexture(c.lbT);
+  if(c.feed||c.vfNext)camUnfeed(c);if(c.pcam)camDrop(c.pcam);if(c.sbReady){c.sbReady.close();c.sbReady=null}if(c.lbT)gl.deleteTexture(c.lbT);
   if(c.tex)gl.deleteTexture(c.tex);if(c.url)URL.revokeObjectURL(c.url);if(libSel===c)libSel=null;if(medC===c)closeMed();
   if(PROGS.some(p=>p.src===c)){PROGS.forEach(p=>{if(p.src===c)p.src=CLIPS[0]});saveProgs();renderProgs()}
   S.clip=S.clip.map(v=>v===i?0:v>i?v-1:v);for(const d of[0,1])if(pend[d]!=null)pend[d]=pend[d]===i?null:pend[d]>i?pend[d]-1:pend[d];renderClips();remoteSync(1);toast('Klip dihapus: '+c.name)}
@@ -838,7 +838,7 @@ async function addCam(d){try{const used=new Set(CLIPS.filter(c=>c.devId).map(c=>
   const st=await navigator.mediaDevices.getUserMedia({video:{...(dev?{deviceId:{exact:dev.deviceId}}:{}),width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});
   const tr=st.getVideoTracks()[0],id=tr.getSettings?.().deviceId||'';if(id&&used.has(id)){st.getTracks().forEach(t=>t.stop());toast('Kamera ini sudah ada di library.',3000);return}
   const v=mkVid();v.muted=true;v.playsInline=true;v.srcObject=st;await v.play();const n=CLIPS.filter(c=>c.cam&&!c.pcam).length+1;
-  push({type:'video',cam:1,devId:id,mir:1,name:(tr.label||'Kamera').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i,'').slice(0,20)||'Kamera '+n,el:v,w:v.videoWidth,h:v.videoHeight,crop:[0,0,1,1],sw:'linear-gradient(135deg,#2a2f37,#111)'},d);camThumb(CLIPS[CLIPS.length-1])}catch(e){toast('Kamera '+BLOCK,6000)}}
+  push({type:'video',cam:1,devId:id,mir:1,stream:st,name:(tr.label||'Kamera').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i,'').slice(0,20)||'Kamera '+n,el:v,w:v.videoWidth,h:v.videoHeight,crop:[0,0,1,1],sw:'linear-gradient(135deg,#2a2f37,#111)'},d);const nc=CLIPS[CLIPS.length-1];camFeed(nc,st);camThumb(nc)}catch(e){toast('Kamera '+BLOCK,6000)}}
 function camThumb(c){setTimeout(()=>{try{if(!c.el.videoWidth)return;const k=document.createElement('canvas');k.width=192;k.height=108;k.getContext('2d').drawImage(c.el,0,0,192,108);c.sw=`url('${k.toDataURL('image/jpeg',.7)}') center/cover`;renderLib()}catch(_){}},1500)}
 
 /* ---------- Audio & beat ---------- */
@@ -932,7 +932,7 @@ const vStall=new Map();setInterval(()=>{const act=new Set([CLIPS[S.clip[0]],CLIP
   for(const c of act){if(c?.type!=='video'||c.cam)continue;const v=c.el;if(v.paused||v.ended||c.hold){vStall.delete(v);continue}
     const st=vStall.get(v)||{t:-1,n:0};if(v.currentTime===st.t){if(++st.n>=3){st.n=0;const t=v.currentTime;v.pause();if(v.duration&&t>=v.duration-.1)v.currentTime=0;v.play().catch(()=>{})}}else{st.t=v.currentTime;st.n=0}vStall.set(v,st)}},500);
 /* true once per newly decoded video frame (requestVideoFrameCallback), so a 30 fps camera is uploaded 30× a second, not every render */
-function newFrame(c,v){if(v.requestVideoFrameCallback){if(c.vfv!==v){c.vfv=v;c.nf=1;const cb=()=>{if(c.vfv!==v)return;c.nf=1;c.nfT=performance.now();v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb)}
+function newFrame(c,v){if(!c.cam)return v.currentTime!==c.lt;if(v.requestVideoFrameCallback){if(c.vfv!==v){c.vfv=v;c.nf=1;const cb=()=>{if(c.vfv!==v)return;c.nf=1;c.nfT=performance.now();v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb)}
     if(c.nf||c.uf==null){c.nf=0;return true}
     /* safety: a seek while paused, or a browser that stops calling back for a hidden video */
     return v.currentTime!==c.lt&&(v.paused||performance.now()-(c.nfT||0)>90)}
@@ -999,6 +999,18 @@ try{const src=[sbGray,sbDown,sbMatch,sbEst].map(f=>f.toString()).join('\n')+`
 const prev=new Map();onmessage=e=>{const {id,key,bmp,w,h}=e.data;let out=[0,0,0,1];try{const k=new OffscreenCanvas(w,h),x=k.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,w,h);bmp.close();
   const [g,vr]=sbGray(x.getImageData(0,0,w,h).data,w*h),p=prev.get(key);prev.set(key,{g,w,h});if(p&&p.w===w&&p.h===h)out=sbEst(p.g,g,w,h,vr)}catch(_){}postMessage({id,out})};`;
   sbW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));sbW.onmessage=e=>{const f=sbCb.get(e.data.id);sbCb.delete(e.data.id);f&&f(e.data.out)};sbW.onerror=()=>{sbW=null}}catch(_){sbW=null}
+/* Cameras: read every frame straight from the stream (MediaStreamTrackProcessor). Each frame is shown exactly once,
+   at the camera's own rate, without depending on a hidden video element. */
+function camFeed(c,stream){camUnfeed(c);const tr=stream?.getVideoTracks?.()[0];if(!tr||!window.MediaStreamTrackProcessor)return;let rd;
+  try{rd=new MediaStreamTrackProcessor({track:tr,maxBufferSize:2}).readable.getReader()}catch(_){return}const feed={rd};c.feed=feed;
+  (async()=>{try{for(;;){const {value:f,done}=await rd.read();if(done)break;if(c.feed!==feed){f.close();break}c.fc=(c.fc||0)+1;
+    if(c.f?.stb>0&&sbW)stabFrame(c,f);else{c.vfNext?.close();c.vfNext=f}}}catch(_){}if(c.feed===feed){c.feed=null;c.vfNext?.close();c.vfNext=null}})()}
+function camUnfeed(c){const f=c.feed;c.feed=null;try{f?.rd.cancel()}catch(_){}c.vfNext?.close();c.vfNext=null;c.sbReady?.close();c.sbReady=null}
+function stabFrame(c,f){const s=c.sb||(c.sb=sbNew()),now=performance.now();if(s.busy>=2&&now-s.busyT<400){f.close();return}if(now-s.busyT>=400)s.busy=0;
+  const fw=f.displayWidth,fh=f.displayHeight,w=SBW,h=Math.max(16,Math.round(SBW*fh/fw/2)*2);s.busy++;s.busyT=now;
+  createImageBitmap(f,{resizeWidth:w,resizeHeight:h,resizeQuality:'low'}).then(sm=>{if(!sbW||!(c.f?.stb>0)||!c.feed){sm.close();f.close();s.busy=Math.max(0,s.busy-1);return}const id=++sbSeq;
+    sbCb.set(id,out=>{s.busy=Math.max(0,s.busy-1);sbApply(c,out);c.sbReady?.close();c.sbReady=f});sbW.postMessage({id,key:s.key,bmp:sm,w,h},[sm])})
+   .catch(()=>{f.close();s.busy=Math.max(0,s.busy-1)})}
 function stabQueue(c,v){const s=c.sb||(c.sb=sbNew()),now=performance.now();if(s.busy>=3&&now-s.busyT<400)return false;if(now-s.busyT>=400)s.busy=0;
   const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return false;const [w,h]=sbSize(v);s.busy++;s.busyT=now;
   /* up to 3 frames in flight; the worker answers in order, so frames are shown in order with their own correction */
@@ -1019,7 +1031,9 @@ function camLbl(c){const name=((c.f&&c.f.lbl)||c.name).toUpperCase().slice(0,30)
 function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
   if(c.type==='gen'){pr=c.pr;gl.useProgram(pr.p);U1(pr,'t',tm);bindT(pr,'fft',0,fftTex)}
   else{pr=mediaPr;gl.useProgram(pr.p);gl.activeTexture(gl.TEXTURE1);if(!c.tex)c.tex=mkTex(gl.CLAMP_TO_EDGE);gl.bindTexture(gl.TEXTURE_2D,c.tex);
-    if(c.type==='video'){const v=c.el;if(v.readyState>=2){if(!c.cam&&c.rf!==fr){c.rf=fr;const rate=Math.max(.1,Math.min(4,sp||.1));if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate}
+    if(c.type==='video'&&c.feed){const nf=c.sbReady||c.vfNext;
+      if(nf){const fw=nf.displayWidth||nf.width,fh=nf.displayHeight||nf.height;upTex(c,nf,fw,fh);c.w=fw;c.h=fh;nf.close();if(nf===c.sbReady)c.sbReady=null;else c.vfNext=null;c.uf=fr}}
+    else if(c.type==='video'){const v=c.el;if(v.readyState>=2){if(!c.cam&&c.rf!==fr){c.rf=fr;const rate=Math.max(.1,Math.min(4,sp||.1));if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate}
       if(c.f?.stb>0&&sbW){if(newFrame(c,v)){stabQueue(c,v);c.lt=v.currentTime;c.uf=fr}
         if(c.sbReady){upTex(c,c.sbReady,c.sbRW,c.sbRH);c.sbReady.close();c.sbReady=null;c.w=c.sbRW;c.h=c.sbRH}}
       else if(newFrame(c,v)){if(c.sbReady){c.sbReady.close();c.sbReady=null}upTex(c,v,v.videoWidth,v.videoHeight);if(c.f?.stb>0)stabStep(c,v);c.lt=v.currentTime;c.uf=fr;c.w=v.videoWidth||c.w;c.h=v.videoHeight||c.h}}}
@@ -1453,8 +1467,8 @@ addEventListener('beforeunload',()=>OUTS.forEach(o=>{try{o.win?.close()}catch(_)
 
 /* ---------- Recording ---------- */
 $('recB').addEventListener('click',()=>{if(rec){rec.stop();return}
-  try{const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m));
-   rec=new MediaRecorder(getStream(),{mimeType:mt,videoBitsPerSecond:Math.round(Math.min(40e6,Math.max(8e6,W*H*60*.08)))});chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  try{const mt=['video/webm;codecs=h264','video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+   rec=new MediaRecorder(getStream(),{mimeType:mt,videoBitsPerSecond:Math.round(Math.min(25e6,Math.max(8e6,W*H*60*.06)))});chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
    rec.onstop=async()=>{const blob=new Blob(chunks,{type:rec.mimeType}),filename=`mixmotion-${Date.now()}.${/mp4/.test(rec.mimeType)?'mp4':'webm'}`;
      rec=null;$('recB').classList.remove('on');$('tagR').classList.remove('on');
      let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(_){}
@@ -1619,10 +1633,10 @@ function camSdp(sdp){try{const L=sdp.split('\r\n'),vi=L.findIndex(l=>l.startsWit
   const add=Object.keys(pts).filter(p=>!has.has(p)).map(p=>`a=fmtp:${p} ${br}`);if(add.length){const ri=L.findIndex(l=>/^a=rtpmap:/.test(l));L.splice(ri+1,0,...add)}
   const ci=L.findIndex((l,i)=>i>vi&&l.startsWith('c='));if(ci>0&&!L.slice(vi,vi+12).some(l=>l.startsWith('b=AS')))L.splice(ci+1,0,'b=AS:12000');return L.join('\r\n')}catch(_){return sdp}}
 function camCall(call){const m=call.metadata||{},id=camId(m);if(!id){call.close();return}const P=PCAM[id]||(PCAM[id]={});if(P.call&&P.call!==call)try{P.call.close()}catch(_){}P.call=call;
-  call.answer(undefined,{sdpTransform:camSdp});call.on('stream',s=>{try{call.peerConnection.getReceivers().forEach(r=>{if(r.track?.kind==='video'){if('jitterBufferTarget' in r)r.jitterBufferTarget=120;else r.playoutDelayHint=.12}})}catch(_){}const c=camClip(id,m.name);c.el.srcObject=s;c.el.play().catch(()=>{});c.off=0;c.mir=m.fm==='user'?1:0;P.ts=-1;
+  call.answer(undefined,{sdpTransform:camSdp});call.on('stream',s=>{try{call.peerConnection.getReceivers().forEach(r=>{if(r.track?.kind==='video'){if('jitterBufferTarget' in r)r.jitterBufferTarget=120;else r.playoutDelayHint=.12}})}catch(_){}const c=camClip(id,m.name);c.el.srcObject=s;c.el.play().catch(()=>{});c.off=0;camFeed(c,s);c.mir=m.fm==='user'?1:0;P.ts=-1;
     c.el.onloadedmetadata=()=>{c.w=c.el.videoWidth||c.w;c.h=c.el.videoHeight||c.h};camThumb(c);renderLib();camList();remCount();toast('Kamera HP tersambung: '+c.name,2500)});
   call.on('close',()=>{if(P.call===call){P.call=null;camOff(id)}});call.on('error',()=>{})}
-function camOff(id){const c=CLIPS.find(x=>x.pcam===id);if(!c||c.off)return;c.off=1;c.el.srcObject=null;
+function camOff(id){const c=CLIPS.find(x=>x.pcam===id);if(!c||c.off)return;c.off=1;camUnfeed(c);c.el.srcObject=null;
   if(c.tex){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,c.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));c.tw=1;c.th=1}c.vfv=null;c.uf=null;
   toast('Kamera HP terputus: '+c.name+'. Gambar hitam sampai HP tersambung lagi.',3500);renderLib();camList();remCount()}
 function camDrop(id){const P=PCAM[id];if(!P)return;try{P.conn?.send({type:'bye'})}catch(_){}setTimeout(()=>{try{P.call?.close();P.conn?.close()}catch(_){}},300);delete PCAM[id];camList();remCount()}
@@ -1632,8 +1646,11 @@ function camTally(c){if(S.black)return 0;const a=CLIPS[S.clip[0]]===c,b=CLIPS[S.
 function camSync(){for(const id in PCAM){const P=PCAM[id],c=CLIPS.find(x=>x.pcam===id);if(!c||!P.conn?.open)continue;const t=camTally(c);if(t!==P.ts){P.ts=t;try{P.conn.send({type:'tally',s:t,name:c.name})}catch(_){}}}
   if($('rem').classList.contains('show')&&remMode==='cam')camList(1)}
 setInterval(camSync,300);
-let camSig='';function camList(soft){const cs=CLIPS.filter(c=>c.pcam);const sig=cs.map(c=>c.pcam+c.name+c.off+camTally(c)+c.w).join('|');if(soft&&sig===camSig)return;camSig=sig;
-  $('camL').innerHTML=cs.length?cs.map(c=>{const t=camTally(c);return`<div class="cr" data-pc="${c.pcam}"><b>${esc(c.name)}</b><i class="${c.off?'':t===2?'live':'on'}">${c.off?'terputus':t===2?'ON AIR':t?'siap di deck':`live ${c.w}×${c.h}`}</i>
+/* received frame rate per phone camera (WebRTC stats), shown in the camera list */
+setInterval(async()=>{for(const id in PCAM){const P=PCAM[id],c=CLIPS.find(x=>x.pcam===id);if(!c||!P.call?.peerConnection)continue;
+  try{const st=await P.call.peerConnection.getStats();st.forEach(x=>{if(x.type==='inbound-rtp'&&x.kind==='video'){c.rxF=Math.round(x.framesPerSecond||0);c.rxW=x.frameWidth;c.rxH=x.frameHeight}})}catch(_){}}},2000);
+let camSig='';function camList(soft){const cs=CLIPS.filter(c=>c.pcam);const sig=cs.map(c=>c.pcam+c.name+c.off+camTally(c)+c.w+'/'+c.rxF+'/'+c.rxW).join('|');if(soft&&sig===camSig)return;camSig=sig;
+  $('camL').innerHTML=cs.length?cs.map(c=>{const t=camTally(c);return`<div class="cr" data-pc="${c.pcam}"><b>${esc(c.name)}</b><i class="${c.off?'':t===2?'live':'on'}">${c.off?'terputus':(t===2?'ON AIR · ':t?'siap · ':'')+`${c.rxW||c.w}×${c.rxH||c.h}`+(c.rxF!=null?` · ${c.rxF} fps`:'')}</i>
     <button data-ca="a" title="Masukkan ke list deck A">+A</button><button data-ca="b" title="Masukkan ke list deck B">+B</button><button data-ca="flip" title="Ganti kamera depan / belakang di HP"${c.off?' disabled':''}>BALIK</button><button data-ca="set" title="Filter, frame, crop">⚙</button></div>`}).join('')
     :'<p class="note">Belum ada kamera HP. Scan QR di atas dengan HP, lalu tekan MULAI KAMERA di HP.</p>'}
 $('camL').addEventListener('click',e=>{const b=e.target.closest('[data-ca]'),r=e.target.closest('[data-pc]');if(!b||!r)return;const id=r.dataset.pc,c=CLIPS.find(x=>x.pcam===id);if(!c)return;const a=b.dataset.ca;
@@ -1764,7 +1781,7 @@ const msg=t=>{$('rMsg').textContent=t},nm=()=>$('cName').value.trim().slice(0,24
 async function getCam(){const [w,h]=Q[$('cQ').value]||Q[720];return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:fm},width:{ideal:w},height:{ideal:h},frameRate:{ideal:+$('cF').value||30}}}).then(s=>{s.getVideoTracks().forEach(t=>{try{t.contentHint='motion'}catch(_){}});return s})}
 function show(){const v=$('cVid');v.srcObject=stream;v.style.transform=fm==='user'?'scaleX(-1)':'';v.play().catch(()=>{})}
 function rate(){try{const sd=call?.peerConnection?.getSenders().find(x=>x.track&&x.track.kind==='video');if(!sd)return;const p=sd.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];
-  p.encodings[0].maxBitrate=(Q[$('cQ').value]||Q[720])[2]*(+$('cF').value>30?1.5:1);p.encodings[0].maxFramerate=+$('cF').value||30;p.degradationPreference='balanced';sd.setParameters(p).catch(()=>{})}catch(_){}}
+  p.encodings[0].maxBitrate=(Q[$('cQ').value]||Q[720])[2]*(+$('cF').value>30?1.5:1);p.encodings[0].maxFramerate=+$('cF').value||30;p.degradationPreference='maintain-framerate';sd.setParameters(p).catch(()=>{})}catch(_){}}
 /* new camera or quality: swap the track in the running call, no reconnect needed */
 async function swap(){if(!on)return;let s;try{s=await getCam()}catch(e){msg('Kamera tidak bisa diganti: '+(e.name||e));return}
   const old=stream;stream=s;show();const tr=s.getVideoTracks()[0];
