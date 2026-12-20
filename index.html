@@ -917,6 +917,14 @@ $('cutA').addEventListener('click',()=>cut(0));$('cutB').addEventListener('click
 const dTime=[0,0];let tT=0,last=performance.now()/1000,fr=0,strobe=false,rotA=0,fpsT=0,fpsN=0,good=0;
 function U1(pr,n,v){const l=pr.u[n];if(l)gl.uniform1f(l,v)}
 function bindT(pr,n,unit,t){const l=pr.u[n];if(!l)return;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(l,unit)}
+/* texture upload that keeps the storage when the size is unchanged (much cheaper per frame than texImage2D) */
+function upTex(c,el,w,h){if(c.tw===w&&c.th===h&&w>0)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,el);else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);c.tw=w;c.th=h}}
+/* true once per newly decoded video frame (requestVideoFrameCallback), so a 30 fps camera is uploaded 30× a second, not every render */
+function newFrame(c,v){if(v.requestVideoFrameCallback){if(c.vfv!==v){c.vfv=v;c.nf=1;const cb=()=>{if(c.vfv!==v)return;c.nf=1;c.nfT=performance.now();v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb)}
+    if(c.nf||c.uf==null){c.nf=0;return true}
+    /* safety: a seek while paused, or a browser that stops calling back for a hidden video */
+    return v.currentTime!==c.lt&&(v.paused||performance.now()-(c.nfT||0)>250)}
+  return c.cam?c.uf!==fr:v.currentTime!==c.lt}
 /* filter and frame settings per media / camera (c.f) */
 const F0={flt:0,fI:1,fB:0,fC:1,fS:1,frm:0,fH:0,lbl:''},FK=['flt','fI','fB','fC','fS','frm','fH'];
 const blankTex=mkTex(gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
@@ -931,7 +939,7 @@ function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
   if(c.type==='gen'){pr=c.pr;gl.useProgram(pr.p);U1(pr,'t',tm);bindT(pr,'fft',0,fftTex)}
   else{pr=mediaPr;gl.useProgram(pr.p);gl.activeTexture(gl.TEXTURE1);if(!c.tex)c.tex=mkTex(gl.CLAMP_TO_EDGE);gl.bindTexture(gl.TEXTURE_2D,c.tex);
     if(c.type==='video'){const v=c.el;if(v.readyState>=2){if(!c.cam&&c.rf!==fr){c.rf=fr;const rate=Math.max(.1,Math.min(4,sp||.1));if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate}
-      if(c.cam?c.uf!==fr:v.currentTime!==c.lt){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);c.lt=v.currentTime;c.uf=fr;c.w=v.videoWidth||c.w;c.h=v.videoHeight||c.h}}}
+      if(newFrame(c,v)){upTex(c,v,v.videoWidth,v.videoHeight);c.lt=v.currentTime;c.uf=fr;c.w=v.videoWidth||c.w;c.h=v.videoHeight||c.h}}}
     else if(!c.up){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c.el);c.up=1}
     const cr=c.crop||[0,0,1,1];gl.uniform1i(pr.u.src,1);gl.uniform2f(pr.u.sres,(c.w||16)*cr[2],(c.h||9)*cr[3]);if(pr.u.crop)gl.uniform4f(pr.u.crop,cr[0],cr[1],cr[2],cr[3]);
     const f=c.f||F0;U1(pr,'mir',c.mir??(c.cam?1:0));U1(pr,'t',performance.now()/1000);for(const k of FK)U1(pr,k,f[k]);
@@ -965,8 +973,9 @@ function renderProgCine(p,vw,vh){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p
 /* The control window can be covered by a fullscreen output window; the browser then pauses its animation frames.
    Every open output window therefore also drives the same tick, which renders at most once per ~6 ms. */
 let lastTick=-1,finV=null;const OVK=['oP','oS','oF','oK','oN','oR','cA','cMode','cFit','cSc','cX','cY','cRot','cAsp','cKey','cHue','tA','tSize','tDepth','tCol','yaw','pitch','roll','ty','gli'];
-function tick(){const now=performance.now();if(now-lastTick<6)return;lastTick=now;frame(now)}
-function loop(){requestAnimationFrame(loop);tick()}
+let mainT=-1;
+function tick(pop){const now=performance.now();if(pop&&now-mainT<50)return;if(now-lastTick<(pop?8:2))return;lastTick=now;frame(now)}
+function loop(){requestAnimationFrame(loop);mainT=performance.now();tick(0)}
 function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.max(0,t-last));last=t;fr++;fpsN++;
   if(t-fpsT>=2){const fps=fpsN/(t-fpsT);$('fps').textContent=Math.round(fps)+' FPS';fpsT=t;fpsN=0;
     if(S.q==='auto'){if(fps<45&&scale>.5){scale-=.25;good=0;setRes()}
@@ -1058,9 +1067,10 @@ $('helpB').addEventListener('click',()=>$('help').classList.add('show'));$('help
 const COVS=[],cTex=mkTex(gl.CLAMP_TO_EDGE);let covSel=-1,covUp=null;
 function covUpload(c){const e=c.el;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cTex);
   if(c.type==='video'){if(e.readyState<2)return;const r=Math.max(.1,Math.min(4,S.cSpd||.1));if(Math.abs(e.playbackRate-r)>.01)e.playbackRate=r;if(S.cSpd<.05){if(!e.paused)e.pause()}else if(e.paused)e.play().catch(()=>{});
-    if(covUp===c&&e.currentTime===c.lt)return;c.lt=e.currentTime;c.w=e.videoWidth||c.w;c.h=e.videoHeight||c.h}
+    if(covUp===c&&!newFrame(c,e))return;c.lt=e.currentTime;c.w=e.videoWidth||c.w;c.h=e.videoHeight||c.h}
   else if(covUp===c)return;
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,e);covUp=c}
+  const cw=c.type==='video'?e.videoWidth:e.naturalWidth,ch=c.type==='video'?e.videoHeight:e.naturalHeight;if(covUp!==c)covT.tw=0;upTex(covT,e,cw,ch);covUp=c}
+const covT={};
 function renderCov(){$('clib').innerHTML=COVS.length?COVS.map((c,i)=>`<button class="clip" data-ci="${i}" aria-pressed="${i===covSel}" title="${esc(c.name)}"><span class="sw" style="background:${c.sw}"></span><b>${esc(c.name)}</b></button>`).join('')
   :'<p class="empty">Belum ada overlay. Tekan IMPORT… untuk memilih gambar (PNG/GIF/WebP) atau video (MP4/WebM).</p>';remoteSync()}
 function pickCov(i){covSel=i;covUp=null;COVS.forEach((c,j)=>{if(c.type==='video'){if(j===i)c.el.play().catch(()=>{});else c.el.pause()}});if(i>=0&&!S.cOn){S.cOn=1;$('t-cOn').setAttribute('aria-pressed','true')}renderCov()}
@@ -1283,7 +1293,7 @@ function openOut(o){if(o.win&&!o.win.closed){o.win.focus();return}
   w.addEventListener('pagehide',()=>{o.win=null;countOpen();renderDisp()});
   try{w.moveTo(s.l,s.t);w.resizeTo(s.aw||s.w,s.ah||s.h)}catch(_){}
   o.win=w;o.cv=c;o.ctx=c.getContext('2d',{alpha:false});countOpen();renderDisp();
-  const drive=()=>{if(w.closed||o.win!==w)return;w.requestAnimationFrame(drive);tick()};w.requestAnimationFrame(drive)}
+  const drive=()=>{if(w.closed||o.win!==w)return;w.requestAnimationFrame(drive);tick(1)};w.requestAnimationFrame(drive)}
 function closeOut(o){try{o.win?.close()}catch(_){}o.win=null;countOpen();renderDisp()}
 function outNeeds(){const n={};for(const o of OUTS)if(o.win&&!o.win.closed){n[o.src]=1;if(o.src[0]==='a')n.a=1;if(o.src[0]==='b')n.b=1}return n}
 function drawOuts(src){for(const o of OUTS){const w=o.win;if(!w||o.src!==src)continue;if(w.closed){o.win=null;countOpen();renderDisp();continue}
@@ -1516,7 +1526,7 @@ function camCall(call){const m=call.metadata||{},id=camId(m);if(!id){call.close(
     c.el.onloadedmetadata=()=>{c.w=c.el.videoWidth||c.w;c.h=c.el.videoHeight||c.h};camThumb(c);renderLib();camList();remCount();toast('Kamera HP tersambung: '+c.name,2500)});
   call.on('close',()=>{if(P.call===call){P.call=null;camOff(id)}});call.on('error',()=>{})}
 function camOff(id){const c=CLIPS.find(x=>x.pcam===id);if(!c||c.off)return;c.off=1;c.el.srcObject=null;
-  if(c.tex){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,c.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}
+  if(c.tex){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,c.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));c.tw=1;c.th=1}c.vfv=null;c.uf=null;
   toast('Kamera HP terputus: '+c.name+'. Gambar hitam sampai HP tersambung lagi.',3500);renderLib();camList();remCount()}
 function camDrop(id){const P=PCAM[id];if(!P)return;try{P.conn?.send({type:'bye'})}catch(_){}setTimeout(()=>{try{P.call?.close();P.conn?.close()}catch(_){}},300);delete PCAM[id];camList();remCount()}
 /* tally: 2 = on air (master or a program), 1 = ready on a deck, 0 = not used */
