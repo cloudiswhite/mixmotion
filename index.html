@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MixMotion</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3346'/%3E%3Cpath d='M13 46V19l19 17 19-17v27' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 54h48' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0d0f'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%2316181b'/%3E%3Cpath d='M32 9a23 23 0 0 0 0 46' fill='none' stroke='%23ff7a45' stroke-width='6'/%3E%3Cpath d='M32 9a23 23 0 0 1 0 46' fill='none' stroke='%233fb6ff' stroke-width='6'/%3E%3Cpath d='M21.5 40V24.5L32 34l10.5-9.5V40' fill='none' stroke='%23eceef2' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="claude:search" content="MixMotion adalah aplikasi video jockey / visual jockey profesional di browser, tanpa instal. Dua deck visual dengan crossfader, efek, deteksi beat, teks dan logo 3D yang berputar, overlay partikel, asap, api, salju dan hujan. Output multi-display dengan sumber berbeda per layar dan remote kontrol dari HP. Tampilan gelap satu layar penuh seperti software VJ desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#08090b;--pan:#111317;--pan2:#181b20;--pan3:#20242a;--line:#24282f;--ink:#dde1e6;--dim:#7d8590;--a:#3d9bff;--b:#ff8a3d;--live:#ff3346;--ok:#3ddc84}
 *{box-sizing:border-box;min-width:0}
@@ -23,6 +23,7 @@ button:disabled{opacity:.4;cursor:default}
 #app{height:calc(100vh / var(--z,1));display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.3fr) minmax(250px,1fr);grid-template-rows:50px minmax(0,1fr) 222px;gap:6px;padding:0 6px 6px}
 #top{grid-column:1/-1;display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);margin:0 -6px;padding:0 10px;background:var(--pan)}
 .brand{display:flex;align-items:center;gap:6px;font:700 22px "Barlow Semi Condensed";letter-spacing:2px;margin-right:10px}
+.brand .wm{font:700 22px/1 'Barlow Condensed','Barlow Semi Condensed',sans-serif;letter-spacing:.06em;color:#eceef2}.brand .wm b{color:#ff7a45}.brand .wm u{color:#3fb6ff;text-decoration:none}.rh .brand .wm{font-size:20px}
 .brand i{font-style:normal;font-size:13px;letter-spacing:1px;background:var(--live);color:#fff;border-radius:3px;padding:1px 6px}
 .grp{display:flex;align-items:center;gap:4px;padding:0 6px;border-left:1px solid var(--line);height:34px}
 #bpm{font:700 26px "Barlow Semi Condensed";min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
@@ -324,7 +325,7 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
 <body>
 <div id="app">
 <header id="top">
-  <div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3346'/%3E%3Cpath d='M13 46V19l19 17 19-17v27' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 54h48' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="" width="26" height="26"><span>MIXMOTION</span></div>
+  <div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0d0f'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%2316181b'/%3E%3Cpath d='M32 9a23 23 0 0 0 0 46' fill='none' stroke='%23ff7a45' stroke-width='6'/%3E%3Cpath d='M32 9a23 23 0 0 1 0 46' fill='none' stroke='%233fb6ff' stroke-width='6'/%3E%3Cpath d='M21.5 40V24.5L32 34l10.5-9.5V40' fill='none' stroke='%23eceef2' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" alt="" width="26" height="26"><span class="wm">MIX<b>M</b><u>OTION</u></span></div>
   <div class="tabs" role="tablist" aria-label="Mode"><button id="tabVJ" role="tab" aria-selected="true" title="Mode VJ">VJ</button><button id="tabCH" role="tab" aria-selected="false" title="Mode gereja: lirik dan presentasi seperti ProPresenter">GEREJA</button></div>
   <div class="grp vjo"><button id="bpmD" data-midi title="BPM −1">−</button><span id="bpm">120.0</span><button id="bpmU" data-midi title="BPM +1">+</button></div>
   <div class="grp vjo"><button id="tap" data-midi title="Tap tempo (Spasi)">TAP</button><button id="half" title="Setengah BPM">÷2</button><button id="dbl" title="Dua kali BPM">×2</button><button id="sync" data-midi title="Jadikan ketukan berikut sebagai ketukan 1">SYNC</button><button data-t="lock" id="t-lock" title="Kunci BPM, deteksi audio hanya menyamakan fase">LOCK</button></div>
@@ -2738,7 +2739,7 @@ const FX=[['kal','Kaleido',0,12,1],['fb','Feedback',0,.96,.01],['zoom','Zoom',.5
 const TG=[['cnOn','Sinematik'],['bZoom','Denyut'],['bFlash','Kilat'],['bHue','Warna'],['bKal','Kaleido'],['bClip','Auto klip'],['bFade','Auto fade'],['quant','Kuantisasi'],['mir','Cermin'],['inv','Invert'],['oP','Partikel'],['oS','Asap'],['oF','Api'],['oK','Percikan'],['oN','Salju'],['oR','Hujan'],['tOn','Teks'],['lOn','Logo'],['tBeat','Kedip teks'],['cOn','Overlay custom']];
 document.getElementById('app').remove();document.body.classList.add('rm');document.title='MixMotion Remote';
 const R=$('rmt');R.hidden=false;
-R.innerHTML=`<header class="rh"><span class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3346'/%3E%3Cpath d='M13 46V19l19 17 19-17v27' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 54h48' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="" width="24" height="24">MIXMOTION<i>REMOTE</i></span><span id="rDot"></span><span id="rBpm">—</span></header>
+R.innerHTML=`<header class="rh"><span class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0d0f'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%2316181b'/%3E%3Cpath d='M32 9a23 23 0 0 0 0 46' fill='none' stroke='%23ff7a45' stroke-width='6'/%3E%3Cpath d='M32 9a23 23 0 0 1 0 46' fill='none' stroke='%233fb6ff' stroke-width='6'/%3E%3Cpath d='M21.5 40V24.5L32 34l10.5-9.5V40' fill='none' stroke='%23eceef2' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" alt="" width="24" height="24"><span class="wm">MIX<b>M</b><u>OTION</u></span><i>REMOTE</i></span><span id="rDot"></span><span id="rBpm">—</span></header>
 <p id="rMsg">Menghubungkan…</p>
 <video id="rVid" playsinline muted autoplay hidden></video>
 <div class="rx"><button id="rA" style="background:var(--a);border-color:var(--a);color:#08090b">A</button><input type="range" id="rX" min="0" max="1" step="0.001" value="0" aria-label="Crossfader"><button id="rB" style="background:var(--b);border-color:var(--b);color:#08090b">B</button></div>
@@ -2810,7 +2811,7 @@ let cid=ls('mixmotion-camid');if(!/^[a-z0-9]{8}$/.test(cid||'')){cid=Array.from(
 const icon=document.querySelector('link[rel~=icon]')?.href||'';
 document.getElementById('app').remove();document.body.classList.add('rm');document.title='MixMotion Kamera';
 const R=$('rmt');R.hidden=false;
-R.innerHTML=`<header class="rh"><span class="brand"><img src="${icon}" alt="" width="24" height="24">MIXMOTION<i>KAMERA</i></span><span id="rDot"></span><span id="cTal">STANDBY</span></header>
+R.innerHTML=`<header class="rh"><span class="brand"><img src="${icon}" alt="" width="24" height="24"><span class="wm">MIX<b>M</b><u>OTION</u></span><i>KAMERA</i></span><span id="rDot"></span><span id="cTal">STANDBY</span></header>
 <p id="rMsg">Tekan MULAI KAMERA. Izinkan akses kamera bila diminta.</p>
 <div id="cBox"><video id="cVid" playsinline muted autoplay></video><span id="cAir">ON AIR</span></div>
 <label class="rf">Nama kamera<input type="text" id="cName" maxlength="24" placeholder="mis. Kamera panggung kiri"></label>
