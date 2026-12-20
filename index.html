@@ -176,13 +176,18 @@ body.church #church{display:grid;grid-column:1/-1;grid-row:2/4;grid-template-col
 .ci .on{width:8px;height:8px;border-radius:50%;background:var(--live);flex-shrink:0}
 .ci span.ca{display:none;gap:2px}.ci:hover span.ca,.ci.sel span.ca{display:flex}
 .ci span.ca button{height:24px;padding:0 6px;font-size:13px}
-#chGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,200px),1fr));gap:10px;padding:10px;align-content:start}
-.sl{aspect-ratio:16/9;background:#000;border:2px solid #2a2f37;border-radius:6px;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 10px 22px;font:600 13px/1.25 Inter,system-ui,sans-serif;color:#fff;overflow:hidden;cursor:pointer;white-space:pre-line}
-.sl:hover{border-color:#4a515c}
-.sl.live{border-color:var(--live);box-shadow:0 0 0 2px var(--live)}.sl.live.clr{border-style:dashed;box-shadow:none}
-.sl .lb{position:absolute;left:0;right:0;bottom:0;font:700 12px "Barlow Semi Condensed",sans-serif;letter-spacing:.5px;background:var(--sc,#3a414b);color:#0b0c0e;text-align:left;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sl .n{position:absolute;top:4px;left:6px;color:#8b939e;font-size:11px}
-.sl small{display:block;color:#c9ced5;font-size:11px;margin-top:4px}
+#chGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,200px),1fr));grid-auto-rows:auto;gap:12px;padding:12px;align-content:start;align-items:start}
+.sl{aspect-ratio:16/9;position:relative;cursor:pointer;border-radius:8px;background:#050607;outline:1px solid #262b32;transition:outline-color .12s}
+.sl:hover{outline-color:#4a515c}
+.sl .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px 12px 26px;overflow:hidden;border-radius:8px;font:600 14px/1.3 Inter,system-ui,sans-serif;color:#f2f4f6;white-space:pre-line}
+.sl .lb{position:absolute;left:0;right:0;bottom:0;height:20px;display:flex;align-items:center;font:700 12px "Barlow Semi Condensed",sans-serif;letter-spacing:.5px;color:#0b0c0e;padding:0 8px;border-radius:0 0 8px 8px;background:var(--sc,#3a414b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl .n{position:absolute;top:5px;left:8px;color:#6b737e;font:600 11px Inter,sans-serif}
+.sl small{display:block;color:#aab1ba;font-size:12px;margin-top:6px}
+.sl.next{outline:2px solid #ffd400}
+.sl.live{outline:3px solid var(--live)}.sl.live .n{color:#fff;background:var(--live);border-radius:3px;padding:0 4px;left:6px}
+.sl.live.clr{outline-style:dashed}
+.sl.sec{grid-column:1/-1;aspect-ratio:auto;outline:0;background:none;cursor:default;height:auto}
+.sl.sec .in{position:static;padding:6px 2px 0;justify-content:flex-start;color:var(--sc);font:700 13px "Barlow Semi Condensed",sans-serif;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #1d2127}
 .chR{display:flex;flex-direction:column;gap:6px;min-height:0}
 #chMon{flex:none}#chMon #mon{flex:none;width:100%;aspect-ratio:16/9;height:auto;min-height:0}
 .chNx{flex:none;padding:6px 8px;gap:3px}
@@ -854,7 +859,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-7';
+const MM_VER='2026.12.20-8';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1220,7 +1225,7 @@ function frame0(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.
   if(medC&&fr%3===1&&$('med').classList.contains('show')){const k=$('medF');if(k.width!==PW){k.width=PW;k.height=PH}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,PW,PH);drawSrc(medC,0,1,0,1);k.getContext('2d').drawImage(cv,0,H-PH,PW,PH,0,0,PW,PH)}
   /* multiview: programs and decks drawn small into the canvas corner and copied into their tiles */
   const mvNow=mvOn&&fr%2===0;
-  if(mvNow){mvLayout();for(const tl of mvT){if(tl.k==='pgm')continue;const tw=Math.max(2,Math.min(W,Math.round(tl.w))),th=Math.max(2,Math.min(H,Math.round(tl.h)));
+  if(mvNow){mvLayout();for(const tl of mvT){if(tl.k==='pgm')continue;if(tl.k==='stage'){stagePaint(mvX,tl.x,tl.y,tl.w,tl.h,1);continue}const tw=Math.max(2,Math.min(W,Math.round(tl.w))),th=Math.max(2,Math.min(H,Math.round(tl.h)));
     if(tl.p)renderProg(tl.p,tw,th);else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,tw,th);if(vis[tl.d]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[tl.d].t);gl.drawArrays(gl.TRIANGLES,0,3)}else drawDeck(tl.d)}
     mvX.drawImage(cv,0,H-th,tw,th,tl.x,tl.y,tl.w,tl.h)}}
   gl.viewport(0,0,W,H);
@@ -1382,7 +1387,7 @@ mon.classList.toggle('mvon',mvOn);$('mvB').setAttribute('aria-pressed',mvOn);
 const mvKey=src=>src==='afx'?'a':src==='bfx'?'b':src;
 function mvLayout(){const d=Math.min(devicePixelRatio||1,2)*UIZ,cw=Math.max(2,Math.round(mon.clientWidth*d)),ch=Math.max(2,Math.round(mon.clientHeight*d));mvS=d;
   if(mvC.width!==cw||mvC.height!==ch){mvC.width=cw;mvC.height=ch}
-  const T=[{k:'pgm',n:'MASTER',col:'#ff3346'},...PROGS.map(p=>({k:'p'+p.id,n:pShort(p)+' · '+p.name+' · '+p.src.name,col:'#c77dff',p})),
+  const T=[{k:'pgm',n:'MASTER',col:'#ff3346'},...(window.CHM?[{k:'stage',n:'STAGE',col:'#ffd400'}]:[]),...PROGS.map(p=>({k:'p'+p.id,n:pShort(p)+' · '+p.name+' · '+p.src.name,col:'#c77dff',p})),
     /* decks already have their own previews: show them here only when a display uses a deck as its source */
     ...[0,1].filter(d=>OUTS.some(o=>mvKey(o.src)==='ab'[d])).map(d=>({k:'ab'[d],n:'DECK '+'AB'[d]+' · '+(CLIPS[S.clip[d]]||CLIPS[0]).name,col:d?'#ff8a3d':'#3d9bff',d}))];
   const n=T.length,ar=W/H,g=6*d;let best=null;
@@ -1803,13 +1808,14 @@ let SV=chLoad(CHSV,[]).filter(id=>SONGS.some(s=>s.id===id));
 const CH=Object.assign({anim:1,amb:0,font:'Barlow Semi Condensed',pos:'c',col:'#ffffff',size:7,dur:.5,bgDur:1,sh:1,ol:0,box:0,caps:0},chLoad(CHST,{}));
 const ch={sel:SONGS[0]?.id||null,live:null,clr:false,quick:null,edit:null};
 const songOf=id=>id==='quick'?{id:'quick',t:'Teks cepat',n:0,raw:''}:SONGS.find(s=>s.id===id);
+const SECRX=/^((?:verse|bait|ayat|chorus|reff?|refrain|koor|pre[- ]?chorus|bridge|jembatan|intro|outro|ending|coda|interlude|instrumen\w*|tag|open worship|vamp)(?:\s*\d+)?(?:\s*\([^)]*\))?)\s*:?\s*((?:\d+\s*[xX×])?)$/i;
 function slidesOf(s){if(!s)return[];if(s.id==='quick')return ch.quick?[ch.quick]:[];const out=[];let lb='';
   const blocks=[];let cur=[];const push=()=>{if(cur.length)blocks.push({lb,lines:cur});cur=[]};
-  for(const raw of String(s.raw||'').replace(/\r/g,'').split('\n')){const l=raw.trim();const m=l.match(/^\[(.+)\]$/);
-    if(m){push();lb=m[1].trim();continue}if(!l){push();continue}cur.push(l)}push();
+  for(const raw of String(s.raw||'').replace(/\r/g,'').split('\n')){const l=raw.trim();const m=l.match(/^\[([^\]]+)\]\s*(.{0,20})$/)||l.match(SECRX);
+    if(m){push();lb=(m[1].trim()+(m[2]?' '+m[2].trim():'')).replace(/:$/,'');continue}if(!l||/^[-–—_=*~.]{3,}$/.test(l)){push();continue}cur.push(l)}push();
   for(const b of blocks){const n=+s.n||0;if(n>0)for(let i=0;i<b.lines.length;i+=n)out.push({lb:b.lb,text:b.lines.slice(i,i+n).join('\n')});else out.push({lb:b.lb,text:b.lines.join('\n')})}
   return out}
-function secCol(lb){const l=(lb||'').toLowerCase();if(!l)return'#3a414b';if(/reff|chorus|refrain|koor/.test(l))return'#ff5b6e';if(/bridge|jembatan/.test(l))return'#c77dff';if(/pre/.test(l))return'#ffb13d';
+function secCol(lb){const l=(lb||'').toLowerCase();if(!l)return'#3a414b';if(/pre/.test(l))return'#ffb13d';if(/reff|chorus|refrain|koor/.test(l))return'#ff5b6e';if(/bridge|jembatan/.test(l))return'#c77dff';if(/worship|vamp|interlude|instrumen/.test(l))return'#2ec4b6';
   if(/intro|outro|ending|akhir|coda|tag/.test(l))return'#9aa3ad';if(/bait|verse|ayat|v\d/.test(l))return'#3d9bff';return'#3ddc84'}
 /* the text layer: two canvases and textures so a new slide can fade over the old one */
 const ly={c:[document.createElement('canvas'),document.createElement('canvas')],t:[mkTex(gl.CLAMP_TO_EDGE),mkTex(gl.CLAMP_TO_EDGE)],a:[0,0],g:[0,0],cur:0,s:[null,null]};
@@ -1840,7 +1846,9 @@ function chRenderLists(){const q=($('chQ').value||'').toLowerCase().trim(),liveI
   $('chLib').innerHTML=L.map(s=>`<div class="ci${ch.sel===s.id?' sel':''}" data-id="${s.id}">${liveId===s.id?'<span class="on"></span>':''}<b>${esc(s.t)}</b><span class="ca"><button data-a="add" title="Masukkan ke susunan ibadah">+</button></span></div>`).join('')||'<p class="note" style="padding:8px">Tidak ada lagu.</p>'}
 function chRenderGrid(){const s=songOf(ch.sel),sl=slidesOf(s);$('chTi').textContent=s?s.t:'Pilih lagu';$('chInfo').textContent=s?sl.length+' slide':'';
   $('chEdit').disabled=!s||s.id==='quick';$('chAdd').disabled=!s||s.id==='quick';
-  $('chGrid').innerHTML=sl.map((x,i)=>{const lv=ch.live&&ch.live.id===s.id&&ch.live.idx===i;return`<div class="sl${lv?' live'+(ch.clr?' clr':''):''}" data-i="${i}" style="--sc:${secCol(x.lb)}"><span class="n">${i+1}</span>${esc(CH.caps?x.text.toUpperCase():x.text)}${x.ref?`<small>${esc(x.ref)}</small>`:''}<span class="lb">${esc(x.lb||'Slide')}</span></div>`}).join('')||'<p class="note" style="grid-column:1/-1">Belum ada slide. Tekan EDIT untuk menulis lirik.</p>';
+  const nx=chNextOf(),ni=nx&&nx.id===s?.id?nx.idx:-1;let prevLb=null;
+  $('chGrid').innerHTML=sl.map((x,i)=>{const lv=ch.live&&ch.live.id===s.id&&ch.live.idx===i;
+    return `<div class="sl${lv?' live'+(ch.clr?' clr':''):''}${i===ni&&!lv?' next':''}" data-i="${i}" style="--sc:${secCol(x.lb)}"><span class="n">${i+1}</span><div class="in">${esc(CH.caps?x.text.toUpperCase():x.text)}${x.ref?`<small>${esc(x.ref)}</small>`:''}</div><span class="lb">${esc(x.lb||'Slide')}</span></div>`}).join('')||'<p class="note" style="grid-column:1/-1">Belum ada slide. Tekan EDIT untuk menulis lirik.</p>';
   chRenderNext()}
 function chNextOf(){const s=songOf(ch.sel);if(!s)return null;const sl=slidesOf(s),i=ch.live&&ch.live.id===s.id?ch.live.idx+1:0;if(i<sl.length)return{id:s.id,idx:i,s:sl[i]};
   const k=SV.indexOf(s.id);if(k>=0&&k<SV.length-1){const n=songOf(SV[k+1]),ns=slidesOf(n);if(ns.length)return{id:n.id,idx:0,s:ns[0],t:n.t}}return null}
@@ -1861,7 +1869,7 @@ function chStyleUI(){$('chAnim').value=String(CH.anim);$('chAmb').value=String(C
 function chStyle(){chSave(CHST,CH);lyRefresh();chRenderGrid()}
 function chSaveSongs(){chSave(CHK,SONGS);chSave(CHSV,SV)}
 let chMode=false;
-function setMode(church){chMode=church;document.body.classList.toggle('church',church);$('tabVJ').setAttribute('aria-selected',!church);$('tabCH').setAttribute('aria-selected',church);
+function setMode(church){chMode=church;window.CHM=church;document.body.classList.toggle('church',church);$('tabVJ').setAttribute('aria-selected',!church);$('tabCH').setAttribute('aria-selected',church);
   const mon=$('mon');if(church)$('chMon').appendChild(mon);else $('center').insertBefore(mon,$('center').firstChild);
   try{localStorage.setItem('mixmotion-mode',church?'church':'vj')}catch(_){}if(church){chRenderLists();chRenderGrid();chRenderBg();chStyleUI()}
   if(S.res==='auto')setRes();if(mvOn)mvLayout?.()}
@@ -1873,7 +1881,7 @@ $('chLib').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r)re
   if(e.target.closest('[data-a="add"]')){SV.push(id);chSaveSongs();chRenderLists();chRenderNext();toast('Masuk susunan ibadah',1200);return}chSelect(id)});
 $('chLib').addEventListener('dblclick',e=>{const r=e.target.closest('.ci');if(r)chEdit(r.dataset.id)});
 $('chQ').addEventListener('input',chRenderLists);
-$('chGrid').addEventListener('click',e=>{const t=e.target.closest('.sl');if(t)chGo(ch.sel,+t.dataset.i)});
+$('chGrid').addEventListener('click',e=>{const t=e.target.closest('.sl:not(.sec)');if(t)chGo(ch.sel,+t.dataset.i)});
 $('chTw').addEventListener('input',e=>$('chGrid').style.setProperty('--tw',e.target.value+'px'));
 $('chAdd').addEventListener('click',()=>{if(ch.sel&&ch.sel!=='quick'){SV.push(ch.sel);chSaveSongs();chRenderLists();chRenderNext();toast('Masuk susunan ibadah',1200)}});
 let chSvT=0;$('chSvClr').addEventListener('click',()=>{const n=performance.now();if(n-chSvT<600){SV=[];chSaveSongs();chRenderLists();chRenderNext();toast('Susunan ibadah dikosongkan',1500)}else toast('Klik dua kali untuk mengosongkan',1500);chSvT=n});
@@ -1909,15 +1917,16 @@ addEventListener('keydown',e=>{if(!chMode||e.ctrlKey||e.metaKey||e.altKey)return
   if(ok){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* stage display: what the singers and the speaker see */
 function drawStage(){for(const o of OUTS){const w=o.win;if(!w||w.closed||o.src!=='stage')continue;const r=w.devicePixelRatio||1,dw=Math.max(1,Math.round(w.innerWidth*r)),dh=Math.max(1,Math.round(w.innerHeight*r)),c=o.cv,g=o.ctx;
-  if(c.width!==dw||c.height!==dh){c.width=dw;c.height=dh}g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,dw,dh);
+  if(c.width!==dw||c.height!==dh){c.width=dw;c.height=dh}g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;stagePaint(g,0,0,dw,dh)}}
+function stagePaint(g,x0,y0,dw,dh,mini){g.save();g.translate(x0,y0);g.beginPath();g.rect(0,0,dw,dh);g.clip();g.fillStyle='#000';g.fillRect(0,0,dw,dh);
   const u=dh/100,s=ch.live&&!ch.clr?slidesOf(songOf(ch.live.id))[ch.live.idx]:null,n=chNextOf(),fam='"Barlow Semi Condensed",Arial,sans-serif';
-  g.textBaseline='top';g.textAlign='left';g.fillStyle='#ff3346';g.font=`700 ${4*u}px ${fam}`;g.fillText(s?(songOf(ch.live.id)?.t||'')+(s.lb?' · '+s.lb:''):'(teks kosong)',3*u,3*u);
+  g.textBaseline='top';g.textAlign='left';g.fillStyle='#ff3346';g.font=`700 ${4*u}px ${fam}`;if(!mini)g.fillText(s?(songOf(ch.live.id)?.t||'')+(s.lb?' · '+s.lb:''):'(teks kosong)',3*u,3*u);
   g.textAlign='right';g.fillStyle='#fff';g.font=`700 ${7*u}px ${fam}`;g.fillText(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),dw-3*u,2*u);
   const fit=(txt,x,y,mw,mh,fs,col)=>{let L;for(let i=0;i<20;i++){g.font=`700 ${fs}px ${fam}`;L=[];for(const p of txt.split('\n')){let l='';for(const wd of p.split(/\s+/)){const t=l?l+' '+wd:wd;if(g.measureText(t).width>mw&&l){L.push(l);l=wd}else l=t}L.push(l)}if(L.length*fs*1.15<=mh)break;fs*=.92}
     g.fillStyle=col;g.textAlign='left';L.forEach((l,i)=>g.fillText(l,x,y+i*fs*1.15))};
   if(s)fit(s.text+(s.ref?'\n'+s.ref:''),3*u,13*u,dw-6*u,52*u,10*u,'#fff');
   g.fillStyle='#2a2f37';g.fillRect(3*u,68*u,dw-6*u,.4*u);g.fillStyle='#ffd400';g.font=`700 ${3.5*u}px ${fam}`;g.textAlign='left';g.fillText('BERIKUTNYA'+(n?.t?' · '+n.t:''),3*u,70*u);
-  if(n)fit(n.s.text,3*u,76*u,dw-6*u,21*u,6*u,'#ffd400')}}
+  if(n)fit(n.s.text,3*u,76*u,dw-6*u,21*u,6*u,'#ffd400');g.restore()}
 try{if(localStorage.getItem('mixmotion-mode')==='church')setTimeout(()=>setMode(true),0)}catch(_){}
 
 /* ---------- Boot ---------- */
