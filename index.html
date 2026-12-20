@@ -179,7 +179,7 @@ body.church #church{display:grid;grid-column:1/-1;grid-row:2/4;grid-template-col
 #chGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,200px),1fr));grid-auto-rows:auto;gap:12px;padding:12px;align-content:start;align-items:start}
 .sl{aspect-ratio:16/9;position:relative;cursor:pointer;border-radius:8px;background:#050607;outline:1px solid #262b32;transition:outline-color .12s}
 .sl:hover{outline-color:#4a515c}
-.sl .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px 12px 26px;overflow:hidden;border-radius:8px;font:600 14px/1.3 Inter,system-ui,sans-serif;color:#f2f4f6;white-space:pre-line}
+.sl .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 12px 26px;overflow:hidden;border-radius:8px;font:600 14px/1.3 Inter,system-ui,sans-serif;color:#f2f4f6;white-space:pre-line}
 .sl .lb{position:absolute;left:0;right:0;bottom:0;height:20px;display:flex;align-items:center;font:700 12px "Barlow Semi Condensed",sans-serif;letter-spacing:.5px;color:#0b0c0e;padding:0 8px;border-radius:0 0 8px 8px;background:var(--sc,#3a414b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sl .n{position:absolute;top:5px;left:8px;color:#6b737e;font:600 11px Inter,sans-serif}
 .sl small{display:block;color:#aab1ba;font-size:12px;margin-top:6px}
@@ -331,7 +331,7 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
     <div id="chLib" class="chList"></div>
   </div>
   <div class="pan chC">
-    <div class="ph2"><h2 id="chTi">Pilih lagu</h2><span class="note" id="chInfo"></span><div class="sp"></div><input type="range" id="chTw" min="140" max="340" step="10" value="200" title="Ukuran slide" style="width:90px"><button id="chEdit" title="Edit lirik lagu ini">EDIT</button><button id="chAdd" title="Masukkan ke susunan ibadah">+ IBADAH</button></div>
+    <div class="ph2"><h2 id="chTi">Pilih lagu</h2><span class="note" id="chInfo"></span><div class="sp"></div><button id="chBibB" title="Alkitab: cari ayat dan tayangkan (Shift+B)">ALKITAB</button><button id="chLyB" title="Cari lirik di internet (Shift+L)">CARI LIRIK</button><button id="chKeys" title="Pintasan keyboard (H)">PINTASAN</button><input type="range" id="chTw" min="140" max="340" step="10" value="200" title="Ukuran slide" style="width:80px"><button id="chEdit" title="Edit lirik lagu ini">EDIT</button><button id="chAdd" title="Masukkan ke susunan ibadah">+ IBADAH</button></div>
     <div id="chGrid"></div>
   </div>
   <div class="chR">
@@ -390,6 +390,15 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
 
 <div id="help" class="modal" role="dialog" aria-modal="true" aria-labelledby="hT"><div>
   <h3 id="hT">MixMotion: pintasan dan koneksi</h3>
+  <h4 id="chHelp" style="margin:4px 0">Mode Gereja</h4>
+  <dl>
+    <dt>Spasi / → / ↓ / PgDn</dt><dd>Slide berikutnya (lanjut ke item ibadah berikutnya)</dd><dt>← / ↑ / PgUp</dt><dd>Slide sebelumnya</dd>
+    <dt>1–9, 0</dt><dd>Langsung ke slide 1–10 (ketik cepat 1 lalu 2 = slide 12)</dd><dt>Home / End</dt><dd>Slide pertama / terakhir</dd>
+    <dt>V / C / P / B</dt><dd>Lompat ke Bait / Reff (Chorus) / Pre-chorus / Bridge berikutnya</dd><dt>I / E / T</dt><dd>Intro / Ending / Tag</dd>
+    <dt>Shift+→ / Shift+←</dt><dd>Lagu berikutnya / sebelumnya di susunan ibadah</dd><dt>F1 / F2 / F3 / F4</dt><dd>Hapus semua / teks / latar, logo</dd>
+    <dt>Shift+B</dt><dd>Alkitab</dd><dt>Shift+L</dt><dd>Cari lirik online</dd><dt>/ atau Ctrl+F</dt><dd>Cari lagu</dd>
+  </dl>
+  <h4 style="margin:10px 0 4px">Mode VJ</h4>
   <dl>
     <dt>1–9</dt><dd>Klip deck A</dd><dt>Q–O</dt><dd>Klip deck B</dd>
     <dt>, / .</dt><dd>Klip deck A sebelum / berikut</dd><dt>Shift+, / .</dt><dd>Klip deck B sebelum / berikut</dd>
@@ -499,6 +508,24 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
   <div class="chRow" style="margin:8px 0"><input type="text" id="chEdTi" placeholder="Judul lagu" style="flex:2;width:auto"><span class="lab">BARIS PER SLIDE</span><select id="chEdN" title="Pecah otomatis tiap beberapa baris. 'Baris kosong' = slide baru tiap ada baris kosong."><option value="0">Baris kosong</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
   <textarea id="chEdTx" spellcheck="false" placeholder="[Bait 1]&#10;Baris pertama slide 1&#10;Baris kedua slide 1&#10;&#10;Baris pertama slide 2&#10;&#10;[Reff]&#10;…"></textarea>
   <p class="note">Baris kosong memisahkan slide. Tulis nama bagian di dalam kurung siku, misalnya [Bait 1], [Reff], [Bridge] atau [Intro], untuk memberi label dan warna pada slide berikutnya.</p>
+</div></div>
+
+<div id="chBib" class="modal" role="dialog" aria-modal="true" aria-labelledby="chBibT"><div style="max-width:900px">
+  <div class="mhead"><h3 id="chBibT">Alkitab</h3><button id="chBibX">TUTUP</button></div>
+  <div class="chRow"><input type="text" id="chBibQ" placeholder="Referensi (Yoh 3:16-18, Mazmur 23, 1 Kor 13:4-7) atau kata kunci" style="flex:1;width:auto"><select id="chBibV" title="Terjemahan"><option value="TB">TB</option></select><button id="chBibGo" class="red" style="background:var(--live);color:#fff;border-color:var(--live)">CARI</button></div>
+  <p class="note" id="chBibInfo" style="margin:6px 0">Ketik referensi lalu Enter. Kata kunci mencari di seluruh Alkitab.</p>
+  <div id="chBibR" class="chList" style="max-height:46vh;border:1px solid var(--line);border-radius:6px;min-height:80px"></div>
+  <div class="chRow" style="margin-top:8px"><span class="lab">AYAT PER SLIDE</span><select id="chBibN"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><div class="sp"></div><button id="chBibSave" title="Simpan sebagai item di Lagu & teks dan susunan ibadah">SIMPAN KE IBADAH</button><button id="chBibLive" class="red" style="background:var(--live);color:#fff;border-color:var(--live)" title="Tayangkan ayat terpilih (atau semua hasil)">TAYANG</button></div>
+  <p class="note" style="margin-top:6px">Teks dari bolls.life (butuh internet). Klik ayat untuk memilih, Shift+klik untuk rentang; tanpa pilihan, semua hasil dipakai. Hak cipta terjemahan tetap milik penerbitnya.</p>
+</div></div>
+<div id="chLy" class="modal" role="dialog" aria-modal="true" aria-labelledby="chLyT"><div style="max-width:980px">
+  <div class="mhead"><h3 id="chLyT">Cari lirik online</h3><button id="chLyX">TUTUP</button></div>
+  <div class="chRow"><input type="text" id="chLyT1" placeholder="Judul" style="flex:2;width:auto"><input type="text" id="chLyA" placeholder="Penyanyi" style="flex:1.4;width:auto"><input type="text" id="chLyK" placeholder="Kata kunci / potongan lirik" style="flex:2;width:auto"><button id="chLyGo" class="red" style="background:var(--live);color:#fff;border-color:var(--live)">CARI</button><button id="chLyWeb" title="Cari di Google (tab baru), lalu tempel liriknya di kanan">GOOGLE</button></div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;margin-top:8px">
+    <div id="chLyR" class="chList" style="height:48vh;border:1px solid var(--line);border-radius:6px"><p class="note" style="padding:8px">Isi judul, penyanyi atau kata kunci, lalu CARI.</p></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><input type="text" id="chLyTi" placeholder="Judul lagu"><textarea id="chLyTx" spellcheck="false" style="flex:1;min-height:0;height:calc(48vh - 38px)" placeholder="Pilih hasil di kiri, atau tempel lirik di sini"></textarea></div>
+  </div>
+  <div class="chRow" style="margin-top:8px"><span class="note" style="flex:1">Sumber: lrclib.net (database lirik terbuka). Lagu rohani lokal mungkin belum ada; pakai GOOGLE lalu tempel liriknya. Periksa dan rapikan sebelum ibadah.</span><button id="chLySv" title="Simpan ke Lagu & teks">SIMPAN</button><button id="chLySvA" class="red" style="background:var(--live);color:#fff;border-color:var(--live)" title="Simpan dan masukkan ke susunan ibadah">SIMPAN + IBADAH</button></div>
 </div></div>
 
 <div id="prg" class="modal" role="dialog" aria-modal="true" aria-labelledby="pT"><div>
@@ -859,7 +886,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.20-8';
+const MM_VER='2026.12.20-9';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1807,13 +1834,14 @@ if(!Array.isArray(SONGS))SONGS=[{id:'s1',t:'Contoh: Selamat Datang',n:0,raw:'[Pe
 let SV=chLoad(CHSV,[]).filter(id=>SONGS.some(s=>s.id===id));
 const CH=Object.assign({anim:1,amb:0,font:'Barlow Semi Condensed',pos:'c',col:'#ffffff',size:7,dur:.5,bgDur:1,sh:1,ol:0,box:0,caps:0},chLoad(CHST,{}));
 const ch={sel:SONGS[0]?.id||null,live:null,clr:false,quick:null,edit:null};
-const songOf=id=>id==='quick'?{id:'quick',t:'Teks cepat',n:0,raw:''}:SONGS.find(s=>s.id===id);
+const songOf=id=>id==='quick'?{id:'quick',t:'Teks cepat',n:0,raw:''}:id==='bible'?(ch.bible?{id:'bible',t:ch.bible.t,n:0,raw:''}:null):SONGS.find(s=>s.id===id);
 const SECRX=/^((?:verse|bait|ayat|chorus|reff?|refrain|koor|pre[- ]?chorus|bridge|jembatan|intro|outro|ending|coda|interlude|instrumen\w*|tag|open worship|vamp)(?:\s*\d+)?(?:\s*\([^)]*\))?)\s*:?\s*((?:\d+\s*[xX×])?)$/i;
-function slidesOf(s){if(!s)return[];if(s.id==='quick')return ch.quick?[ch.quick]:[];const out=[];let lb='';
+function slidesOf(s){if(!s)return[];if(s.id==='quick')return ch.quick?[ch.quick]:[];if(s.id==='bible')return ch.bible?ch.bible.slides:[];const out=[];let lb='';
   const blocks=[];let cur=[];const push=()=>{if(cur.length)blocks.push({lb,lines:cur});cur=[]};
   for(const raw of String(s.raw||'').replace(/\r/g,'').split('\n')){const l=raw.trim();const m=l.match(/^\[([^\]]+)\]\s*(.{0,20})$/)||l.match(SECRX);
     if(m){push();lb=(m[1].trim()+(m[2]?' '+m[2].trim():'')).replace(/:$/,'');continue}if(!l||/^[-–—_=*~.]{3,}$/.test(l)){push();continue}cur.push(l)}push();
   for(const b of blocks){const n=+s.n||0;if(n>0)for(let i=0;i<b.lines.length;i+=n)out.push({lb:b.lb,text:b.lines.slice(i,i+n).join('\n')});else out.push({lb:b.lb,text:b.lines.join('\n')})}
+  if(s.bib)for(const x of out)x.ref=`${x.lb} (${s.bib})`;
   return out}
 function secCol(lb){const l=(lb||'').toLowerCase();if(!l)return'#3a414b';if(/pre/.test(l))return'#ffb13d';if(/reff|chorus|refrain|koor/.test(l))return'#ff5b6e';if(/bridge|jembatan/.test(l))return'#c77dff';if(/worship|vamp|interlude|instrumen/.test(l))return'#2ec4b6';
   if(/intro|outro|ending|akhir|coda|tag/.test(l))return'#9aa3ad';if(/bait|verse|ayat|v\d/.test(l))return'#3d9bff';return'#3ddc84'}
@@ -1845,7 +1873,7 @@ function chRenderLists(){const q=($('chQ').value||'').toLowerCase().trim(),liveI
   const L=SONGS.filter(s=>!q||s.t.toLowerCase().includes(q)||s.raw.toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t,'id'));
   $('chLib').innerHTML=L.map(s=>`<div class="ci${ch.sel===s.id?' sel':''}" data-id="${s.id}">${liveId===s.id?'<span class="on"></span>':''}<b>${esc(s.t)}</b><span class="ca"><button data-a="add" title="Masukkan ke susunan ibadah">+</button></span></div>`).join('')||'<p class="note" style="padding:8px">Tidak ada lagu.</p>'}
 function chRenderGrid(){const s=songOf(ch.sel),sl=slidesOf(s);$('chTi').textContent=s?s.t:'Pilih lagu';$('chInfo').textContent=s?sl.length+' slide':'';
-  $('chEdit').disabled=!s||s.id==='quick';$('chAdd').disabled=!s||s.id==='quick';
+  $('chEdit').disabled=!s||s.id==='quick'||s.id==='bible';$('chAdd').disabled=!s||s.id==='quick'||s.id==='bible';
   const nx=chNextOf(),ni=nx&&nx.id===s?.id?nx.idx:-1;let prevLb=null;
   $('chGrid').innerHTML=sl.map((x,i)=>{const lv=ch.live&&ch.live.id===s.id&&ch.live.idx===i;
     return `<div class="sl${lv?' live'+(ch.clr?' clr':''):''}${i===ni&&!lv?' next':''}" data-i="${i}" style="--sc:${secCol(x.lb)}"><span class="n">${i+1}</span><div class="in">${esc(CH.caps?x.text.toUpperCase():x.text)}${x.ref?`<small>${esc(x.ref)}</small>`:''}</div><span class="lb">${esc(x.lb||'Slide')}</span></div>`}).join('')||'<p class="note" style="grid-column:1/-1">Belum ada slide. Tekan EDIT untuk menulis lirik.</p>';
@@ -1909,7 +1937,7 @@ let chDelT=0;$('chEdDel').addEventListener('click',()=>{const n=performance.now(
 $('chImp').addEventListener('change',async e=>{let n=0,last=null;for(const f of e.target.files){const raw=await f.text();const t=f.name.replace(/\.[^.]+$/,'');last={id:'s'+Date.now().toString(36)+n,t,raw,n:0};SONGS.push(last);n++}
   e.target.value='';if(n){chSaveSongs();chSelect(last.id);toast(n+' lagu diimpor',1500)}});
 /* keys in church mode: arrows / space / page keys move slides, F1–F4 clear layers */
-addEventListener('keydown',e=>{if(!chMode||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.matches?.('input[type=text],textarea,select'))return;if(document.querySelector('.modal.show'))return;const c=e.code;let ok=1;
+addEventListener('keydown',e=>{if(!chMode||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.matches?.('input[type=text],textarea,select'))return;if(document.querySelector('.modal.show'))return;const c=e.code;let ok=1;if(e.shiftKey&&/^Arrow/.test(c))return;
   if(c==='Space'||c==='ArrowRight'||c==='ArrowDown'||c==='PageDown'){if(!e.repeat||c!=='Space')chNext()}
   else if(c==='ArrowLeft'||c==='ArrowUp'||c==='PageUp')chPrev();
   else if(c==='F1')$('chC1').click();else if(c==='F2')chClearText();else if(c==='F3')chBgSet(0);else if(c==='F4')$('chC4').click();
@@ -1927,6 +1955,73 @@ function stagePaint(g,x0,y0,dw,dh,mini){g.save();g.translate(x0,y0);g.beginPath(
   if(s)fit(s.text+(s.ref?'\n'+s.ref:''),3*u,13*u,dw-6*u,52*u,10*u,'#fff');
   g.fillStyle='#2a2f37';g.fillRect(3*u,68*u,dw-6*u,.4*u);g.fillStyle='#ffd400';g.font=`700 ${3.5*u}px ${fam}`;g.textAlign='left';g.fillText('BERIKUTNYA'+(n?.t?' · '+n.t:''),3*u,70*u);
   if(n)fit(n.s.text,3*u,76*u,dw-6*u,21*u,6*u,'#ffd400');g.restore()}
+/* ---- Bible (bolls.life) ---- */
+const BOOKS=[['Kejadian','kej gen genesis'],['Keluaran','kel kel. exo exodus'],['Imamat','im lev imamat leviticus'],['Bilangan','bil num numbers'],['Ulangan','ul ula deu deuteronomy'],['Yosua','yos jos joshua'],['Hakim-hakim','hak hakim jdg judges'],['Rut','rut rth ruth'],['1 Samuel','1sam 1sa 1samuel'],['2 Samuel','2sam 2sa 2samuel'],['1 Raja-raja','1raj 1raja 1ki 1kings'],['2 Raja-raja','2raj 2raja 2ki 2kings'],['1 Tawarikh','1taw 1ch 1chronicles'],['2 Tawarikh','2taw 2ch 2chronicles'],['Ezra','ezr ezra'],['Nehemia','neh nehemiah'],['Ester','est esther'],['Ayub','ayb ayub job'],['Mazmur','mzm maz mazmur psa ps psalm psalms'],['Amsal','ams pro prov proverbs'],['Pengkhotbah','pkh ecc ecclesiastes'],['Kidung Agung','kid kidung sng song songofsongs'],['Yesaya','yes isa isaiah'],['Yeremia','yer jer jeremiah'],['Ratapan','rat lam lamentations'],['Yehezkiel','yeh eze ezk ezekiel'],['Daniel','dan daniel'],['Hosea','hos hosea'],['Yoel','yl yoel joel'],['Amos','am amos'],['Obaja','ob oba obadiah'],['Yunus','yun jon jonah'],['Mikha','mi mik mic micah'],['Nahum','nah nahum'],['Habakuk','hab habakkuk'],['Zefanya','zef zep zephaniah'],['Hagai','hag haggai'],['Zakharia','za zak zec zechariah'],['Maleakhi','mal malachi'],
+ ['Matius','mat mt matt matthew'],['Markus','mrk mar mk mark'],['Lukas','luk lk luke'],['Yohanes','yoh jhn jn john'],['Kisah Para Rasul','kis kisah act acts'],['Roma','rm rom roma romans'],['1 Korintus','1kor 1co 1cor 1corinthians'],['2 Korintus','2kor 2co 2cor 2corinthians'],['Galatia','gal galatians'],['Efesus','ef efe eph ephesians'],['Filipi','flp fil php phil philippians'],['Kolose','kol col colossians'],['1 Tesalonika','1tes 1th 1thessalonians'],['2 Tesalonika','2tes 2th 2thessalonians'],['1 Timotius','1tim 1ti 1timothy'],['2 Timotius','2tim 2ti 2timothy'],['Titus','tit titus'],['Filemon','flm phm philemon'],['Ibrani','ibr heb hebrews'],['Yakobus','yak jas james'],['1 Petrus','1ptr 1pet 1pe 1peter'],['2 Petrus','2ptr 2pet 2pe 2peter'],['1 Yohanes','1yoh 1jn 1john'],['2 Yohanes','2yoh 2jn 2john'],['3 Yohanes','3yoh 3jn 3john'],['Yudas','yud jud jude'],['Wahyu','why wah rev revelation wahyu']];
+const bkKey=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function bkFind(name){const k=bkKey(name);if(!k)return-1;let hit=-1;BOOKS.forEach(([n,al],i)=>{if(hit>=0)return;if(bkKey(n)===k||al.split(' ').some(a=>bkKey(a)===k))hit=i});
+  if(hit<0&&k.length>=3)BOOKS.forEach(([n],i)=>{if(hit<0&&bkKey(n).startsWith(k))hit=i});return hit}
+/* "Yoh 3:16-18", "1 Kor 13:4-7", "Mazmur 23", "Yohanes 3:16,18" */
+function bibParse(q){const m=q.trim().match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z .\-]*?)\s*(\d+)(?:\s*[:.]\s*([\d,\-\s]+))?$/);if(!m)return null;const b=bkFind(m[1]);if(b<0)return null;
+  let vs=null;if(m[3]){vs=[];for(const part of m[3].split(',')){const [a,z]=part.split('-').map(x=>parseInt(x));if(!a)continue;for(let v=a;v<=(z||a)&&v<a+200;v++)vs.push(v)}}return{b,c:+m[2],vs}}
+const bibClean=t=>String(t||'').replace(/<S>[^<]*<\/S>/gi,'').replace(/<sup>[^<]*<\/sup>/gi,'').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const bib={res:[],sel:new Set(),last:-1,title:''};
+async function bibLangs(){const sel=$('chBibV');if(sel.dataset.ok)return;sel.dataset.ok=1;try{const r=await fetch('https://bolls.life/static/bolls/app/views/languages.json');const L=await r.json();const opts=[];
+  for(const g of L){const id=/indones/i.test(g.language||''),en=/english/i.test(g.language||'');if(!id&&!en)continue;for(const t of g.translations||[])opts.push([id?0:1,t.short_name,t.full_name||t.short_name])}
+  opts.sort((a,b)=>a[0]-b[0]);if(opts.length){const cur=localStorage.getItem('mixmotion-bibv')||'TB';sel.innerHTML=opts.map(([,s,f])=>`<option value="${esc(s)}" title="${esc(f)}">${esc(s)} · ${esc(f.slice(0,38))}</option>`).join('');sel.value=opts.some(o=>o[1]===cur)?cur:opts[0][1]}}
+  catch(_){sel.innerHTML=['TB','KJV','WEB','YLT'].map(s=>`<option>${s}</option>`).join('')}}
+function bibRender(){$('chBibR').innerHTML=bib.res.map((v,i)=>`<div class="ci${bib.sel.has(i)?' sel':''}" data-i="${i}" style="align-items:flex-start;padding:6px 8px"><i style="min-width:74px;text-align:left">${esc(v.ref)}</i><span style="flex:1;white-space:normal">${esc(v.text)}</span></div>`).join('')||'<p class="note" style="padding:8px">Tidak ada hasil.</p>'}
+async function bibSearch(){const q=$('chBibQ').value.trim(),tr=$('chBibV').value||'TB';if(!q)return;try{localStorage.setItem('mixmotion-bibv',tr)}catch(_){}
+  const info=$('chBibInfo');info.textContent='Mencari…';bib.sel.clear();bib.last=-1;const p=bibParse(q);
+  try{if(p){const r=await fetch(`https://bolls.life/get-text/${encodeURIComponent(tr)}/${p.b+1}/${p.c}/`);if(!r.ok)throw 0;const A=await r.json();
+      const vs=(Array.isArray(A)?A:[]).filter(v=>!p.vs||p.vs.includes(+v.verse));const bn=BOOKS[p.b][0];
+      bib.res=vs.map(v=>({ref:`${bn} ${p.c}:${v.verse}`,text:bibClean(v.text)}));bib.title=`${bn} ${p.c}`+(p.vs?':'+(p.vs.length>1?p.vs[0]+'-'+p.vs[p.vs.length-1]:p.vs[0]):'');
+      info.textContent=bib.res.length?`${bib.title} (${tr}) · ${bib.res.length} ayat`:'Pasal atau ayat tidak ditemukan di terjemahan ini.'}
+    else{const r=await fetch(`https://bolls.life/v2/find/${encodeURIComponent(tr)}?search=${encodeURIComponent(q)}&match_case=false&match_whole=false&limit=80&page=1`);if(!r.ok)throw 0;const J=await r.json();const A=Array.isArray(J)?J:(J.results||[]);
+      bib.res=A.map(v=>({ref:`${BOOKS[(+v.book||1)-1]?.[0]||'?'} ${v.chapter}:${v.verse}`,text:bibClean(v.text)}));bib.title=q;info.textContent=`"${q}" (${tr}) · ${bib.res.length}${J.total>bib.res.length?' dari '+J.total:''} ayat`}}
+  catch(_){bib.res=[];info.textContent='Gagal mengambil ayat. Periksa koneksi internet (bolls.life).'}bibRender()}
+function bibPick(){const L=bib.sel.size?[...bib.sel].sort((a,b)=>a-b).map(i=>bib.res[i]):bib.res;const n=+$('chBibN').value||1,tr=$('chBibV').value||'TB',out=[];
+  const nxt=(a,b)=>{const [x,va]=a.ref.split(':'),[y,vb]=b.ref.split(':');return x===y&&+vb===+va+1};
+  for(let i=0;i<L.length;){const g=[L[i++]];while(g.length<n&&i<L.length&&nxt(g[g.length-1],L[i]))g.push(L[i++]);const r0=g[0].ref,r1=g[g.length-1].ref;const ref=g.length>1?r0+'-'+r1.split(':').pop():r0;out.push({lb:ref,text:g.map((v,k)=>(g.length>1?v.ref.split(':').pop()+' ':'')+v.text).join(' '),ref:`${ref} (${tr})`})}return out}
+$('chBibGo').addEventListener('click',bibSearch);$('chBibQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bibSearch()}});
+$('chBibR').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r)return;const i=+r.dataset.i;if(e.shiftKey&&bib.last>=0){const [a,z]=[Math.min(i,bib.last),Math.max(i,bib.last)];for(let k=a;k<=z;k++)bib.sel.add(k)}else bib.sel.has(i)?bib.sel.delete(i):bib.sel.add(i);bib.last=i;bibRender()});
+$('chBibLive').addEventListener('click',()=>{const sl=bibPick();if(!sl.length)return;ch.bible={t:bib.title||'Alkitab',slides:sl};$('chBib').classList.remove('show');chGo('bible',0)});
+$('chBibSave').addEventListener('click',()=>{const sl=bibPick();if(!sl.length)return;const tr=$('chBibV').value||'TB';const s={id:'s'+Date.now().toString(36),t:`${bib.title} (${tr})`,n:0,bib:tr,raw:sl.map(x=>`[${x.lb}]\n${x.text}`).join('\n\n')};
+  SONGS.push(s);SV.push(s.id);chSaveSongs();$('chBib').classList.remove('show');chSelect(s.id);toast('Ayat masuk susunan ibadah',1500)});
+$('chBibX').addEventListener('click',()=>$('chBib').classList.remove('show'));
+function openBible(){$('chBib').classList.add('show');bibLangs();setTimeout(()=>$('chBibQ').focus(),30)}
+/* ---- lyrics search (lrclib.net) ---- */
+let lyRes=[];
+async function lySearch(){const t=$('chLyT1').value.trim(),a=$('chLyA').value.trim(),k=$('chLyK').value.trim();if(!t&&!a&&!k)return;const R=$('chLyR');R.innerHTML='<p class="note" style="padding:8px">Mencari…</p>';
+  const u=new URLSearchParams();if(k)u.set('q',[k,t,a].filter(Boolean).join(' '));else{if(t)u.set('track_name',t);if(a)u.set('artist_name',a);if(!t)u.set('q',a)}
+  try{const r=await fetch('https://lrclib.net/api/search?'+u);if(!r.ok)throw 0;lyRes=(await r.json()).filter(x=>x.plainLyrics||x.instrumental).slice(0,60)}catch(_){lyRes=null}
+  R.innerHTML=lyRes===null?'<p class="note" style="padding:8px">Gagal terhubung ke lrclib.net. Periksa internet, atau pakai GOOGLE lalu tempel liriknya.</p>':lyRes.length?lyRes.map((x,i)=>`<div class="ci" data-i="${i}" style="flex-wrap:wrap;padding:5px 8px"><b>${esc(x.trackName||x.name||'')}</b><i>${x.duration?fmt(x.duration):''}</i><span class="note" style="flex-basis:100%">${esc(x.artistName||'')}${x.albumName?' · '+esc(x.albumName):''}${x.instrumental?' · instrumental':''}</span></div>`).join(''):'<p class="note" style="padding:8px">Tidak ditemukan. Coba kata kunci lain, atau GOOGLE lalu tempel liriknya.</p>'}
+$('chLyGo').addEventListener('click',lySearch);for(const id of['chLyT1','chLyA','chLyK'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lySearch()}});
+$('chLyR').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r||!lyRes)return;const x=lyRes[+r.dataset.i];$('chLyR').querySelectorAll('.ci').forEach(c=>c.classList.toggle('sel',c===r));
+  $('chLyTi').value=(x.trackName||x.name||'')+(x.artistName?' – '+x.artistName:'');$('chLyTx').value=(x.plainLyrics||'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim()});
+$('chLyWeb').addEventListener('click',()=>{const q=['lirik',$('chLyT1').value,$('chLyA').value,$('chLyK').value].map(s=>s.trim()).filter(Boolean).join(' ');window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener')});
+function lySave(add){const raw=$('chLyTx').value.trim();if(!raw){toast('Lirik masih kosong',1500);return}const s={id:'s'+Date.now().toString(36),t:$('chLyTi').value.trim()||$('chLyT1').value.trim()||'Tanpa judul',n:0,raw};
+  SONGS.push(s);if(add)SV.push(s.id);chSaveSongs();$('chLy').classList.remove('show');chSelect(s.id);toast(add?'Lagu disimpan dan masuk susunan ibadah':'Lagu disimpan',1500)}
+$('chLySv').addEventListener('click',()=>lySave(0));$('chLySvA').addEventListener('click',()=>lySave(1));$('chLyX').addEventListener('click',()=>$('chLy').classList.remove('show'));
+function openLyrics(){$('chLy').classList.add('show');setTimeout(()=>$('chLyT1').focus(),30)}
+$('chBibB').addEventListener('click',openBible);$('chLyB').addEventListener('click',openLyrics);$('chKeys').addEventListener('click',()=>{$('help').classList.add('show');$('chHelp')?.scrollIntoView({block:'start'})});
+/* ---- fast slide navigation ---- */
+let chNumT=0,chNum='';
+function chJump(i){const s=songOf(ch.sel);if(!s)return;const n=slidesOf(s).length;if(i>=0&&i<n)chGo(s.id,i)}
+function chSection(rx){const s=songOf(ch.sel);if(!s)return;const sl=slidesOf(s),st=ch.live&&ch.live.id===s.id?ch.live.idx:-1,starts=[];
+  sl.forEach((x,i)=>{if(rx.test(x.lb||'')&&(i===0||sl[i-1].lb!==x.lb))starts.push(i)});if(!starts.length){toast('Bagian itu tidak ada di lagu ini',1200);return}chGo(s.id,starts.find(i=>i>st)??starts[0])}
+function chSong(d){const k=SV.indexOf(ch.sel);const j=k<0?(d>0?0:SV.length-1):k+d;if(j<0||j>=SV.length)return;chSelect(SV[j]);if(slidesOf(songOf(SV[j])).length)chGo(SV[j],0)}
+const SECK={KeyV:/bait|verse|ayat|^v\d/i,KeyC:/reff|chorus|refrain|koor/i,KeyB:/bridge|jembatan/i,KeyP:/pre/i,KeyI:/intro/i,KeyE:/ending|outro|akhir|coda/i,KeyT:/tag|vamp|worship|interlude/i};
+addEventListener('keydown',e=>{if(!chMode||e.ctrlKey&&e.code!=='KeyF'||e.metaKey||e.altKey)return;if(e.target.matches?.('input[type=text],textarea,select'))return;if(document.querySelector('.modal.show'))return;const c=e.code,sh=e.shiftKey;let ok=1;
+  if(/^Digit\d$/.test(c)&&!sh){const d=c.slice(5),now=performance.now();const cnt=slidesOf(songOf(ch.sel)).length;chNum=now-chNumT<700&&+(chNum+d)<=cnt?chNum+d:d;chNumT=now;const n=+chNum;chJump((n===0?10:n)-1)}
+  else if(sh&&(c==='ArrowRight'||c==='ArrowDown'))chSong(1);else if(sh&&(c==='ArrowLeft'||c==='ArrowUp'))chSong(-1);
+  else if(c==='End'){const s=songOf(ch.sel);if(s)chJump(slidesOf(s).length-1)}
+  else if(sh&&c==='KeyB')openBible();else if(sh&&c==='KeyL')openLyrics();
+  else if(e.ctrlKey&&c==='KeyF'||c==='Slash'&&!sh){$('chQ').focus();$('chQ').select()}
+  else if(!sh&&SECK[c])chSection(SECK[c]);
+  else ok=0;
+  if(ok){e.preventDefault();e.stopImmediatePropagation()}},true);
+
 try{if(localStorage.getItem('mixmotion-mode')==='church')setTimeout(()=>setMode(true),0)}catch(_){}
 
 /* ---------- Boot ---------- */
