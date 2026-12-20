@@ -141,6 +141,11 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 #rDot{width:10px;height:10px;border-radius:50%;background:#3a3f47}#rDot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 #rBpm{font:700 24px "Barlow Semi Condensed";margin-left:auto}
 #rmt button{height:48px;font-size:16px}
+#cBox{position:relative;margin-top:10px;border:4px solid #2a2f37;border-radius:8px;overflow:hidden;background:#000}#cBox.t1{border-color:#3ddc84}#cBox.t2{border-color:#ff3346;box-shadow:0 0 18px #ff3346}
+#cVid{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#000}
+#cAir{position:absolute;top:8px;right:8px;background:#ff3346;color:#fff;font:800 14px "Barlow Semi Condensed",sans-serif;padding:2px 8px;border-radius:3px;display:none}#cBox.t2 #cAir{display:block}
+#cTal{margin-left:auto;font:700 16px "Barlow Semi Condensed",sans-serif;color:var(--dim)}#cTal.t1{color:#3ddc84}#cTal.t2{color:#ff3346}
+#rmt select{height:48px;font-size:15px}#rmt input[type=text]{height:44px;font-size:16px;width:100%}
 #rVid{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;margin-top:10px;display:block;object-fit:contain}
 .rx{display:flex;gap:8px;align-items:center;margin:12px 0 8px}.rx input{flex:1;height:48px}
 #rmt #rX::-webkit-slider-thumb{width:28px;height:44px;margin-top:-18px}#rmt #rX::-webkit-slider-runnable-track{height:10px}
@@ -177,8 +182,13 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 .tl.on{cursor:pointer}
 .tl i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ac);opacity:.5}
 .tl span{position:relative;display:block;font:600 12px/16px "Barlow Semi Condensed";padding-left:6px;color:#c9ced5;pointer-events:none;white-space:nowrap;overflow:hidden}
-#med>div{max-width:940px}
-.medb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+#med>div{max-width:1220px}
+.medb{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+#medF{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;background:#000;margin-top:8px;border-radius:4px}
+.li.off b{color:#ff8a8a}
+#mff select,#mff input[type=text]{width:100%}
+#camL{display:grid;gap:4px;margin-top:10px}#camL .cr{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;padding:4px 6px}#camL .cr b{text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#camL .cr i{font-style:normal;font-size:12px;color:var(--dim)}#camL .cr i.on{color:#3ddc84}#camL .cr i.live{color:#ff3346}#camL button{height:26px;padding:0 8px}
+#remTabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
 .medv{position:relative;justify-self:center;max-width:100%;background:#000;line-height:0;touch-action:none;overflow:hidden;cursor:crosshair}
 .medv canvas{display:block;max-width:100%;height:auto}
 #medR{position:absolute;border:2px solid #ffd400;box-shadow:0 0 0 999px rgba(0,0,0,.55);cursor:move}
@@ -225,7 +235,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
   <div class="grp">
     <select id="resSel" title="Resolusi output. Auto mengikuti layar."><option value="auto">Auto</option><option value="span">Span</option><option value="3840x2160">4K</option><option value="2560x1440">1440p</option><option value="1920x1080">1080p</option><option value="1280x720">720p</option><option value="960x540">540p</option></select><select id="qSel" title="Kualitas render deck. Auto menurunkan detail bila FPS turun."><option value="auto">Q auto</option><option value="1">Q tinggi</option><option value="0.75">Q sedang</option><option value="0.5">Q ringan</option></select>
     <button id="midiB" title="MIDI learn: klik tombol ini, klik kontrol, lalu gerakkan knob atau tombol controller">MIDI</button>
-    <button id="dispB" title="Atur output ke beberapa layar / proyektor">DISPLAY</button><button id="remB" title="Kontrol dari HP">REMOTE</button>
+    <button id="dispB" title="Atur output ke beberapa layar / proyektor">DISPLAY</button><button id="remB" title="Kontrol dari HP dan kamera HP">REMOTE</button>
     <button id="recB" class="rec" title="Rekam output ke file video">● REC</button>
     <button id="fsB" title="Layar penuh (F)">FULL</button>
     <button id="helpB" title="Bantuan dan pintasan">?</button>
@@ -252,7 +262,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
       <button data-t="black" data-midi id="t-black" class="red" title="Blackout darurat (K)">BLACKOUT</button><button id="auto" data-midi title="Transisi otomatis (Enter)">AUTO</button>
     </div>
   </div>
-  <div class="pan" id="libp"><div class="ph2"><h2>Library</h2><span class="note" id="libInfo">Arahkan kursor ke media: +A/+B memasukkan ke list deck, P1/P2… langsung ke program. Bisa juga diseret ke deck.</span><label class="btn" for="mf" title="Impor video atau gambar dari komputer (Shift+L)">+ MEDIA</label><button id="libCam" title="Tambah kamera ke library">CAM</button><button id="progB" title="Program output tambahan (Shift+P)">PROGRAM</button></div>
+  <div class="pan" id="libp"><div class="ph2"><h2>Library</h2><span class="note" id="libInfo">Arahkan kursor ke media: +A/+B memasukkan ke list deck, P1/P2… langsung ke program. Bisa juga diseret ke deck.</span><label class="btn" for="mf" title="Impor video atau gambar dari komputer (Shift+L)">+ MEDIA</label><button id="libCam" title="Tambah kamera komputer ke library (tekan lagi untuk kamera berikutnya)">CAM</button><button id="libPh" title="Kamera HP lewat QR, bisa banyak HP sekaligus (multicam)">CAM HP</button><button id="progB" title="Program output tambahan (Shift+P)">PROGRAM</button></div>
     <div id="lib"></div></div>
 </section>
 
@@ -278,7 +288,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
       <div class="meters"><div class="mt">Low<i><u id="m0"></u></i></div><div class="mt">Mid<i><u id="m1"></u></i></div><div class="mt">High<i><u id="m2"></u></i></div></div>
       <div class="fds" id="auf" style="padding:0"></div>
       <p class="note" id="trk">Tanpa audio, beat mengikuti clock BPM.</p></div></div>
-  <div class="pan"><div class="ph2"><h2>Overlay</h2><div class="sp"></div><button id="cinB" title="Efek sinematik ala konser untuk master dan semua program (Shift+C)">SINEMA</button><button id="covB" title="Overlay dari file gambar atau video sendiri">CUSTOM</button></div>
+  <div class="pan"><div class="ph2"><h2>Overlay</h2><div class="sp"></div><button id="cinB" title="Efek sinematik ala konser, pilih program mana saja yang memakainya (Shift+C)">SINEMA</button><button id="covB" title="Overlay dari file gambar atau video sendiri">CUSTOM</button></div>
     <div class="body"><div class="btns">
       <button data-t="oP" data-midi id="t-oP">PARTIKEL</button><button data-t="oS" data-midi id="t-oS">ASAP</button><button data-t="oF" data-midi id="t-oF">API</button>
       <button data-t="oK" data-midi id="t-oK">PERCIKAN</button><button data-t="oN" data-midi id="t-oN">SALJU</button><button data-t="oR" data-midi id="t-oR">HUJAN</button></div>
@@ -312,7 +322,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
     <dt>Shift+1–7</dt><dd>Beat FX: denyut, kilat, warna, kaleido, auto klip, auto fade, kuantisasi</dd>
     <dt>F1–F8</dt><dd>Panggil scene</dd><dt>Shift+F1–F8</dt><dd>Simpan scene</dd>
     <dt>D</dt><dd>Panel multi-display</dd><dt>Shift+D</dt><dd>Buka semua output</dd>
-    <dt>P</dt><dd>Pola uji di semua output</dd><dt>J</dt><dd>Remote HP</dd>
+    <dt>P</dt><dd>Pola uji di semua output</dd><dt>J</dt><dd>Remote HP dan kamera HP</dd>
     <dt>Shift+R</dt><dd>Rekam mulai / berhenti</dd><dt>F</dt><dd>Layar penuh</dd>
     <dt>Ctrl + / −</dt><dd>Zoom browser (atau pilih UI auto/100–200%)</dd><dt>H / ?</dt><dd>Bantuan ini</dd><dt>Esc</dt><dd>Tutup panel</dd>
   </dl>
@@ -345,11 +355,13 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </div></div>
 
 <div id="rem" class="modal" role="dialog" aria-modal="true" aria-labelledby="rT"><div>
-  <h3 id="rT">Remote dari HP</h3>
+  <h3 id="rT">HP: remote dan kamera</h3>
+  <div id="remTabs"><button data-rm="remote" aria-pressed="true">REMOTE KONTROL</button><button data-rm="cam" aria-pressed="false">KAMERA HP (MULTICAM)</button></div>
   <p class="note" id="remStat">Menyiapkan…</p>
   <div id="remQr"></div>
   <p id="remUrl"></p>
-  <p class="note">Scan QR dengan kamera HP, lalu buka link-nya. HP dan komputer perlu internet, tapi tidak harus di Wi-Fi yang sama. Link ini tetap sama, jadi bisa disimpan di HP.</p>
+  <p class="note" id="remNote">Scan QR dengan kamera HP, lalu buka link-nya. HP dan komputer perlu internet, tapi tidak harus di Wi-Fi yang sama. Link ini tetap sama, jadi bisa disimpan di HP.</p>
+  <div id="camL" hidden></div>
   <div style="margin-top:12px;display:flex;gap:6px;justify-content:center"><button id="remNew" title="Buat link baru, HP lama terputus">LINK BARU</button><button id="remX">TUTUP</button></div>
 </div></div>
 
@@ -373,7 +385,8 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 <div id="med" class="modal" role="dialog" aria-modal="true" aria-labelledby="medT"><div>
   <div class="mhead"><h3 id="medT">Media</h3><button data-ma="a" style="color:var(--a)">+ LIST A</button><button data-ma="b" style="color:var(--b)">+ LIST B</button><span id="medP" style="display:contents"></span><button data-ma="del" title="Hapus dari library">HAPUS</button><button id="medX">TUTUP</button></div>
   <div class="medb">
-    <div class="medv" id="medV"><canvas id="medC" width="480" height="270"></canvas><div id="medR"><i></i></div></div>
+    <div><div class="medv" id="medV"><canvas id="medC" width="480" height="270"></canvas><div id="medR"><i></i></div></div>
+      <h2 style="margin:8px 0 0">Hasil (filter, frame, crop)</h2><canvas id="medF" width="320" height="180"></canvas></div>
     <div>
       <div id="medVid">
         <div class="btns" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button id="mPlay">❚❚ JEDA</button><button id="mLoop" title="Ulang dari awal saat selesai">LOOP</button><button id="mMute" title="Matikan suara video">MUTE</button></div>
@@ -384,8 +397,17 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
       <div style="margin-top:6px"><button id="mRst">RESET CROP</button></div>
       <p class="note" id="medInfo" style="margin-top:8px"></p>
     </div>
+    <div id="mff">
+      <h2 style="margin:0 0 4px">Filter</h2>
+      <select id="mFlt" data-mf="flt" aria-label="Filter"><option value="0">Normal</option><option value="1">Hitam putih</option><option value="2">Sepia</option><option value="3">Vintage</option><option value="4">Tajam &amp; kontras</option><option value="5">Dingin</option><option value="6">Hangat</option><option value="7">Night vision</option><option value="8">Thermal</option><option value="9">Komik</option><option value="10">Duotone</option><option value="11">Soft glow / beauty</option><option value="12">Sketsa neon</option><option value="13">VHS</option><option value="14">Teal &amp; orange</option></select>
+      <div class="fds" id="mfs" style="padding:4px 0 0"></div>
+      <h2 style="margin:8px 0 4px">Frame</h2>
+      <select id="mFrm" data-mf="frm" aria-label="Frame"><option value="0">Tanpa frame</option><option value="1">Border warna</option><option value="2">Viewfinder REC</option><option value="3">Broadcast (nama + LIVE)</option><option value="4">Foto polaroid</option><option value="5">Neon (ikut beat)</option><option value="6">Film strip</option><option value="7">Lingkaran</option></select>
+      <label class="fd" style="margin-top:4px"><span>Teks label (kosong = nama media)</span><input type="text" id="mLbl" maxlength="30" style="grid-column:1/-1"></label>
+      <div class="btns" style="margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))"><button id="mMir" title="Balik kiri-kanan">CERMIN</button><button id="mFRst">RESET FILTER</button></div>
+    </div>
   </div>
-  <p class="note" style="margin-top:8px">Seret kotak kuning untuk memindah area crop, seret sudutnya untuk mengubah ukuran, atau seret di luar kotak untuk membuat area baru. Pengaturan ini berlaku di semua deck dan program yang memakai media ini. Tanpa LOOP, video berhenti di frame terakhir dan mulai lagi dari awal saat dikirim ulang.</p>
+  <p class="note" style="margin-top:8px">Seret kotak kuning untuk memindah area crop, seret sudutnya untuk mengubah ukuran, atau seret di luar kotak untuk membuat area baru. Pengaturan ini berlaku di semua deck dan program yang memakai media ini. Tanpa LOOP, video berhenti di frame terakhir dan mulai lagi dari awal saat dikirim ulang. Filter dan frame menempel pada media atau kamera ini, jadi ikut ke deck atau program mana pun ia dipakai.</p>
 </div></div>
 
 <div id="prg" class="modal" role="dialog" aria-modal="true" aria-labelledby="pT"><div>
@@ -396,13 +418,14 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 </div></div>
 
 <div id="cin" class="modal" role="dialog" aria-modal="true" aria-labelledby="cnT"><div>
-  <div class="mhead"><h3 id="cnT">Efek sinematik</h3><button data-t="cnOn" data-midi id="t-cnOn" class="red" title="Shift+C">TAMPIL</button><button data-t="cnAll" data-midi id="t-cnAll" title="Terapkan juga ke semua program tambahan">SEMUA PROGRAM</button><button id="cnX">TUTUP</button></div>
+  <div class="mhead"><h3 id="cnT">Efek sinematik</h3><button data-t="cnOn" data-midi id="t-cnOn" class="red" title="Shift+C">TAMPIL</button><button id="cnX">TUTUP</button></div>
+  <div class="xrow" style="margin-bottom:8px"><span class="lab">TERAPKAN KE</span><button data-t="cnM" data-midi id="t-cnM" title="Program master (A/B)">MASTER</button><span id="cnTo" style="display:contents"></span></div>
   <div class="xrow" style="margin-bottom:8px"><span class="lab">PRESET</span><button data-cp="konser">KONSER</button><button data-cp="sinema">SINEMA</button><button data-cp="led">LED WALL</button><button data-cp="neon">NEON</button><button data-cp="kamera">KAMERA</button><button data-cp="bersih">BERSIH</button><div class="sp"></div>
     <span class="lab">FRAME</span><select id="cnFr" data-k="cnFr"><option value="0">Tanpa frame</option><option value="1">Letterbox 2.39:1</option><option value="2">Neon frame</option><option value="3">Panel LED</option><option value="4">Viewfinder kamera</option><option value="5">Film</option></select></div>
   <div class="btns"><button data-t="cnBm" data-midi id="t-cnBm">LAMPU PANGGUNG</button><button data-t="cnLz" data-midi id="t-cnLz">LASER</button><button data-t="cnFl" data-midi id="t-cnFl">FLARE</button><button data-t="cnLk" data-midi id="t-cnLk">LIGHT LEAK</button>
     <button data-t="cnCa" data-midi id="t-cnCa">ABERASI</button><button data-t="cnLd" data-midi id="t-cnLd">PIKSEL LED</button><button data-t="cnVig" data-midi id="t-cnVig">VIGNETTE</button><button data-t="cnGr" data-midi id="t-cnGr">GRAIN</button></div>
   <div class="fds" id="cnf" style="padding:0;margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))"></div>
-  <p class="note" style="margin-top:6px">Efek ini bekerja di atas semua visual, teks dan logo. Lampu panggung, laser, flare dan neon frame ikut berdenyut dengan beat (bila DENYUT menyala). SEMUA PROGRAM menerapkan efek yang sama ke program tambahan; master selalu ikut saat TAMPIL menyala.</p>
+  <p class="note" style="margin-top:6px">Efek ini bekerja di atas semua visual, teks dan logo. Lampu panggung, laser, flare dan neon frame ikut berdenyut dengan beat (bila DENYUT menyala). Pilih di TERAPKAN KE program mana saja yang memakai efek ini: MASTER, P1, P2 dan seterusnya. Program yang tidak dipilih tetap bersih. Tombol SINEMA dan OVERLAY di jendela PROGRAM melakukan hal yang sama per program.</p>
 </div></div>
 
 <div id="rmt" hidden></div>
@@ -420,7 +443,7 @@ body.rm{overflow:auto;user-select:none;-webkit-tap-highlight-color:transparent}
 <input type="file" id="cf" accept="image/*,video/*" multiple hidden>
 
 <script>
-if(!/^#remote-/.test(location.hash)){
+if(!/^#(remote|cam)-/.test(location.hash)){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cv=$('out'),mon=$('mon');
@@ -429,7 +452,7 @@ const BLOCK='diblokir di halaman pratinjau ini. Buka file HTML langsung di Chrom
 
 const DEF={x:0,mode:0,tt:0,tb:4,kal:0,mir:0,rot:0,zoom:1,warp:0,rgb:0,pix:0,fb:0,hue:0,sat:1,inv:0,master:1,black:0,
   clip:[0,0],sp:[1,1],hu:[0,0],lv:[1,1],re:[1,1],
-  bZoom:1,bFlash:0,bHue:0,bKal:0,bClip:0,bFade:0,quant:0,text:'',tOn:0,lOn:0,tBeat:0,tSize:1,tAnim:0,tCol:0,tDepth:.25,tSpd:1,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,ovI:1,cOn:0,cMode:0,cFit:0,cOp:1,cSc:1,cX:0,cY:0,cRot:0,cSpd:1,cKey:.15,cHue:0,cBeat:0,cnOn:0,cnAll:1,cnFr:0,cnVig:1,cnGr:1,cnFl:0,cnBm:0,cnLz:0,cnLd:0,cnCa:0,cnLk:0,cnI:1,cnHue:.58,cnSpd:1,
+  bZoom:1,bFlash:0,bHue:0,bKal:0,bClip:0,bFade:0,quant:0,text:'',tOn:0,lOn:0,tBeat:0,tSize:1,tAnim:0,tCol:0,tDepth:.25,tSpd:1,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,ovI:1,cOn:0,cMode:0,cFit:0,cOp:1,cSc:1,cX:0,cY:0,cRot:0,cSpd:1,cKey:.15,cHue:0,cBeat:0,cnOn:0,cnM:1,cnFr:0,cnVig:1,cnGr:1,cnFl:0,cnBm:0,cnLz:0,cnLd:0,cnCa:0,cnLk:0,cnI:1,cnHue:.58,cnSpd:1,
   gain:1,sens:1,bpm:120,lock:0,res:'auto',spanDir:'h',q:'auto',lkBpm:1,lkBeat:1,lkXf:0,lkSend:1};
 const S=JSON.parse(JSON.stringify(DEF));
 let UIZ=1;
@@ -489,9 +512,58 @@ const GENS=[
   c=hsv(hue+floor(z)*.09,.85,step(.5,fract(z))*(1.2-r*.4));`)},
 ];
 
-const MEDIA_FS=COMMON+`uniform sampler2D src;uniform vec2 sres;uniform float mir;uniform vec4 crop;
-void main(){vec2 u=uv-.5;float ra=res.x/res.y,sa=sres.x/sres.y;if(ra>sa)u.y*=sa/ra;else u.x*=ra/sa;u+=.5;u.y=1.-u.y;if(mir>.5)u.x=1.-u.x;u=crop.xy+clamp(u,0.,1.)*crop.zw;
-o=vec4(hrot(texture(src,u).rgb,hue),1);}`;
+const MEDIA_FS=COMMON+`uniform sampler2D src,lbl;uniform vec2 sres,lw;uniform float mir,flt,fI,fB,fC,fS,frm,fH;uniform vec4 crop;
+vec3 tx(vec2 u){return texture(src,crop.xy+clamp(u,0.,1.)*crop.zw).rgb;}
+float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
+float sdR(vec2 p,vec2 b,float r){vec2 d=abs(p)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+vec3 thermal(float x){vec3 a=mix(vec3(0,0,.15),vec3(.25,0,.75),smoothstep(0.,.25,x));a=mix(a,vec3(.95,0,.45),smoothstep(.25,.5,x));a=mix(a,vec3(1,.6,0),smoothstep(.5,.75,x));return mix(a,vec3(1,1,.85),smoothstep(.75,1.,x));}
+float edge(vec2 u,vec2 d){return abs(lum(tx(u+vec2(d.x,0)))-lum(tx(u-vec2(d.x,0))))+abs(lum(tx(u+vec2(0,d.y)))-lum(tx(u-vec2(0,d.y))));}
+/* camera / media filters */
+vec3 filt(vec2 u,vec3 c){if(flt<.5)return c;vec2 d=1.5/sres;float l=lum(c);vec3 r=c;
+  if(flt<1.5)r=vec3(smoothstep(.03,.97,l));
+  else if(flt<2.5)r=vec3(l)*vec3(1.08,.86,.62)+vec3(.04,.02,0);
+  else if(flt<3.5){r=mix(vec3(l),c,.6)*vec3(1.06,.98,.84)*.86+vec3(.09,.07,.05);r*=1.-.7*dot(uv-.5,uv-.5);}
+  else if(flt<4.5){vec3 b=(tx(u+vec2(d.x,0))+tx(u-vec2(d.x,0))+tx(u+vec2(0,d.y))+tx(u-vec2(0,d.y)))*.25;r=c+(c-b)*1.6;r=(r-.5)*1.3+.5;r=mix(vec3(lum(r)),r,1.35);}
+  else if(flt<5.5)r=c*vec3(.82,.97,1.2)+vec3(0,.01,.04);
+  else if(flt<6.5)r=c*vec3(1.18,1.,.8)+vec3(.03,.01,0);
+  else if(flt<7.5){float n=h21(floor(uv*res)+fract(t*7.)*91.);r=vec3(.25,1.,.3)*(pow(l,.8)*1.5+n*.14)*(.85+.15*sin(uv.y*res.y*1.5));r*=1.-smoothstep(.45,.85,length((uv-.5)*vec2(res.x/res.y,1.)));}
+  else if(flt<8.5)r=thermal(clamp(l*1.1,0.,1.));
+  else if(flt<9.5){vec3 g=floor(c*4.+.5)/4.;r=mix(vec3(lum(g)),g,1.4)*(1.-smoothstep(.12,.3,edge(u,d)));}
+  else if(flt<10.5)r=mix(hsv(fH,.85,.18),hsv(fH+.45,.55,1.),smoothstep(.05,.95,l));
+  else if(flt<11.5){vec3 b=vec3(0);for(float i=0.;i<8.;i++){float a=i*.785;b+=tx(u+vec2(cos(a),sin(a))*d*3.);}b/=8.;r=mix(c,b,.45)+max(b-.55,0.)*.7;r=r*1.04+.02;}
+  else if(flt<12.5){float e=edge(u,d);r=hsv(fH+uv.x*.25+t*.05,.8,1.)*smoothstep(.04,.22,e)*1.8+c*.06;}
+  else if(flt<13.5){float j=(h21(vec2(floor(uv.y*res.y/3.),floor(t*20.)))-.5)*.004;r=vec3(tx(u+vec2(j+d.x*2.,0)).r,tx(u+vec2(j,0)).g,tx(u+vec2(j-d.x*2.,0)).b);
+    r*=.9+.1*sin(uv.y*res.y*3.14);r=mix(vec3(lum(r)),r,.8)+.03;}
+  else{r=mix(c*vec3(.85,1.,1.05)+vec3(0,.04,.06)*(1.-l),c*vec3(1.12,.98,.8),smoothstep(.2,.8,l));r=mix(vec3(lum(r)),r,1.15);}
+  return mix(c,r,fI);}
+/* text from the label texture: row 0 name, row 1 clock, row 2 LIVE */
+float lab(vec2 q,vec2 o,float h,float row){vec2 l=(q-o)/vec2(h*8.*res.y/res.x,h);if(l.x<0.||l.x>1.||l.y<0.||l.y>1.)return 0.;return texture(lbl,vec2(l.x,(row+1.-l.y)/3.)).a;}
+vec3 txt(vec3 c,vec2 q,vec2 o,float h,float row,vec3 col){c=mix(c,vec3(0),lab(q+vec2(-1.5,1.5)/res,o,h,row)*.6);return mix(c,col,lab(q,o,h,row));}
+/* camera frames */
+vec3 frame(vec3 c,vec2 q){if(frm<.5)return c;float ra=res.x/res.y,px=2./res.y,k=8.*res.y/res.x;vec2 p=(q-.5)*2.;p.x*=ra;vec3 fc=hsv(fH,.8,1.),Wh=vec3(1);
+  if(frm<1.5){float e=sdR(p,vec2(ra,1.)-.07,.07);c=mix(c,vec3(.04),smoothstep(0.,px,e));c=mix(c,fc,1.-smoothstep(px*2.,px*3.5,abs(e)));}
+  else if(frm<2.5){vec2 a=abs(p),b=vec2(ra,1.)*.88;float th=px*1.5,L=.16;
+    float br=max(step(abs(a.x-b.x),th)*step(b.y-L,a.y)*step(a.y,b.y+th),step(abs(a.y-b.y),th)*step(b.x-L,a.x)*step(a.x,b.x+th));
+    br=max(br,max(step(a.x,th)*step(a.y,.05),step(a.y,th)*step(a.x,.05)));c=mix(c,Wh,br*.9);
+    vec2 dp=vec2(-b.x+.06,b.y-.07);c=mix(c,vec3(1,.12,.12),(1.-smoothstep(.022,.022+px,length(p-dp)))*step(.5,fract(t)));
+    vec2 du=vec2(dp.x/ra,dp.y)*.5+.5;c=txt(c,q,vec2(du.x+.02/ra,du.y-.018),.036,1.,Wh);c=txt(c,q,vec2(.075,.075),.036,0.,Wh);}
+  else if(frm<3.5){float h=.05,bx=.06,by=.09,w=lw.x*h*k+.02;vec2 r0=q-vec2(bx,by);
+    if(r0.x>0.&&r0.x<w&&r0.y>0.&&r0.y<h+.02)c=mix(c,mix(fc*.5,fc,r0.x/w),.92);
+    if(r0.x>-.008&&r0.x<0.&&r0.y>0.&&r0.y<h+.02)c=Wh;
+    c=txt(c,q,vec2(bx+.01,by+.01),h,0.,Wh);
+    float bh=.036,bw=lw.y*bh*k+.012;vec2 r1=q-vec2(bx,by+h+.03);
+    if(r1.x>0.&&r1.x<bw&&r1.y>0.&&r1.y<bh+.012)c=mix(c,vec3(.9,.06,.1),.95);
+    c=txt(c,q,vec2(bx+.006,by+h+.036),bh,2.,Wh);c=txt(c,q,vec2(bx+bw+.01,by+h+.036),bh,1.,Wh);}
+  else if(frm<4.5){float m=.06;vec2 lo=vec2(-ra+m,-1.+.26),hi=vec2(ra-m,1.-m);float e=sdR(p-(lo+hi)*.5,(hi-lo)*.5,.01);
+    vec3 pa=vec3(.95,.94,.9)*(.92+.08*q.y);c*=1.-.3*exp(max(-e,0.)*-50.)*step(e,0.);c=mix(c,pa,smoothstep(-px,px,e));c=mix(c,vec3(.12),lab(q,vec2(.08,.035),.06,0.));}
+  else if(frm<5.5){float e=sdR(p,vec2(ra,1.)-.08,.12),r=abs(e);c*=mix(1.,.25,smoothstep(0.,.02,e));c+=fc*(exp(-r*r/(px*px*6.))*1.4+exp(-r*40.)*.5)*(.7+beat*.9);}
+  else if(frm<6.5){float bw=.16,ax=abs(p.x);if(ax>ra-bw){vec2 hp=vec2(ax-(ra-bw*.5),(fract(p.y*4.5)-.5)/4.5);c=mix(vec3(.85,.82,.75),vec3(.03),smoothstep(0.,px,sdR(hp,vec2(.035,.04),.012)));}
+    else c*=1.-.5*smoothstep(ra-bw-.06,ra-bw,ax);}
+  else{float e=length(p)-.9;c=mix(c,vec3(0),smoothstep(0.,px,e));c=mix(c,fc,1.-smoothstep(px*2.,px*4.,abs(e)));c=txt(c,q,vec2(.5-lw.x*.04*k*.5,.012),.04,0.,Wh);}
+  return c;}
+void main(){vec2 u=uv-.5;float ra=res.x/res.y,sa=sres.x/sres.y;if(ra>sa)u.y*=sa/ra;else u.x*=ra/sa;u+=.5;u.y=1.-u.y;if(mir>.5)u.x=1.-u.x;
+vec3 c=filt(u,tx(u));float l=lum(c);c=mix(vec3(l),c,fS);c=(c-.5)*fC+.5;c*=1.+fB;c=clamp(c,0.,1.);
+o=vec4(frame(hrot(c,hue),uv),1);}`;
 const COMP_FS=`#version 300 es
 precision highp float;in vec2 uv;out vec4 o;
 uniform sampler2D A,B,P,T;uniform vec2 res;
@@ -741,6 +813,7 @@ for(const d of[0,1]){const dk=$('deck'+d);
   dk.addEventListener('drop',e=>{e.preventDefault();dk.classList.remove('drop');const li=e.dataTransfer.getData('text/x-mm-clip');if(li!==''&&!e.dataTransfer.files.length){toDeck(CLIPS[+li],d);return}
     [...e.dataTransfer.files].forEach((f,k)=>addMedia(f,k===0?d:-1))})}
 function removeClip(i){const c=CLIPS[i];if(!c||c.type==='gen')return;if(c.el){c.el.pause?.();if(c.cam)c.el.srcObject?.getTracks().forEach(t=>t.stop())}CLIPS.splice(i,1);
+  if(c.pcam)camDrop(c.pcam);if(c.lbT)gl.deleteTexture(c.lbT);
   if(c.tex)gl.deleteTexture(c.tex);if(c.url)URL.revokeObjectURL(c.url);if(libSel===c)libSel=null;if(medC===c)closeMed();
   if(PROGS.some(p=>p.src===c)){PROGS.forEach(p=>{if(p.src===c)p.src=CLIPS[0]});saveProgs();renderProgs()}
   S.clip=S.clip.map(v=>v===i?0:v>i?v-1:v);for(const d of[0,1])if(pend[d]!=null)pend[d]=pend[d]===i?null:pend[d]>i?pend[d]-1:pend[d];renderClips();remoteSync(1);toast('Klip dihapus: '+c.name)}
@@ -756,9 +829,14 @@ function addMedia(f,deck){const url=URL.createObjectURL(f),name=f.name.replace(/
    v.onerror=()=>toast('Video tidak bisa diputar browser ini: '+f.name+'. Gunakan MP4 (H.264) atau WebM.')}
   else toast('Format tidak didukung: '+f.name)}
 function push(c,deck){CLIPS.push(c);renderClips();remoteSync(1);c.dk=[0,0];if(deck>=0)c.dk[deck]=1;renderClips();toast('Masuk library: '+c.name+(deck>=0?' → list deck '+'AB'[deck]:''))}
-async function addCam(d){try{const st=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720}});
-  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=st;await v.play();
-  push({type:'video',cam:1,name:'Kamera',el:v,w:v.videoWidth,h:v.videoHeight,crop:[0,0,1,1],sw:'linear-gradient(135deg,#2a2f37,#111)'},d)}catch(e){toast('Kamera '+BLOCK,6000)}}
+async function addCam(d){try{const used=new Set(CLIPS.filter(c=>c.devId).map(c=>c.devId));
+  const ds=((await navigator.mediaDevices.enumerateDevices?.())||[]).filter(x=>x.kind==='videoinput'&&x.deviceId),dev=ds.find(x=>!used.has(x.deviceId));
+  if(ds.length&&!dev){toast('Semua kamera di komputer ini sudah ada di library. Untuk kamera tambahan pakai CAM HP.',4000);return}
+  const st=await navigator.mediaDevices.getUserMedia({video:{...(dev?{deviceId:{exact:dev.deviceId}}:{}),width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});
+  const tr=st.getVideoTracks()[0],id=tr.getSettings?.().deviceId||'';if(id&&used.has(id)){st.getTracks().forEach(t=>t.stop());toast('Kamera ini sudah ada di library.',3000);return}
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=st;await v.play();const n=CLIPS.filter(c=>c.cam&&!c.pcam).length+1;
+  push({type:'video',cam:1,devId:id,mir:1,name:(tr.label||'Kamera').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i,'').slice(0,20)||'Kamera '+n,el:v,w:v.videoWidth,h:v.videoHeight,crop:[0,0,1,1],sw:'linear-gradient(135deg,#2a2f37,#111)'},d);camThumb(CLIPS[CLIPS.length-1])}catch(e){toast('Kamera '+BLOCK,6000)}}
+function camThumb(c){setTimeout(()=>{try{if(!c.el.videoWidth)return;const k=document.createElement('canvas');k.width=192;k.height=108;k.getContext('2d').drawImage(c.el,0,0,192,108);c.sw=`url('${k.toDataURL('image/jpeg',.7)}') center/cover`;renderLib()}catch(_){}},1500)}
 
 /* ---------- Audio & beat ---------- */
 let ac,an,elSrc,micSrc,audioEl;
@@ -839,6 +917,15 @@ $('cutA').addEventListener('click',()=>cut(0));$('cutB').addEventListener('click
 const dTime=[0,0];let tT=0,last=performance.now()/1000,fr=0,strobe=false,rotA=0,fpsT=0,fpsN=0,good=0;
 function U1(pr,n,v){const l=pr.u[n];if(l)gl.uniform1f(l,v)}
 function bindT(pr,n,unit,t){const l=pr.u[n];if(!l)return;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(l,unit)}
+/* filter and frame settings per media / camera (c.f) */
+const F0={flt:0,fI:1,fB:0,fC:1,fS:1,frm:0,fH:0,lbl:''},FK=['flt','fI','fB','fC','fS','frm','fH'];
+const blankTex=mkTex(gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+/* label texture (512×192): row 0 name, row 1 clock, row 2 LIVE; redrawn only when the text changes (once a second for the clock) */
+function camLbl(c){const name=((c.f&&c.f.lbl)||c.name).toUpperCase().slice(0,30),d=new Date(),tc=[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':'),key=name+'|'+tc;
+  if(c.lbK===key&&c.lbT)return;c.lbK=key;const k=c.lbC||(c.lbC=document.createElement('canvas'));k.width=512;k.height=192;const x=k.getContext('2d');x.clearRect(0,0,512,192);x.fillStyle='#fff';x.textBaseline='middle';
+  x.font='700 42px "Barlow Semi Condensed",system-ui,sans-serif';x.fillText(name,8,33,496);c.lw0=Math.min(1,(Math.min(496,x.measureText(name).width)+16)/512);
+  x.font='600 38px ui-monospace,Menlo,Consolas,monospace';x.fillText(tc,8,97,496);x.font='800 42px "Barlow Semi Condensed",system-ui,sans-serif';x.fillText('LIVE',8,161);c.lw1=(x.measureText('LIVE').width+16)/512;
+  gl.activeTexture(gl.TEXTURE3);if(!c.lbT)c.lbT=mkTex(gl.CLAMP_TO_EDGE);else gl.bindTexture(gl.TEXTURE_2D,c.lbT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,k)}
 /* draws deck d with the current framebuffer and viewport */
 function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
   if(c.type==='gen'){pr=c.pr;gl.useProgram(pr.p);U1(pr,'t',tm);bindT(pr,'fft',0,fftTex)}
@@ -846,14 +933,16 @@ function drawSrc(c,tm,sp,hu,re){c=c||CLIPS[0];let pr;
     if(c.type==='video'){const v=c.el;if(v.readyState>=2){if(!c.cam&&c.rf!==fr){c.rf=fr;const rate=Math.max(.1,Math.min(4,sp||.1));if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate}
       if(c.cam?c.uf!==fr:v.currentTime!==c.lt){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);c.lt=v.currentTime;c.uf=fr;c.w=v.videoWidth||c.w;c.h=v.videoHeight||c.h}}}
     else if(!c.up){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c.el);c.up=1}
-    const cr=c.crop||[0,0,1,1];gl.uniform1i(pr.u.src,1);gl.uniform2f(pr.u.sres,(c.w||16)*cr[2],(c.h||9)*cr[3]);if(pr.u.crop)gl.uniform4f(pr.u.crop,cr[0],cr[1],cr[2],cr[3]);U1(pr,'mir',c.cam?1:0)}
+    const cr=c.crop||[0,0,1,1];gl.uniform1i(pr.u.src,1);gl.uniform2f(pr.u.sres,(c.w||16)*cr[2],(c.h||9)*cr[3]);if(pr.u.crop)gl.uniform4f(pr.u.crop,cr[0],cr[1],cr[2],cr[3]);
+    const f=c.f||F0;U1(pr,'mir',c.mir??(c.cam?1:0));U1(pr,'t',performance.now()/1000);for(const k of FK)U1(pr,k,f[k]);
+    if(f.frm)camLbl(c);bindT(pr,'lbl',3,f.frm&&c.lbT||blankTex);if(pr.u.lw)gl.uniform2f(pr.u.lw,c.lw0||.3,c.lw1||.15);gl.activeTexture(gl.TEXTURE0)}
   gl.uniform2f(pr.u.res,W,H);U1(pr,'bass',L.b*re);U1(pr,'mid',L.m*re);U1(pr,'high',L.h*re);U1(pr,'beat',(S.bZoom?beatEnv:0)*re);U1(pr,'hue',hu);
   gl.drawArrays(gl.TRIANGLES,0,3)}
 /* draws deck d with the current framebuffer and viewport */
 function drawDeck(d){drawSrc(CLIPS[S.clip[d]],dTime[d],S.sp[d],S.hu[d],S.re[d])}
 /* draws program p into the canvas at vw×vh; with master effects it goes through the composite shader */
 function renderProg(p,vw,vh){
-  if(S.cnOn&&S.cnAll){renderProgCine(p,vw,vh);return}
+  if((S.cnOn&&p.cn)||(p.ov&&finV)){renderProgCine(p,vw,vh);return}
   if(p.fx&&lastVals){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p.fbo);p.fbo=mkFbo(DW,DH)}
     if(p.ff!==fr){p.ff=fr;gl.bindFramebuffer(gl.FRAMEBUFFER,p.fbo.f);gl.viewport(0,0,DW,DH);drawSrc(p.src,p.t,p.sp,p.hu,p.re)}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,vw,vh);const pr=compPr;gl.useProgram(pr.p);
@@ -870,11 +959,12 @@ function renderProgCine(p,vw,vh){if(!p.fbo||p.fbo.w!==DW||p.fbo.h!==DH){delFbo(p
       for(const k in lastVals)U1(pr,k,lastVals[k]);U1(pr,'x',0);U1(pr,'fb',0);U1(pr,'mode',0);U1(pr,'tt',0);U1(pr,'gA',1);gl.drawArrays(gl.TRIANGLES,0,3)}
     src=p.fb2.t}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,vw,vh);const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,src);gl.uniform2f(f.u.res,W,H);
-  const v={time:performance.now()/1000,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:1,hue:S.hue+hueJ,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,cA:0,tA:0,aa:0,...cineU()};
+  const v={time:performance.now()/1000,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:1,hue:S.hue+hueJ,oP:0,oS:0,oF:0,oK:0,oN:0,oR:0,cA:0,tA:0,aa:0,...cineU(),cn:S.cnOn&&p.cn?1:0};
+  if(p.ov&&finV){Object.assign(v,finV);bindT(f,'T',1,txtTex);bindT(f,'C',2,cTex)}
   for(const k in v)U1(f,k,v[k]);gl.drawArrays(gl.TRIANGLES,0,3)}
 /* The control window can be covered by a fullscreen output window; the browser then pauses its animation frames.
    Every open output window therefore also drives the same tick, which renders at most once per ~6 ms. */
-let lastTick=-1;
+let lastTick=-1,finV=null;const OVK=['oP','oS','oF','oK','oN','oR','cA','cMode','cFit','cSc','cX','cY','cRot','cAsp','cKey','cHue','tA','tSize','tDepth','tCol','yaw','pitch','roll','ty','gli'];
 function tick(){const now=performance.now();if(now-lastTick<6)return;lastTick=now;frame(now)}
 function loop(){requestAnimationFrame(loop);tick()}
 function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.max(0,t-last));last=t;fr++;fpsN++;
@@ -906,6 +996,7 @@ function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.m
     pvCtx[d].drawImage(cv,0,H-PH,PW,PH,0,0,PW,PH)}
   const pOpen=prgEl.classList.contains('show');
   if(pOpen&&fr%3===0)for(const p of PROGS)if(p.ctx){renderProg(p,PW,PH);p.ctx.drawImage(cv,0,H-PH,PW,PH,0,0,PW,PH)}
+  if(medC&&fr%3===1&&$('med').classList.contains('show')){const k=$('medF');if(k.width!==PW){k.width=PW;k.height=PH}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,PW,PH);drawSrc(medC,0,1,0,1);k.getContext('2d').drawImage(cv,0,H-PH,PW,PH,0,0,PW,PH)}
   /* multiview: programs and decks drawn small into the canvas corner and copied into their tiles */
   const mvNow=mvOn&&fr%2===0;
   if(mvNow){mvLayout();for(const tl of mvT){if(tl.k==='pgm')continue;const tw=Math.max(2,Math.min(W,Math.round(tl.w))),th=Math.max(2,Math.min(H,Math.round(tl.h)));
@@ -913,7 +1004,8 @@ function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.m
     mvX.drawImage(cv,0,H-th,tw,th,tl.x,tl.y,tl.w,tl.h)}}
   gl.viewport(0,0,W,H);
   tT+=dt*S.tSpd;const cv2=S.cOn&&COVS[covSel],ov=S.oP||S.oS||S.oF||S.oK||S.oN||S.oR||cv2,ti=titleHas;
-  if(ov||ti||S.cnOn){const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,nx.t);bindT(f,'T',1,txtTex);gl.uniform2f(f.u.res,W,H);
+  finV=null;
+  if(ov||ti||(S.cnOn&&S.cnM)){const f=finPr;gl.useProgram(f.p);bindT(f,'s',0,nx.t);bindT(f,'T',1,txtTex);gl.uniform2f(f.u.res,W,H);
     if(cv2){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cTex);covUpload(cv2);gl.uniform1i(f.u.C,2)}
     let yaw=0,pitch=0,roll=0,sc=1,ty=0,gli=0;const a=+S.tAnim,T=tT;
     if(a===1)yaw=T*1.2;else if(a===2){yaw=Math.sin(T*1.3)*.65;pitch=Math.sin(T*.9)*.28}else if(a===3)roll=T;else if(a===4)sc=1+beatEnv*.28;
@@ -922,7 +1014,9 @@ function frame(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.m
     const I=S.ovI,tAv=ti?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
     const v={time:t,bass:Math.min(1.2,L.b),beat:S.bZoom?beatEnv:0,mst:S.black?0:1,hue:S.hue+hueJ,oP:S.oP*I,oS:S.oS*I,oF:S.oF*I,oK:S.oK*I,oN:S.oN*I,oR:S.oR*I,
       cA:cv2?S.cOp:0,cMode:+S.cMode,cFit:+S.cFit,cSc:S.cSc*(1+(S.cBeat?beatEnv*.15:0)),cX:S.cX,cY:S.cY,cRot:S.cRot*Math.PI/180,cAsp:cv2?cv2.w/cv2.h:1,cKey:S.cKey,cHue:S.cHue,
-      tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli,aa:W*H<=2.2e6?1:0,...cineU()};for(const k in v)U1(f,k,v[k])}
+      tA:tAv,tSize:S.tSize*sc,tDepth:+S.tDepth,tCol:+S.tCol,yaw,pitch,roll,ty,gli,aa:W*H<=2.2e6?1:0,...cineU()};for(const k in v)U1(f,k,v[k]);
+    /* overlay and title values that programs with OVERLAY reuse */
+    if(ov||ti){finV={};for(const k of OVK)finV[k]=v[k];for(const k of['oP','oS','oF','oK','oN','oR'])finV[k]=S[k]*I;finV.tA=tAv}}
   else{gl.useProgram(copyPr.p);bindT(copyPr,'s',0,nx.t)}
   gl.drawArrays(gl.TRIANGLES,0,3);
   if(outsOpen)drawOuts('pgm');
@@ -987,10 +1081,10 @@ $('cff').innerHTML=fd('cOp','Opacity',0,1,.01,'f-cOp')+fd('cSc','Ukuran',.05,3,.
 /* ---------- Programs: extra outputs with their own source ---------- */
 let progSeq=1,lastVals=null;const prgEl=$('prg'),pvM=$('pvM').getContext('2d');
 function mkProg(o){const g=CLIPS[o.gen|0];return{id:Math.max(1,o.id|0),name:String(o.name||'Program').slice(0,24),src:g&&g.type==='gen'?g:CLIPS[0],
-  sp:isFinite(+o.sp)?+o.sp:1,hu:+o.hu||0,re:isFinite(+o.re)?+o.re:1,fx:o.fx?1:0,blk:0,t:0,fbo:null,ff:-1,ctx:null}}
+  sp:isFinite(+o.sp)?+o.sp:1,hu:+o.hu||0,re:isFinite(+o.re)?+o.re:1,fx:o.fx?1:0,cn:o.cn?1:0,ov:o.ov?1:0,blk:0,t:0,fbo:null,ff:-1,ctx:null}}
 try{JSON.parse(localStorage.getItem('mixmotion-progs')||'[]').slice(0,8).forEach(o=>PROGS.push(mkProg(o)))}catch(_){}
 progSeq=PROGS.reduce((m,p)=>Math.max(m,p.id),0)+1;
-function saveProgs(){try{localStorage.setItem('mixmotion-progs',JSON.stringify(PROGS.map(p=>({id:p.id,name:p.name,gen:p.src.type==='gen'?CLIPS.indexOf(p.src):0,sp:p.sp,hu:p.hu,re:p.re,fx:p.fx}))))}catch(_){}}
+function saveProgs(){try{localStorage.setItem('mixmotion-progs',JSON.stringify(PROGS.map(p=>({id:p.id,name:p.name,gen:p.src.type==='gen'?CLIPS.indexOf(p.src):0,sp:p.sp,hu:p.hu,re:p.re,fx:p.fx,cn:p.cn,ov:p.ov}))))}catch(_){}}
 const pShort=p=>'P'+(PROGS.indexOf(p)+1);
 function addProg(){if(PROGS.length>=8){toast('Maksimal 8 program tambahan');return}const p=mkProg({id:progSeq++,name:'Program '+(PROGS.length+1)});PROGS.push(p);saveProgs();renderProgs();renderLib();renderDisp();return p}
 function delProg(i){const p=PROGS[i];if(!p)return;delFbo(p.fbo);delFbo(p.fb2);PROGS.splice(i,1);OUTS.forEach(o=>{if(o.src==='p'+p.id)o.src='pgm'});saveOuts();saveProgs();syncPlay();renderProgs();renderLib();renderDisp()}
@@ -1003,7 +1097,7 @@ function renderProgs(){if(!prgEl.classList.contains('show'))return;
     <label>Nama (${pShort(p)})<input type="text" data-pf="name" maxlength="24" value="${esc(p.name)}"></label>
     <label>Sumber<select data-pf="src">${CLIPS.map((c,j)=>`<option value="${j}"${c===p.src?' selected':''}>${c.type==='gen'?'':'▸ '}${esc(c.name)}</option>`).join('')}</select></label>
     ${rng('sp','Kecepatan',0,3,p.sp)}${rng('hu','Warna',0,1,p.hu)}${rng('re','Reaksi audio',0,2,p.re)}
-    <div class="acts"><button data-pa="blk" class="red" aria-pressed="${!!p.blk}" title="Hitamkan semua display yang memakai program ini">HITAM</button><button data-pa="fx" aria-pressed="${!!p.fx}" title="Ikut efek master">EFEK MASTER</button><button data-pa="del" title="Hapus program">✕</button></div></div>`).join('')
+    <div class="acts"><button data-pa="blk" class="red" aria-pressed="${!!p.blk}" title="Hitamkan semua display yang memakai program ini">HITAM</button><button data-pa="fx" aria-pressed="${!!p.fx}" title="Ikut efek master">EFEK MASTER</button><button data-pa="cn" aria-pressed="${!!p.cn}" title="Efek sinematik (SINEMA) juga di program ini">SINEMA</button><button data-pa="ov" aria-pressed="${!!p.ov}" title="Partikel, asap, api, teks, logo dan overlay custom juga di program ini">OVERLAY</button><button data-pa="del" title="Hapus program">✕</button></div></div>`).join('')
     :'<p class="note" style="margin-bottom:8px">Belum ada program tambahan. Tekan + PROGRAM untuk membuat satu.</p>';
   $('plist').querySelectorAll('.prow').forEach(r=>{PROGS[+r.dataset.p].ctx=r.querySelector('canvas').getContext('2d')});
   $('plist').querySelectorAll('input[type=range]').forEach(fill)}
@@ -1013,19 +1107,19 @@ $('plist').addEventListener('input',e=>{const r=e.target.closest('[data-p]'),k=e
   if(k==='name'){p.name=e.target.value.slice(0,24)||'Program';renderLib()}else{p[k]=+e.target.value;fill(e.target)}saveProgs()});
 $('plist').addEventListener('change',e=>{const r=e.target.closest('[data-p]');if(r&&e.target.dataset.pf==='src')setProgSrc(PROGS[+r.dataset.p],CLIPS[+e.target.value])});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pa]'),r=e.target.closest('[data-p]');if(!b||!r)return;const i=+r.dataset.p,p=PROGS[i];
-  if(b.dataset.pa==='del')delProg(i);else if(b.dataset.pa==='blk')progBlk(p);else{p.fx=p.fx?0:1;b.setAttribute('aria-pressed',!!p.fx);saveProgs()}});
+  const a=b.dataset.pa;if(a==='del')delProg(i);else if(a==='blk')progBlk(p);else{p[a]=p[a]?0:1;b.setAttribute('aria-pressed',!!p[a]);saveProgs();renderCnTo();if(a!=='fx')toast(`${pShort(p)} · ${a==='cn'?'Sinema':'Overlay'}: ${p[a]?'ON':'OFF'}`,1200)}});
 
 /* ---------- Library ---------- */
 let libSel=null,medC=null,libBars=[],mDrag=false;
 const isVid=c=>c?.type==='video'&&!c.cam;
 function usedBy(c){let t='';for(const d of[0,1]){const on=CLIPS[S.clip[d]]===c;if(on||c.dk?.[d])t+=`<em class="${'ab'[d]}${on?' on':''}" title="${on?'Sedang dipakai':'Ada di list'} deck ${'AB'[d]}">${'AB'[d]}</em>`}PROGS.forEach(p=>{if(p.src===c)t+=`<em>${pShort(p)}</em>`});return t}
 function renderLib(){const el=$('lib'),items=CLIPS.map((c,i)=>[c,i]).filter(([c])=>c.type!=='gen');
-  el.innerHTML=items.length?items.map(([c,i])=>`<div class="li${c===libSel?' sel':''}" data-i="${i}" draggable="true" tabindex="0" title="${esc(c.name)} · klik dua kali untuk pengaturan, klik kanan untuk hapus"><span class="sw" style="background:${c.sw}"></span><b>${esc(c.name)}</b>${isVid(c)?'<u></u>':''}<span class="tags">${usedBy(c)}</span>
+  el.innerHTML=items.length?items.map(([c,i])=>`<div class="li${c===libSel?' sel':''}${c.pcam&&c.off?' off':''}" data-i="${i}" draggable="true" tabindex="0" title="${esc(c.name)}${c.pcam?(c.off?' · HP terputus':' · kamera HP'):''} · klik dua kali untuk pengaturan, klik kanan untuk hapus"><span class="sw" style="background:${c.sw}"></span><b>${esc(c.name)}</b>${isVid(c)?'<u></u>':''}<span class="tags">${usedBy(c)}</span>
     <span class="la"><button data-to="a" title="Masukkan ke list deck A">+A</button><button data-to="b" title="Masukkan ke list deck B">+B</button>${PROGS.map(p=>`<button data-to="p${p.id}" title="Kirim ke ${esc(p.name)}">${pShort(p)}</button>`).join('')}<button data-to="set" title="Loop, mute, crop, timeline">⚙</button></span></div>`).join('')
     :'<p class="empty">Library kosong. Tekan + MEDIA untuk memilih video atau gambar dari komputer, atau seret file ke sini.</p>';
   libBars=[...el.querySelectorAll('.li')].map(e=>({c:CLIPS[+e.dataset.i],u:e.querySelector('u')})).filter(x=>x.u)}
 function libInfo(c){const e=c.el,dur=isVid(c)&&isFinite(e.duration)?' · '+fmt(e.duration):'';
-  $('libInfo').textContent=`${c.name} · ${c.cam?'kamera':c.type==='video'?'video':'gambar'} ${c.w}×${c.h}${dur}${isVid(c)?(e.loop?' · loop':' · sekali')+(e.muted?'':' · suara'):''}`}
+  $('libInfo').textContent=`${c.name} · ${c.pcam?(c.off?'kamera HP terputus':'kamera HP'):c.cam?'kamera':c.type==='video'?'video':'gambar'} ${c.w}×${c.h}${dur}${isVid(c)?(e.loop?' · loop':' · sekali')+(e.muted?'':' · suara'):''}`}
 const libItem=e=>{const b=e.target.closest('.li');return b?CLIPS[+b.dataset.i]:null};
 $('lib').addEventListener('click',e=>{const c=libItem(e);if(!c)return;const b=e.target.closest('[data-to]'),i=CLIPS.indexOf(c);
   if(b){const to=b.dataset.to;if(to==='a'||to==='b')toDeck(c,to==='a'?0:1);else if(to==='set')openMed(c);else setProgSrc(PROGS.find(p=>'p'+p.id===to),c);return}
@@ -1037,7 +1131,7 @@ $('lib').addEventListener('dragstart',e=>{const b=e.target.closest('.li');if(!b)
 const lp=$('libp');lp.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();lp.classList.add('drop')}});
 lp.addEventListener('dragleave',()=>lp.classList.remove('drop'));
 lp.addEventListener('drop',e=>{lp.classList.remove('drop');if(!e.dataTransfer.files.length)return;e.preventDefault();[...e.dataTransfer.files].forEach(f=>addMedia(f,-1))});
-$('libCam').addEventListener('click',()=>addCam(-1));
+$('libCam').addEventListener('click',()=>addCam(-1));$('libPh').addEventListener('click',()=>startRemote(false,'cam'));
 /* deck timelines: click or drag to seek */
 for(const d of[0,1]){const tl=$('tl'+d);let on=false;
   const seek=e=>{const c=CLIPS[S.clip[d]];if(!isVid(c)||!(c.el.duration>0))return;const r=tl.getBoundingClientRect();c.el.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*c.el.duration*.999};
@@ -1093,8 +1187,10 @@ const CNK=['cnFr','cnVig','cnGr','cnFl','cnBm','cnLz','cnLd','cnCa','cnLk'];
 const CNP={konser:{cnFr:0,cnBm:1,cnLz:1,cnFl:1,cnVig:1,cnGr:1,cnHue:.6},sinema:{cnFr:1,cnFl:1,cnLk:1,cnCa:1,cnVig:1,cnGr:1},led:{cnFr:3,cnLd:1},
   neon:{cnFr:2,cnLz:1,cnFl:1,cnVig:1,cnHue:.83},kamera:{cnFr:4,cnVig:1,cnGr:1},bersih:{}};
 function cinePreset(k){for(const x of CNK)S[x]=0;Object.assign(S,CNP[k]);S.cnOn=k==='bersih'?0:1;syncUI();toast('Preset sinematik: '+k.toUpperCase(),1200)}
-const cineU=()=>({cn:S.cnOn?1:0,cnFr:+S.cnFr,cnVig:S.cnVig,cnGr:S.cnGr,cnFl:S.cnFl,cnBm:S.cnBm,cnLz:S.cnLz,cnLd:S.cnLd,cnCa:S.cnCa,cnLk:S.cnLk,cnI:S.cnI,cnHue:S.cnHue,cnSpd:S.cnSpd});
-$('cinB').addEventListener('click',()=>$('cin').classList.add('show'));$('cnX').addEventListener('click',()=>$('cin').classList.remove('show'));
+const cineU=()=>({cn:S.cnOn&&S.cnM?1:0,cnFr:+S.cnFr,cnVig:S.cnVig,cnGr:S.cnGr,cnFl:S.cnFl,cnBm:S.cnBm,cnLz:S.cnLz,cnLd:S.cnLd,cnCa:S.cnCa,cnLk:S.cnLk,cnI:S.cnI,cnHue:S.cnHue,cnSpd:S.cnSpd});
+function renderCnTo(){$('cnTo').innerHTML=PROGS.length?PROGS.map(p=>`<button data-cnp="${p.id}" aria-pressed="${!!p.cn}" title="${esc(p.name)}">${pShort(p)}</button>`).join(''):'<span class="note">Belum ada program tambahan</span>'}
+$('cinB').addEventListener('click',()=>{renderCnTo();$('cin').classList.add('show')});
+$('cnTo').addEventListener('click',e=>{const b=e.target.closest('[data-cnp]');if(!b)return;const p=PROGS.find(x=>x.id===+b.dataset.cnp);if(!p)return;p.cn=p.cn?0:1;saveProgs();renderCnTo();renderProgs();toast(`${pShort(p)} · ${p.name}: sinema ${p.cn?'ON':'OFF'}`,1200)});$('cnX').addEventListener('click',()=>$('cin').classList.remove('show'));
 $('cin').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)cinePreset(b.dataset.cp)});
 
 /* ---------- Live safety and UI scale ---------- */
@@ -1114,8 +1210,17 @@ function openMed(c){if(!c||c.type==='gen')return;medC=c;libSel=c;libInfo(c);rend
   const cw=c.w||16,ch=c.h||9,k=Math.min(520/cw,300/ch),C=$('medC');C.width=Math.max(2,Math.round(cw*k));C.height=Math.max(2,Math.round(ch*k));
   $('medP').innerHTML=PROGS.map(p=>`<button data-ma="p${p.id}" style="color:#c77dff">KE ${pShort(p)}</button>`).join('');
   $('medInfo').textContent=`${c.cam?'Kamera':c.type==='video'?'Video':'Gambar'} ${c.w}×${c.h}`+(isVid(c)&&isFinite(c.el.duration)?` · durasi ${fmt(c.el.duration)}`:'');
-  medSync();$('med').classList.add('show');syncPlay();uiTick()}
+  medSync();mfSync();$('med').classList.add('show');syncPlay();uiTick()}
 function closeMed(){$('med').classList.remove('show');medC=null;syncPlay()}
+const MFS=[['fI','Kekuatan',0,1,.01],['fB','Terang',-1,1,.01],['fC','Kontras',0,2,.01],['fS','Saturasi',0,2,.01],['fH','Warna filter / frame',0,1,.005]];
+$('mfs').innerHTML=MFS.map(([k,l,a,b,st])=>`<label class="fd"><span>${l}</span><input type="range" id="mf-${k}" data-mf="${k}" min="${a}" max="${b}" step="${st}"><output id="mf-${k}-v"></output></label>`).join('');
+function mfSync(){const c=medC;if(!c)return;const f=c.f||F0;$('mFlt').value=f.flt;$('mFrm').value=f.frm;$('mLbl').value=f.lbl||'';$('mLbl').placeholder=c.name;
+  MFS.forEach(([k])=>{const e=$('mf-'+k);e.value=f[k];fill(e);$('mf-'+k+'-v').textContent=(+f[k]).toFixed(2)});$('mMir').setAttribute('aria-pressed',!!(c.mir??(c.cam?1:0)))}
+$('mff').addEventListener('input',e=>{const c=medC,k=e.target.dataset.mf;if(!c)return;c.f??={...F0};
+  if(e.target.id==='mLbl'){c.f.lbl=e.target.value.slice(0,30);return}if(!k)return;c.f[k]=+e.target.value;if(e.target.type==='range'){fill(e.target);$('mf-'+k+'-v').textContent=(+e.target.value).toFixed(2)}});
+$('mff').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&medC){medC.f??={...F0};medC.f[e.target.dataset.mf]=+e.target.value}});
+$('mMir').addEventListener('click',()=>{const c=medC;if(!c)return;c.mir=(c.mir??(c.cam?1:0))?0:1;mfSync()});
+$('mFRst').addEventListener('click',()=>{if(!medC)return;medC.f={...F0};mfSync()});
 function medSync(){const c=medC;if(!c)return;c.crop??=[0,0,1,1];const cr=c.crop;MCF.forEach(([,k])=>{const e=$('mc'+k);e.value=cr[k];fill(e)});
   const r=$('medR').style;r.left=cr[0]*100+'%';r.top=cr[1]*100+'%';r.width=cr[2]*100+'%';r.height=cr[3]*100+'%';
   if(isVid(c)){$('mLoop').setAttribute('aria-pressed',!!c.el.loop);$('mMute').setAttribute('aria-pressed',!!c.el.muted)}}
@@ -1260,7 +1365,7 @@ $('recB').addEventListener('click',()=>{if(rec){rec.stop();return}
   catch(_){rec=null;toast('Rekam '+BLOCK,6000)}});
 
 /* ---------- Scenes ---------- */
-const SK=['cnOn','cnAll','cnFr','cnVig','cnGr','cnFl','cnBm','cnLz','cnLd','cnCa','cnLk','cnI','cnHue','cnSpd','x','mode','tt','tb','kal','mir','rot','zoom','warp','rgb','pix','fb','hue','sat','inv','clip','hu','sp','lv','re','bZoom','bFlash','bHue','bKal','tOn','lOn','tBeat','tSize','tAnim','tCol','tDepth','tSpd','oP','oS','oF','oK','oN','oR','ovI','cOn','cMode','cFit','cOp','cSc','cX','cY','cRot','cSpd','cKey','cHue','cBeat'];
+const SK=['cnOn','cnM','cnFr','cnVig','cnGr','cnFl','cnBm','cnLz','cnLd','cnCa','cnLk','cnI','cnHue','cnSpd','x','mode','tt','tb','kal','mir','rot','zoom','warp','rgb','pix','fb','hue','sat','inv','clip','hu','sp','lv','re','bZoom','bFlash','bHue','bKal','tOn','lOn','tBeat','tSize','tAnim','tCol','tDepth','tSpd','oP','oS','oF','oK','oN','oR','ovI','cOn','cMode','cFit','cOp','cSc','cX','cY','cRot','cSpd','cKey','cHue','cBeat'];
 let scenes=[];try{scenes=JSON.parse(localStorage.getItem('mixdeck-vj-scenes')||'[]')}catch(_){}
 let saving=false;
 function renderScenes(){$('scenes').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<button id="sc${i}" data-midi data-s="${i}" class="${scenes[i]?'has':''}" title="F${i+1}">${i+1}</button>`).join('')}
@@ -1365,21 +1470,30 @@ window.MixMotion={send:m=>linkRecv({app:'mixdeck-api',...m}),state:()=>JSON.pars
 /* ---------- Phone remote (WebRTC via PeerJS) ---------- */
 const PEER_JS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',QR_JS='https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js';
 const RFX=['kal','fb','zoom','rot','warp','rgb','pix','hue','sat','master'],RTG=['mir','inv','bZoom','bFlash','bHue','bKal','bClip','bFade','quant','tOn','lOn','tBeat','oP','oS','oF','oK','oN','oR','cOn','cnOn'];
-let peer=null,rconns=[];
+let peer=null,rconns=[],remMode='remote';const PCAM={};
 function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function remoteId(fresh){let id=null;try{id=localStorage.getItem('mixmotion-remote-id')}catch(_){}
   if(fresh||!/^mixmotion-[a-z0-9]{10}$/.test(id||'')){id='mixmotion-'+Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');try{localStorage.setItem('mixmotion-remote-id',id)}catch(_){}}return id}
-function remCount(){$('remB').classList.toggle('on',rconns.length>0);$('remB').textContent=rconns.length?`REMOTE ${rconns.length}`:'REMOTE';if(peer?.open)$('remStat').textContent=rconns.length?`${rconns.length} HP terhubung.`:'Siap. Scan QR dengan kamera HP.'}
-async function startRemote(fresh){$('rem').classList.add('show');if(peer&&!peer.destroyed&&!fresh)return;
+function remCount(){const nc=camsOn();$('remB').classList.toggle('on',rconns.length+nc>0);$('remB').textContent=rconns.length&&nc?`R${rconns.length} · C${nc}`:nc?`CAM ${nc}`:rconns.length?`REMOTE ${rconns.length}`:'REMOTE';
+  if(peer?.open)$('remStat').textContent=remMode==='cam'?(nc?`${nc} kamera HP tersambung. Scan lagi dengan HP lain untuk menambah kamera.`:'Siap. Scan QR dengan HP yang akan dipakai sebagai kamera.'):rconns.length?`${rconns.length} HP terhubung.`:'Siap. Scan QR dengan kamera HP.'}
+function qrDraw(){if(!peer?.open||!window.qrcode)return;const url=location.href.split('#')[0]+(remMode==='cam'?'#cam-':'#remote-')+peer.id.slice(10);const qr=qrcode(0,'M');qr.addData(url);qr.make();
+  $('remQr').innerHTML=qr.createSvgTag({cellSize:5,margin:2,scalable:true});$('remUrl').textContent=url;remCount()}
+function remTab(m){remMode=m==='cam'?'cam':'remote';document.querySelectorAll('#remTabs [data-rm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===remMode));
+  $('remNote').textContent=remMode==='cam'?'Buka link ini di setiap HP yang akan jadi kamera. Tiap HP muncul di Library sebagai kamera sendiri (Kamera HP 1, 2, 3…) dan bisa dimasukkan ke deck atau program. Butuh MixMotion yang di-host lewat HTTPS (misalnya GitHub Pages) dan internet di HP dan komputer.':'Scan QR dengan kamera HP, lalu buka link-nya. HP dan komputer perlu internet, tapi tidak harus di Wi-Fi yang sama. Link ini tetap sama, jadi bisa disimpan di HP.';
+  $('camL').hidden=remMode!=='cam';camList();qrDraw()}
+$('remTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)remTab(b.dataset.rm)});
+async function startRemote(fresh,mode){$('rem').classList.add('show');remTab(mode||remMode);await startPeer(fresh)}
+async function startPeer(fresh,quiet){if(peer&&!peer.destroyed&&!fresh)return;
   if(peer){rconns.forEach(c=>c.close());rconns=[];peer.destroy();peer=null}
   $('remStat').textContent='Menyiapkan…';$('remQr').replaceChildren();$('remUrl').textContent='';
   try{if(!window.Peer)await loadJs(PEER_JS);if(!window.qrcode)await loadJs(QR_JS)}
   catch(_){$('remStat').textContent='Library remote gagal dimuat. Pastikan ada internet dan MixMotion dibuka langsung di browser, bukan di pratinjau.';return}
   if(!window.RTCPeerConnection){$('remStat').textContent='Remote '+BLOCK;return}
   const id=remoteId(fresh);peer=new Peer(id);
-  peer.on('open',()=>{const url=location.href.split('#')[0]+'#remote-'+id.slice(10);const qr=qrcode(0,'M');qr.addData(url);qr.make();
-    $('remQr').innerHTML=qr.createSvgTag({cellSize:5,margin:2,scalable:true});$('remUrl').textContent=url;remCount()});
-  peer.on('connection',c=>{c.on('open',()=>{rconns.push(c);remCount();c.send(remState(1));toast('HP terhubung')});
+  peer.on('open',()=>{qrDraw();try{localStorage.setItem('mixmotion-peer','1')}catch(_){}});
+  peer.on('call',camCall);
+  peer.on('connection',c=>{if(c.metadata&&c.metadata.cam){camConn(c);return}
+    c.on('open',()=>{rconns.push(c);remCount();c.send(remState(1));toast('HP terhubung')});
     c.on('data',d=>remoteCmd(d,c));c.on('close',()=>{c._call?.close();rconns=rconns.filter(x=>x!==c);remCount()});c.on('error',()=>{})});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});
   peer.on('error',e=>{$('remStat').textContent='Remote error ('+(e.type||'?')+'). '+(e.type==='unavailable-id'?'Tekan LINK BARU.':e.type==='network'||e.type==='server-error'?'Cek koneksi internet.':'')})}
@@ -1387,6 +1501,36 @@ function remState(full){const st={type:'state',bpm:+S.bpm,x:+(+S.x).toFixed(3),c
   fx:Object.fromEntries(RFX.map(k=>[k,+S[k]])),tg:Object.fromEntries(RTG.map(k=>[k,S[k]?1:0])),scenes:[0,1,2,3,4,5,6,7].map(i=>scenes[i]?1:0)};
   if(full){st.clips=CLIPS.map(c=>c.name);st.banks=[bankOf(0),bankOf(1)]}return st}
 function remSend(m){for(const c of rconns)try{if(c.open)c.send(m)}catch(_){}}
+/* ---------- Phone cameras: each phone that opens #cam-<id> becomes its own live camera in the library ---------- */
+const camId=m=>String(m&&m.cam||'').replace(/[^a-z0-9]/g,'').slice(0,12);
+const camsOn=()=>CLIPS.filter(c=>c.pcam&&!c.off).length;
+function camClip(id,name){let c=CLIPS.find(x=>x.pcam===id);if(c)return c;const v=document.createElement('video');v.muted=true;v.playsInline=true;v.autoplay=true;
+  const n=CLIPS.filter(x=>x.pcam).length+1;c={type:'video',cam:1,pcam:id,mir:0,off:1,name:String(name||'').trim().slice(0,24)||'Kamera HP '+n,el:v,w:1280,h:720,crop:[0,0,1,1],sw:'linear-gradient(135deg,#3a1d22,#111)'};push(c,-1);return c}
+function camConn(k){const id=camId(k.metadata);if(!id){k.close();return}const P=PCAM[id]||(PCAM[id]={});
+  k.on('open',()=>{if(P.conn&&P.conn!==k)try{P.conn.close()}catch(_){}P.conn=k;P.ts=-1;camList()});
+  k.on('data',d=>{if(!d||typeof d!=='object')return;const c=CLIPS.find(x=>x.pcam===id);if(!c)return;
+    if(d.type==='cam'){if(typeof d.name==='string'&&d.name.trim()){c.name=d.name.trim().slice(0,24);c.lbK=''}if(d.fm)c.mir=d.fm==='user'?1:0;renderLib();renderClips();camList();remoteSync(1)}});
+  k.on('close',()=>{if(P.conn===k)P.conn=null});k.on('error',()=>{})}
+function camCall(call){const m=call.metadata||{},id=camId(m);if(!id){call.close();return}const P=PCAM[id]||(PCAM[id]={});if(P.call&&P.call!==call)try{P.call.close()}catch(_){}P.call=call;
+  call.answer();call.on('stream',s=>{const c=camClip(id,m.name);c.el.srcObject=s;c.el.play().catch(()=>{});c.off=0;c.mir=m.fm==='user'?1:0;P.ts=-1;
+    c.el.onloadedmetadata=()=>{c.w=c.el.videoWidth||c.w;c.h=c.el.videoHeight||c.h};camThumb(c);renderLib();camList();remCount();toast('Kamera HP tersambung: '+c.name,2500)});
+  call.on('close',()=>{if(P.call===call){P.call=null;camOff(id)}});call.on('error',()=>{})}
+function camOff(id){const c=CLIPS.find(x=>x.pcam===id);if(!c||c.off)return;c.off=1;c.el.srcObject=null;
+  if(c.tex){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,c.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}
+  toast('Kamera HP terputus: '+c.name+'. Gambar hitam sampai HP tersambung lagi.',3500);renderLib();camList();remCount()}
+function camDrop(id){const P=PCAM[id];if(!P)return;try{P.conn?.send({type:'bye'})}catch(_){}setTimeout(()=>{try{P.call?.close();P.conn?.close()}catch(_){}},300);delete PCAM[id];camList();remCount()}
+/* tally: 2 = on air (master or a program), 1 = ready on a deck, 0 = not used */
+function camTally(c){if(S.black)return 0;const a=CLIPS[S.clip[0]]===c,b=CLIPS[S.clip[1]]===c;
+  if((a&&S.x<.995)||(b&&S.x>.005)||PROGS.some(p=>p.src===c&&!p.blk))return 2;return a||b?1:0}
+function camSync(){for(const id in PCAM){const P=PCAM[id],c=CLIPS.find(x=>x.pcam===id);if(!c||!P.conn?.open)continue;const t=camTally(c);if(t!==P.ts){P.ts=t;try{P.conn.send({type:'tally',s:t,name:c.name})}catch(_){}}}
+  if($('rem').classList.contains('show')&&remMode==='cam')camList(1)}
+setInterval(camSync,300);
+let camSig='';function camList(soft){const cs=CLIPS.filter(c=>c.pcam);const sig=cs.map(c=>c.pcam+c.name+c.off+camTally(c)+c.w).join('|');if(soft&&sig===camSig)return;camSig=sig;
+  $('camL').innerHTML=cs.length?cs.map(c=>{const t=camTally(c);return`<div class="cr" data-pc="${c.pcam}"><b>${esc(c.name)}</b><i class="${c.off?'':t===2?'live':'on'}">${c.off?'terputus':t===2?'ON AIR':t?'siap di deck':`live ${c.w}×${c.h}`}</i>
+    <button data-ca="a" title="Masukkan ke list deck A">+A</button><button data-ca="b" title="Masukkan ke list deck B">+B</button><button data-ca="flip" title="Ganti kamera depan / belakang di HP"${c.off?' disabled':''}>BALIK</button><button data-ca="set" title="Filter, frame, crop">⚙</button></div>`}).join('')
+    :'<p class="note">Belum ada kamera HP. Scan QR di atas dengan HP, lalu tekan MULAI KAMERA di HP.</p>'}
+$('camL').addEventListener('click',e=>{const b=e.target.closest('[data-ca]'),r=e.target.closest('[data-pc]');if(!b||!r)return;const id=r.dataset.pc,c=CLIPS.find(x=>x.pcam===id);if(!c)return;const a=b.dataset.ca;
+  if(a==='a'||a==='b')toDeck(c,a==='a'?0:1);else if(a==='set'){$('rem').classList.remove('show');openMed(c)}else if(a==='flip')try{PCAM[id]?.conn?.send({type:'flip'})}catch(_){}});
 function remoteSync(full){if(rconns.length)remSend(remState(full))}
 setInterval(()=>remoteSync(),500);
 function remoteCmd(d,c){if(!d||typeof d!=='object')return;
@@ -1404,6 +1548,8 @@ function remoteCmd(d,c){if(!d||typeof d!=='object')return;
 $('remB').addEventListener('click',()=>startRemote());
 $('lkPill').addEventListener('click',()=>$('lnk').classList.add('show'));$('lnkX').addEventListener('click',()=>$('lnk').classList.remove('show'));$('remX').addEventListener('click',()=>$('rem').classList.remove('show'));
 $('remNew').addEventListener('click',()=>startRemote(true));
+/* phones reconnect by themselves after a reload when the connection was used before */
+setTimeout(()=>{let on=null;try{on=localStorage.getItem('mixmotion-peer')}catch(_){}if(on==='1'&&!peer)startPeer(false,1).catch(()=>{})},2500);
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='mob')m.classList.remove('show')}));
 
 /* ---------- Boot ---------- */
@@ -1484,6 +1630,62 @@ $('rStrobe').addEventListener('pointerdown',e=>{e.preventDefault();so(1);$('rStr
 ['pointerup','pointercancel','pointerleave'].forEach(v=>$('rStrobe').addEventListener(v,()=>{so(0);$('rStrobe').setAttribute('aria-pressed','false')}));
 $('rStrobe').addEventListener('contextmenu',e=>e.preventDefault());
 pane();connect();
+}
+</script>
+<script>
+/* ---------- Phone camera page (#cam-<id>): streams this phone's camera to MixMotion as a live source ---------- */
+if(/^#cam-/.test(location.hash)){
+const $=id=>document.getElementById(id);
+const host='mixmotion-'+location.hash.slice(5).replace(/[^a-z0-9]/g,'').slice(0,10);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(_){}return null};
+let cid=ls('mixmotion-camid');if(!/^[a-z0-9]{8}$/.test(cid||'')){cid=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');ls('mixmotion-camid',cid)}
+const icon=document.querySelector('link[rel~=icon]')?.href||'';
+document.getElementById('app').remove();document.body.classList.add('rm');document.title='MixMotion Kamera';
+const R=$('rmt');R.hidden=false;
+R.innerHTML=`<header class="rh"><span class="brand"><img src="${icon}" alt="" width="24" height="24">MIXMOTION<i>KAMERA</i></span><span id="rDot"></span><span id="cTal">STANDBY</span></header>
+<p id="rMsg">Tekan MULAI KAMERA. Izinkan akses kamera bila diminta.</p>
+<div id="cBox"><video id="cVid" playsinline muted autoplay></video><span id="cAir">ON AIR</span></div>
+<label class="rf">Nama kamera<input type="text" id="cName" maxlength="24" placeholder="mis. Kamera panggung kiri"></label>
+<div class="rrow" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px"><button id="cGo" style="background:var(--live);border-color:var(--live);color:#fff">MULAI KAMERA</button><button id="cFlip">BALIK</button>
+<select id="cQ" aria-label="Kualitas"><option value="480">480p hemat</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></div>
+<p class="note">Biarkan layar HP menyala dan halaman ini tetap terbuka selama tampil. Pasang HP di tripod dan isi daya bila dipakai lama. Lampu merah ON AIR menyala saat kamera ini sedang tayang.</p>`;
+const Q={480:[854,480,1.5e6],720:[1280,720,3e6],1080:[1920,1080,6e6]};
+let peer=null,conn=null,call=null,stream=null,fm=ls('mixmotion-camfm')==='user'?'user':'environment',on=false,wl=null,rc=0;
+$('cName').value=ls('mixmotion-camname')||'';
+const msg=t=>{$('rMsg').textContent=t},nm=()=>$('cName').value.trim().slice(0,24),meta=()=>({cam:cid,name:nm(),fm});
+async function getCam(){const [w,h]=Q[$('cQ').value]||Q[720];return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:fm},width:{ideal:w},height:{ideal:h},frameRate:{ideal:30}}})}
+function show(){const v=$('cVid');v.srcObject=stream;v.style.transform=fm==='user'?'scaleX(-1)':'';v.play().catch(()=>{})}
+function rate(){try{const sd=call?.peerConnection?.getSenders().find(x=>x.track&&x.track.kind==='video');if(!sd)return;const p=sd.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];
+  p.encodings[0].maxBitrate=(Q[$('cQ').value]||Q[720])[2];p.degradationPreference='maintain-framerate';sd.setParameters(p).catch(()=>{})}catch(_){}}
+/* new camera or quality: swap the track in the running call, no reconnect needed */
+async function swap(){if(!on)return;let s;try{s=await getCam()}catch(e){msg('Kamera tidak bisa diganti: '+(e.name||e));return}
+  const old=stream;stream=s;show();const tr=s.getVideoTracks()[0];
+  try{const sd=call?.peerConnection?.getSenders().find(x=>x.track&&x.track.kind==='video');if(sd)await sd.replaceTrack(tr)}catch(_){}
+  old?.getTracks().forEach(t=>t.stop());rate();try{conn?.open&&conn.send({type:'cam',name:nm(),fm})}catch(_){}}
+async function go(){if(on){stop();return}
+  if(!navigator.mediaDevices?.getUserMedia){msg('Browser ini tidak bisa membuka kamera. Buka link lewat HTTPS di Chrome atau Safari.');return}
+  try{stream=await getCam()}catch(e){msg(e.name==='NotAllowedError'?'Akses kamera ditolak. Izinkan kamera di pengaturan browser lalu coba lagi.':'Kamera tidak bisa dibuka ('+(e.name||e)+'). Pastikan link dibuka lewat HTTPS.');return}
+  on=true;show();$('cGo').textContent='BERHENTI';ls('mixmotion-camname',nm());awake();connect()}
+function stop(){on=false;clearTimeout(rc);try{call?.close();conn?.close();peer?.destroy()}catch(_){}peer=conn=call=null;stream?.getTracks().forEach(t=>t.stop());stream=null;$('cVid').srcObject=null;
+  $('cGo').textContent='MULAI KAMERA';$('rDot').classList.remove('on');tally(0);msg('Kamera berhenti.')}
+async function awake(){try{if(!wl&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');wl?.addEventListener('release',()=>{wl=null})}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&on)awake()});
+function tally(t){const T=$('cTal');T.textContent=t===2?'ON AIR':t===1?'SIAP':'STANDBY';T.className='t'+t;$('cBox').className='t'+t}
+async function connect(){if(!on)return;
+  if(!window.Peer){try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}catch(_){msg('Gagal memuat. Cek koneksi internet lalu muat ulang.');return}}
+  msg('Menghubungkan ke MixMotion…');peer=new Peer();
+  peer.on('open',()=>{conn=peer.connect(host,{reliable:true,metadata:meta()});
+    conn.on('open',()=>{$('rDot').classList.add('on');call=peer.call(host,stream,{metadata:meta()});setTimeout(rate,1500);
+      msg('Terhubung. Kamera ini ada di Library MixMotion sebagai "'+(nm()||'Kamera HP')+'".');call.on('close',()=>{if(on)retry()})});
+    conn.on('data',d=>{if(!d||typeof d!=='object')return;if(d.type==='tally')tally(d.s|0);else if(d.type==='flip')flip();
+      else if(d.type==='bye'){stop();msg('Kamera dikeluarkan dari library MixMotion. Tekan MULAI KAMERA untuk bergabung lagi.')}});
+    conn.on('close',()=>{$('rDot').classList.remove('on');tally(0);if(on){msg('Terputus. Menyambung ulang…');retry()}});conn.on('error',()=>{})});
+  peer.on('error',e=>{$('rDot').classList.remove('on');msg(e.type==='peer-unavailable'?'MixMotion di komputer belum siap. Buka CAM HP di layar utama. Mencoba lagi…':'Masalah koneksi ('+e.type+'). Mencoba lagi…');retry()})}
+function retry(){clearTimeout(rc);rc=setTimeout(()=>{if(!on||conn?.open)return;try{peer?.destroy()}catch(_){}peer=conn=call=null;connect()},2500)}
+function flip(){fm=fm==='user'?'environment':'user';ls('mixmotion-camfm',fm);swap()}
+$('cGo').addEventListener('click',go);$('cFlip').addEventListener('click',()=>{if(on)flip();else{fm=fm==='user'?'environment':'user';ls('mixmotion-camfm',fm);msg(fm==='user'?'Kamera depan dipilih.':'Kamera belakang dipilih.')}});
+$('cQ').addEventListener('change',swap);
+$('cName').addEventListener('change',()=>{ls('mixmotion-camname',nm());try{conn?.open&&conn.send({type:'cam',name:nm(),fm})}catch(_){}});
 }
 </script>
 </body>
