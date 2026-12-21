@@ -7,7 +7,6 @@ Protokol sederhana supaya aplikasi MixDeck (DJ, VJ, controller, dan lainnya) bis
 - `BroadcastChannel("mixdeck")`: antar-tab atau antar-jendela di origin (domain) yang sama.
 - `window.postMessage(msg, "*")`: dari atau ke iframe induk dan jendela `opener`.
 - Di dalam halaman: `window.MixMotion.send({type, ...})` dan `window.MixMotion.state()`.
-- Beda perangkat (PeerJS / WebRTC): MixMotion → LINK → SIAPKAN KODE menampilkan kode 10 karakter dan QR. Aplikasi lain membuka `peer.connect("mixmotion-" + kode, {metadata: {link: 1}})` lalu mengirim pesan yang sama sebagai JSON. MixMotion membalas lewat koneksi itu juga. QR berisi alamat Mixdeck + `#vj-<kode>`, jadi Mixdeck langsung tersambung.
 
 Setiap pesan berupa objek JSON dengan `app` (string yang diawali `mix`, misalnya `mixdeck-dj`) dan `type`. Pesan dari aplikasinya sendiri diabaikan.
 
@@ -20,7 +19,6 @@ Setiap pesan berupa objek JSON dengan `app` (string yang diawali `mix`, misalnya
 | `beat` | `n` (0 = downbeat), `bpm` opsional | Picu ketukan dan samakan fase (jika IKUT BEAT aktif) |
 | `crossfader` | `value` 0–1 | Gerakkan crossfader (jika IKUT FADER aktif) |
 | `track` | `title`, `artist` | Tampilkan judul lagu di panel Audio |
-| `ping` | – | Hanya menandai koneksi masih hidup (dikirim tiap 2 detik bila tidak ada pesan lain) |
 | `vj` | `action`: `clip` (`deck` 0/1, `index`), `scene` (`index` 0–7), `auto`, `cut` (`value`), `strobe` (`on`), `blackout` (`on`) | Kendalikan VJ dari jarak jauh |
 
 ## Pesan yang dikirim MixMotion (`app: "mixmotion"`)
@@ -42,4 +40,23 @@ link.postMessage({ app: "mixdeck-dj", type: "bpm", bpm: 124 });
 link.postMessage({ app: "mixdeck-dj", type: "beat", n: 0 });
 link.postMessage({ app: "mixdeck-dj", type: "track", title: "Judul", artist: "Artis" });
 link.onmessage = e => { if (e.data.app === "mixmotion") console.log(e.data); };
+```
+
+## Mixdeck di perangkat lain (HP, laptop kedua)
+
+BroadcastChannel hanya bekerja di browser yang sama. Untuk perangkat lain, MixMotion memakai PeerJS (cloud broker gratis, sama seperti remote HP):
+
+1. Di MixMotion buka **LINK → SIAPKAN KODE**. Muncul QR dan kode 10 karakter.
+2. Mixdeck menyambung ke peer id `mixmotion-<kode>` dengan `metadata: { link: 1 }` (serialisasi JSON).
+3. Setelah tersambung, pesan JSON di atas dikirim dua arah lewat koneksi itu, sama persis dengan BroadcastChannel.
+
+QR berisi `<Alamat Mixdeck>#vj-<kode>`. Alamat bawaan: folder `mixdeck/` di sebelah MixMotion (misalnya `https://cloudiswhite.github.io/mixdeck/`), bisa diganti di kolom **Alamat Mixdeck** (disimpan di `localStorage` `mixmotion-mixdeck-url`).
+
+```js
+const peer = new Peer();
+peer.on("open", () => {
+  const c = peer.connect("mixmotion-" + kode, { metadata: { link: 1 }, serialization: "json" });
+  c.on("open", () => c.send({ app: "mixdeck", type: "bpm", bpm: 124 }));
+  c.on("data", m => console.log(m)); // pesan dari MixMotion
+});
 ```
