@@ -2,9 +2,11 @@
 
 Aplikasi VJ (video/visual jockey) yang berjalan langsung di browser, tanpa instalasi dan tanpa server. Seluruh aplikasi ada di satu file `index.html` (WebGL2, tanpa library).
 
-Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung lewat [MixDeck Link](docs/LINK-PROTOCOL.md).
+Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung lewat [MixDeck Link](docs/LINK-PROTOCOL.md). Mixdeck di HP atau perangkat lain tersambung lewat kode/QR di tombol LINK (perlu internet).
 
 ## Fitur
+
+- **Logo dan warna tema:** logo MixMotion (huruf M biru dengan tombol play) dipakai sebagai ikon tab dan di bilah atas. Warna tema mengikuti logo: biru untuk tombol utama, tab dan pilihan aktif; merah tetap dipakai untuk tanda LIVE/ON AIR, REC dan hapus supaya mudah dibedakan.
 
 - Dua deck (A/B) dengan crossfader, 5 mode blend, dan transisi Fade, Wipe, Dissolve dan Iris yang durasinya mengikuti beat (1–16 beat).
 - 9 generator visual bawaan di bank klip tiap deck.
