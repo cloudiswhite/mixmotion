@@ -258,6 +258,24 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chRow input[type=range]{flex:1;min-width:80px}.chRow input[type=color]{width:34px;height:30px;padding:0;border:1px solid #2e333b;background:none;border-radius:5px}
 textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pan2);border:1px solid #2e333b;color:var(--ink);border-radius:5px;padding:6px 8px;user-select:text;resize:vertical}
 #chEdTx{min-height:46vh;font-size:15px}
+/* short screens (laptop, browser with tabs/taskbar): give the monitor and clip lists room */
+@media(max-height:820px){
+#app{grid-template-rows:44px minmax(0,1fr) 170px;gap:5px}
+#top .grp{height:30px}#top button,#top select{height:28px}#bpm{font-size:23px}
+.ph2{min-height:32px;padding:3px 8px}.ph2 button,.ph2 label.btn,.ph2 select{height:26px;font-size:13px}
+#rack .body{padding-top:5px!important;padding-bottom:5px!important;gap:4px}
+#rack button,#rack select,#rack label.btn{height:26px;font-size:13px}
+#rack .btns{gap:3px}#rack .pan{overflow:hidden}#rack .body{overflow:auto;min-height:0;flex:1}
+#rack .fds{gap:0 10px}#rack .fd{grid-template-rows:auto 18px;font-size:12px}#spec{height:34px}
+.deck .pvw{padding:6px 6px 0;display:flex;justify-content:center}
+.deck .pvw canvas{width:auto;max-width:100%;max-height:calc(100vh / var(--z,1) * .27);height:auto}
+.deck .fds{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 6px;padding:4px 8px}
+.deck .fd{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 18px;font-size:11.5px}
+.deck .fd span{grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck .fd output{grid-column:2;grid-row:1;font-size:11.5px}.deck .fd input{grid-column:1/-1;grid-row:2}
+.bank{grid-auto-rows:50px;gap:4px;padding:5px 6px 6px}.bank .clip{height:50px}
+#mon{min-height:190px}#lib{grid-auto-rows:54px}
+}
 @media(max-width:1000px),(max-height:600px){body{overflow:auto}#app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}#top{flex-wrap:wrap;height:auto;padding:6px 10px}#mon{aspect-ratio:16/9;flex:none}.bank{max-height:200px}#rack{grid-template-columns:minmax(0,1fr)}#center{order:-1}}
 @media(prefers-reduced-motion:reduce){#msg{transition:none}}
 #libp{flex:1 1 0;min-height:104px}
@@ -1048,7 +1066,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.21-2';
+const MM_VER='2026.12.22-1';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
