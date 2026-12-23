@@ -280,6 +280,56 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chRow input[type=range]{flex:1;min-width:80px}.chRow input[type=color]{width:34px;height:30px;padding:0;border:1px solid #2e333b;background:none;border-radius:5px}
 textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pan2);border:1px solid #2e333b;color:var(--ink);border-radius:5px;padding:6px 8px;user-select:text;resize:vertical}
 #chEdTx{min-height:46vh;font-size:15px}
+
+/* ---- ARENA mode ---- */
+#arena,#arP{display:none}
+body.arena #deck0,body.arena #deck1{display:none}
+body.arena #app{grid-template-columns:minmax(0,1.85fr) minmax(330px,1fr);grid-template-rows:50px minmax(0,1fr) 232px}
+@media(max-height:820px){body.arena #app{grid-template-rows:44px minmax(0,1fr) 206px}}
+@media(max-width:1500px){#src{display:none}.tabs button{padding:0 7px}}
+body.arena #arena{display:flex;grid-column:1;grid-row:2;min-width:0;min-height:0}
+body.arena #center{grid-column:2;grid-row:2;min-width:0}
+body.arena #arP{display:flex;flex-direction:row;grid-column:1/-1;grid-row:3;min-height:0}
+body.arena #mix .xrow{flex-wrap:wrap;row-gap:4px}
+#arena .ph2 input{width:170px;height:26px;font-size:13px}
+#arG{flex:1;overflow:auto;display:grid;grid-template-rows:30px;grid-auto-rows:minmax(66px,1fr);gap:4px;padding:6px;align-content:start}
+.arCorner{display:flex;position:sticky;left:0;top:0;z-index:3;background:var(--pan)}.arCol,.arAdd{position:sticky;top:0;z-index:2}.arLh{position:sticky;left:0;z-index:1}.arCorner button{flex:1;height:30px;font-size:12px}
+.arCol{height:30px;font-size:12px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;display:block;line-height:28px;text-align:center;min-width:0}
+.arCol kbd{font-size:10px;color:var(--dim);margin-right:5px}
+.arCol.live{border-color:var(--live);color:#ff8f9b}.arCol.pend{border-style:dashed;border-color:var(--acc)}.arCol.del{background:var(--live);color:#fff}
+.arAdd{height:30px;padding:0}
+.arLh{background:var(--pan2);border:1px solid #2b3a52;border-radius:6px;padding:4px 6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
+.arLh.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.arLh.byp{opacity:.5}
+.arLh .r1{display:flex;align-items:center;gap:3px}.arLh .nm{flex:1;min-width:0;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arLh button{height:22px;min-width:22px;padding:0 4px;font-size:11px}
+.arLh .sd.s1{color:var(--a)}.arLh .sd.s2{color:var(--b)}
+.arLh .r2{display:flex;gap:6px;align-items:center}.arLh canvas{width:64px;height:36px;border-radius:3px;background:#000;flex-shrink:0}
+.arLh .r3{flex:1;min-width:0;display:flex;flex-direction:column}.arLh .r3 span{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arC{position:relative;height:auto;padding:0;overflow:hidden;align-items:flex-end;justify-content:flex-start;border:2px solid #1d2635;background:#0b0f17;border-radius:5px;min-width:0}
+.arC.em{border-style:dashed;border-color:#1f2a3a;background:transparent}
+.arC .sw{position:absolute;inset:0;opacity:.7}
+.arC b{position:relative;font-size:11.5px;font-weight:600;padding:1px 5px;background:rgba(0,0,0,.65);border-radius:0 4px 0 0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arC.live{border-color:var(--live)}.arC.live .sw{opacity:1}.arC.live::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 6px var(--live)}
+.arC.sel{box-shadow:inset 0 0 0 2px var(--acc)}.arC.pend{border-color:var(--acc);border-style:dashed}.arC.miss{opacity:.45}.arC.drop{border-color:#ffd23d!important}
+.arRn{width:100%;height:22px;font-size:12px}
+#arTabs{display:flex;flex-direction:column;gap:4px;padding:6px;border-right:1px solid var(--line);width:104px;flex-shrink:0}
+#arTabs button{height:30px;font-size:12px}#arTabs button[aria-selected=true]{background:var(--accg);border-color:var(--acc2);color:#fff}
+#arPB{flex:1;min-width:0;display:flex}#arPB>[data-ap]{flex:1;min-width:0;display:flex;gap:12px;padding:8px 10px;overflow:auto}#arPB>[data-ap][hidden]{display:none}
+#arPB>#arPK{padding:0;overflow:hidden}#arPK #rack{flex:1;min-width:0}
+.arSide{width:196px;flex-shrink:0;display:flex;flex-direction:column;gap:6px}.arSide canvas{width:192px;height:108px;border-radius:4px;background:#000}
+.arRow{display:flex;gap:4px;align-items:center}.arRow input[type=text]{flex:1;min-width:0;height:28px}.arRow button,.arRow label.btn{height:28px;padding:0 8px;font-size:12px}
+.arSet{width:250px;flex-shrink:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;align-content:start}.arSet>.note,.arSet>.fd{grid-column:1/-1}
+.arSet>label:not(.fd){display:flex;flex-direction:column;font-size:11px;color:var(--dim);gap:2px}.arSet select{height:26px;font-size:12px;padding:0 4px}
+.arFxW{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.arFx{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:0 12px}
+.arTg{display:flex!important;flex-wrap:wrap;gap:4px}
+@media(max-height:700px){body.arena #libp{display:none}}.arTg button{height:26px;font-size:12px}
+.arTh{width:192px;height:108px;border-radius:4px;background-size:cover;flex-shrink:0}.arCn{font-size:14px}
+#arPS{flex-direction:column}
+#arPSL{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));grid-auto-rows:52px;gap:5px;overflow:auto;align-content:start}
+#arPSL .lt{position:relative;height:52px;padding:0;overflow:hidden;align-items:flex-end;justify-content:flex-start;border:1px solid #2b3a52;background:#000}
+#arPSL .lt .sw{position:absolute;inset:0;opacity:.8}#arPSL .lt b{position:relative;font-size:11px;padding:1px 5px;background:#000a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#arPSL .lt i{position:absolute;top:2px;right:3px;font:700 9px Inter,sans-serif;background:#000a;padding:1px 3px;border-radius:2px;color:var(--dim)}
 /* short screens (laptop, browser with tabs/taskbar): give the monitor and clip lists room */
 @media(max-height:820px){
 #app{grid-template-rows:44px minmax(0,1fr) 170px;gap:5px}
@@ -368,7 +418,7 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
 <div id="app">
 <header id="top">
   <div class="brand"><img src="data:image/png;base64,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" alt="MixMotion" width="51" height="26"><span><b>Mix</b>Motion</span></div>
-  <div class="tabs" role="tablist" aria-label="Mode"><button id="tabVJ" role="tab" aria-selected="true" title="Mode VJ">VJ</button><button id="tabCH" role="tab" aria-selected="false" title="Mode gereja: lirik dan presentasi seperti ProPresenter">GEREJA</button></div>
+  <div class="tabs" role="tablist" aria-label="Mode"><button id="tabVJ" role="tab" aria-selected="true" title="Mode VJ">VJ</button><button id="tabAR" role="tab" aria-selected="false" title="Mode Arena: grid layer × kolom, efek per layer dan klip">ARENA</button><button id="tabCH" role="tab" aria-selected="false" title="Mode gereja: lirik dan presentasi seperti ProPresenter">GEREJA</button></div>
   <div class="grp vjo"><button id="bpmD" data-midi title="BPM −1">−</button><span id="bpm">120.0</span><button id="bpmU" data-midi title="BPM +1">+</button></div>
   <div class="grp vjo"><button id="tap" data-midi title="Tap tempo (Spasi)">TAP</button><button id="half" title="Setengah BPM">÷2</button><button id="dbl" title="Dua kali BPM">×2</button><button id="sync" data-midi title="Jadikan ketukan berikut sebagai ketukan 1">SYNC</button><button data-t="lock" id="t-lock" title="Kunci BPM, deteksi audio hanya menyamakan fase">LOCK</button></div>
   <div class="grp vjo"><div class="ph" id="ph"><span></span><span></span><span></span><span></span></div><span id="bar">1.1</span><span id="src">CLOCK</span></div>
@@ -414,6 +464,20 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
   <div class="tl" id="tl1" data-d="1" title="Timeline video: klik atau seret untuk pindah posisi"><i></i><span></span></div>
   <div class="fds" id="dp1"></div>
   <div class="bank" id="clips1"></div>
+</section>
+
+<section class="pan" id="arena" aria-label="Arena">
+  <div class="ph2"><h2>Arena</h2><input type="text" id="arName" maxlength="40" aria-label="Nama komposisi"><div class="sp"></div>
+    <button id="arAddL" title="Tambah layer">+ LAYER</button><button id="arAddC" title="Tambah kolom">+ KOLOM</button>
+    <button id="arEmpty" aria-pressed="true" title="Saat kolom dipicu, layer yang slotnya kosong di kolom itu ikut berhenti">KOSONG = STOP</button>
+    <button id="arExp" title="Simpan komposisi ke file">EKSPOR</button><label class="btn" for="arImpF" title="Muat komposisi dari file">IMPOR</label><input type="file" id="arImpF" accept=".json,application/json" hidden></div>
+  <div id="arG"></div>
+</section>
+<section class="pan" id="arP" aria-label="Properti arena">
+  <div id="arTabs" role="tablist" aria-orientation="vertical"><button role="tab" data-at="layer">LAYER</button><button role="tab" data-at="clip">KLIP</button><button role="tab" data-at="src">SUMBER</button><button role="tab" data-at="comp" title="Efek master, beat FX, audio, overlay, teks, scene">KOMPOSISI</button></div>
+  <div id="arPB"><div data-ap="layer" id="arPL"></div><div data-ap="clip" id="arPC" hidden></div>
+    <div data-ap="src" id="arPS" hidden><div class="arRow"><input type="text" id="arSQ" placeholder="Cari generator, media, kamera…" aria-label="Cari sumber"><label class="btn" for="mf">+ MEDIA</label><button id="arCam">CAM</button><span class="note">Klik = masuk slot terpilih · klik dua kali = masuk dan main · seret ke slot mana saja</span></div><div id="arPSL"></div></div>
+    <div data-ap="comp" id="arPK" hidden></div></div>
 </section>
 
 <section id="church" aria-label="Mode gereja">
@@ -521,6 +585,11 @@ textarea{font:14px/1.4 Inter,system-ui,sans-serif;width:100%;background:var(--pa
 
 <div id="help" class="modal" role="dialog" aria-modal="true" aria-labelledby="hT"><div>
   <h3 id="hT">MixMotion: pintasan dan koneksi</h3>
+  <h4 style="margin:4px 0">Mode Arena</h4>
+  <dl>
+    <dt>1–9</dt><dd>Picu kolom 1–9 (semua layer)</dd><dt>Q–O</dt><dd>Pilih layer 1–9</dd><dt>, / .</dt><dd>Kolom sebelumnya / berikutnya</dd><dt>Backspace</dt><dd>Hentikan layer terpilih (Shift = semua)</dd>
+    <dt>Klik slot</dt><dd>Mainkan di layer itu · klik kanan = kosongkan · seret = pindah (Ctrl = salin)</dd><dt>Kepala layer</dt><dd>A|B/A/B sisi crossfader · B bypass · S solo · ✕ stop · slider opacity</dd>
+  </dl>
   <h4 id="chHelp" style="margin:4px 0">Mode Gereja</h4>
   <dl>
     <dt>Spasi / → / ↓ / PgDn</dt><dd>Slide berikutnya (lanjut ke item ibadah berikutnya)</dd><dt>← / ↑ / PgUp</dt><dd>Slide sebelumnya</dd>
@@ -1088,7 +1157,7 @@ let W=0,H=0,DW=0,DH=0,scale=1,deckF=[null,null],fbF=[null,null],cur=0,PW=256,PH=
 const AUTO_CAP=[[3840,2400],[2560,1600],[1920,1200],[1280,800]],maxT=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);let capI=0;
 /* adaptive render resolution: steps down when the GPU cannot keep up, back up when it has headroom */
 const DYN=[1,.85,.72,.6,.5];let dynI=0,dynOn=true,dynT=0,dynUpT=0,dynCool=12000;try{dynOn=localStorage.getItem('mixmotion-dyn')!=='0'}catch(_){}
-const MM_VER='2026.12.22-2';
+const MM_VER='2026.12.23-1';
 function targetRes(){const [w0,h0]=targetRes0(),k=DYN[dynI]||1;return k<1?[Math.max(64,Math.round(w0*k/2)*2),Math.max(64,Math.round(h0*k/2)*2)]:[w0,h0]}
 function targetRes0(){if(S.res==='span'&&OUTS.length){const sl=screensList();let tw=0,th=0;for(const o of OUTS){const s=sl[o.screen]||sl[0];if(S.spanDir==='v'){tw=Math.max(tw,s.w);th+=s.h}else{tw+=s.w;th=Math.max(th,s.h)}}
     const k=Math.min(1,maxT/tw,maxT/th,Math.sqrt(8.3e6/(tw*th)));return[Math.round(tw*k/2)*2,Math.round(th*k/2)*2]}
@@ -1131,13 +1200,13 @@ function toDeck(c,d){if(!c||c.type==='gen')return;c.dk??=[0,0];if(c.dk[d]){toast
   toast(`${c.name} masuk list deck ${'AB'[d]}`,1500);const el=$('clips'+d).querySelector(`[data-i="${CLIPS.indexOf(c)}"]`);el?.scrollIntoView({block:'nearest'});el?.classList.add('new');setTimeout(()=>el?.classList.remove('new'),900)}
 function renderClips(){for(const d of[0,1]){
   $('clips'+d).innerHTML=bankOf(d).map((i,n)=>{const c=CLIPS[i];return`<button class="clip${pend[d]===i?' pend':''}${c.type!=='gen'?' med':''}" id="c${d}-${i}" data-midi data-d="${d}" data-i="${i}" aria-pressed="${S.clip[d]===i}" title="${esc(c.name)}${c.type!=='gen'?' · klik kanan untuk keluarkan dari list':''}"><span class="sw" style="background:${c.sw}"></span><b>${esc(c.name)}</b>${n<9?`<kbd>${d?KB[n]:n+1}</kbd>`:''}</button>`}).join('');
-  $('cn'+d).textContent=(CLIPS[S.clip[d]]||CLIPS[0]).name}renderLib()}
+  $('cn'+d).textContent=(CLIPS[S.clip[d]]||CLIPS[0]).name}renderLib();window.arRefresh?.()}
 function launch(d,i){if(i==null||i<0||i>=CLIPS.length)return;if(S.quant){pend[d]=i;renderClips();return}pick(d,i)}
 function pick(d,i){if(i<0||i>=CLIPS.length)return;S.clip[d]=i;pend[d]=null;trig(CLIPS[i]);syncPlay();renderClips();linkState()}
 /* a video that ended without loop starts again when it is sent to a deck or program */
 function trig(c){if(c?.type==='video'&&!c.cam){const v=c.el;if(v.ended||(!v.loop&&v.duration&&v.currentTime>=v.duration-.05))v.currentTime=0;c.hold=0}}
 /* play the videos that a deck, a program or the media panel uses, pause the rest */
-function syncPlay(){const used=new Set([CLIPS[S.clip[0]],CLIPS[S.clip[1]],...PROGS.map(p=>p.src)]);if(medC&&$('med').classList.contains('show'))used.add(medC);for(const c of COVS)if(c.clip&&COVS[covSel]===c&&S.cOn)used.add(c.clip);const fc=window.chFgClip?.();if(fc)used.add(fc);
+function syncPlay(){const used=new Set([...(window.ARM?[]:[CLIPS[S.clip[0]],CLIPS[S.clip[1]]]),...PROGS.map(p=>p.src),...(window.arUsed?.()||[])]);if(medC&&$('med').classList.contains('show'))used.add(medC);for(const c of COVS)if(c.clip&&COVS[covSel]===c&&S.cOn)used.add(c.clip);const fc=window.chFgClip?.();if(fc)used.add(fc);
   for(const c of CLIPS){if(c.type!=='video'||c.cam)continue;const v=c.el;if(used.has(c)){if(v.paused&&!c.hold&&!v.ended)v.play().catch(()=>{})}else if(!v.paused)v.pause()}}
 for(const d of[0,1]){const dk=$('deck'+d);
   dk.addEventListener('click',e=>{if(document.body.classList.contains('learn'))return;const b=e.target.closest('.clip');if(b){launch(d,+b.dataset.i);return}
@@ -1163,7 +1232,7 @@ function addMedia(f,deck){const url=URL.createObjectURL(f),name=f.name.replace(/
      if(v.duration>.6){v.addEventListener('seeked',()=>{th();v.currentTime=0;renderLib()},{once:true});v.currentTime=Math.min(1.5,v.duration*.25)}},{once:true});
    v.onerror=()=>{v.remove();toast('Video tidak bisa diputar browser ini: '+f.name+'. Gunakan MP4 (H.264) atau WebM. Video HEVC/.MOV dari iPhone perlu dikonversi dulu.',7000)}}
   else toast('Format tidak didukung: '+f.name)}
-function push(c,deck){CLIPS.push(c);renderClips();remoteSync(1);c.dk=[0,0];if(deck>=0)c.dk[deck]=1;renderClips();if(!window.__libQuiet)toast('Masuk library: '+c.name+(deck>=0?' → list deck '+'AB'[deck]:''))}
+function push(c,deck){CLIPS.push(c);renderClips();remoteSync(1);c.dk=[0,0];if(deck>=0)c.dk[deck]=1;renderClips();if(!window.__libQuiet)toast('Masuk library: '+c.name+(deck>=0?' → list deck '+'AB'[deck]:''));window.arOnPush?.(c)}
 async function addCam(d){try{const used=new Set(CLIPS.filter(c=>c.devId).map(c=>c.devId));
   const ds=((await navigator.mediaDevices.enumerateDevices?.())||[]).filter(x=>x.kind==='videoinput'&&x.deviceId),dev=ds.find(x=>!used.has(x.deviceId));
   if(ds.length&&!dev){toast('Semua kamera di komputer ini sudah ada di library. Untuk kamera tambahan pakai CAM HP.',4000);return}
@@ -1195,6 +1264,7 @@ function onBeat(t,n){beatN=n??beatN+1;beatEnv=1;if(S.bFlash)flashEnv=1;if(S.bHue
   const p=((beatN%4)+4)%4;phEl.forEach((e,i)=>{e.classList.toggle('on',i===p);e.classList.toggle('one',i===0)});
   $('bar').textContent=`${Math.floor(beatN/4)+1}.${p+1}`;
   for(const d of[0,1])if(pend[d]!=null)pick(d,pend[d]);
+  window.arBeat?.();
   if(S.bKal&&p===0)kalStep=[0,4,6,8,3][Math.floor(beatN/4)%5];
   if(S.bClip&&beatN%8===0){const d=S.x<.5?1:0,bk=bankOf(d).filter(i=>i>0&&i!==S.clip[d]);if(bk.length)pick(d,bk[Math.floor(Math.random()*bk.length)])}
   if(S.bFade&&beatN%16===8)startTrans(t);
@@ -1431,22 +1501,22 @@ function frame0(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.
   for(const d of[0,1])dTime[d]+=dt*S.sp[d]*(1+Math.min(1,L.b)*S.re[d]*.6);
   for(const p of PROGS)p.t+=dt*p.sp*(1+Math.min(1,L.b)*p.re*.6);
   const need=outsOpen?outNeeds():null,vis=[S.x<.999||!!need?.a,S.x>.001||!!need?.b];
-  for(const d of[0,1])if(vis[d]){gl.bindFramebuffer(gl.FRAMEBUFFER,deckF[d].f);gl.viewport(0,0,DW,DH);drawDeck(d)}
+  const dT=window.ARM?arFrame(dt):[deckF[0].t,deckF[1].t];if(window.ARM){vis[0]=vis[1]=true}else for(const d of[0,1])if(vis[d]){gl.bindFramebuffer(gl.FRAMEBUFFER,deckF[d].f);gl.viewport(0,0,DW,DH);drawDeck(d)}
   const nx=fbF[cur],pv=fbF[1-cur],pr=compPr;gl.bindFramebuffer(gl.FRAMEBUFFER,nx.f);gl.viewport(0,0,W,H);gl.useProgram(pr.p);
-  bindT(pr,'A',0,deckF[0].t);bindT(pr,'B',1,deckF[1].t);bindT(pr,'P',2,pv.t);bindT(pr,'T',3,txtTex);gl.uniform2f(pr.u.res,W,H);
+  bindT(pr,'A',0,dT[0]);bindT(pr,'B',1,dT[1]);bindT(pr,'P',2,pv.t);bindT(pr,'T',3,txtTex);gl.uniform2f(pr.u.res,W,H);
   const st=stOn=strobe?((fpsNow>45?fr>>1:fr)&1):0,tA=S.tOn?(S.tBeat?Math.min(1,beatEnv*1.6):1):0;
   const vals={x:S.x,mode:+S.mode,tt:+S.tt,kal:S.bKal&&kalStep?kalStep:+S.kal,mir:S.mir,ang:(rotA+=dt*S.rot*1.5),zoom:S.zoom*(1+(S.bZoom?beatEnv*.09:0)),warp:S.warp,
-    rgb:S.rgb+(S.bZoom?beatEnv*S.rgb*.5:0),pix:S.pix,fb:S.fb,hue:S.hue+hueJ,sat:S.sat,inv:S.inv,flash:Math.max(st,flashEnv*.85),master:S.black?0:S.master,gA:S.lv[0],gB:S.lv[1],tA:0,time:t};
+    rgb:S.rgb+(S.bZoom?beatEnv*S.rgb*.5:0),pix:S.pix,fb:S.fb,hue:S.hue+hueJ,sat:S.sat,inv:S.inv,flash:Math.max(st,flashEnv*.85),master:S.black?0:S.master,gA:window.ARM?1:S.lv[0],gB:window.ARM?1:S.lv[1],tA:0,time:t};
   for(const k in vals)U1(pr,k,vals[k]);lastVals=vals;
   gl.drawArrays(gl.TRIANGLES,0,3);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   if(need){gl.viewport(0,0,W,H);
     /* deck + master effects, no feedback: composite again straight into the canvas */
     for(const [k,xv] of[['afx',0],['bfx',1]])if(need[k]){U1(pr,'x',xv);U1(pr,'fb',0);U1(pr,'mode',0);U1(pr,'tt',0);gl.drawArrays(gl.TRIANGLES,0,3);drawOuts(k)}
-    for(const [k,d] of[['a',0],['b',1]])if(need[k]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[d].t);gl.drawArrays(gl.TRIANGLES,0,3);drawOuts(k)}
+    for(const [k,d] of[['a',0],['b',1]])if(need[k]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,dT[d]);gl.drawArrays(gl.TRIANGLES,0,3);drawOuts(k)}
     for(const p of PROGS)if(need['p'+p.id]){if(!p.blk&&!S.black)renderProg(p,W,H);drawOuts('p'+p.id)}}
   /* deck previews: drawn small into the canvas, copied to 2D, then overwritten by the program (no GPU readback) */
-  if(fr%3===0&&!document.fullscreenElement)for(const d of[0,1]){gl.viewport(0,0,PW,PH);
+  if(window.ARM){if(fr%3===0&&!document.fullscreenElement)arPreviews()}else if(fr%3===0&&!document.fullscreenElement)for(const d of[0,1]){gl.viewport(0,0,PW,PH);
     if(vis[d]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[d].t);gl.drawArrays(gl.TRIANGLES,0,3)}else drawDeck(d);
     pvCtx[d].drawImage(cv,0,H-PH,PW,PH,0,0,PW,PH)}
   const pOpen=prgEl.classList.contains('show');
@@ -1455,7 +1525,7 @@ function frame0(nowMs){if(!S.bHue)hueJ=0;const t=nowMs/1000,dt=Math.min(.1,Math.
   /* multiview: programs and decks drawn small into the canvas corner and copied into their tiles */
   const mvNow=mvOn&&fr%2===0;
   if(mvNow){mvLayout();for(const tl of mvT){if(tl.k==='pgm')continue;if(tl.k==='stage'){stagePaint(mvX,tl.x,tl.y,tl.w,tl.h,1);continue}const tw=Math.max(2,Math.min(W,Math.round(tl.w))),th=Math.max(2,Math.min(H,Math.round(tl.h)));
-    if(tl.p)renderProg(tl.p,tw,th);else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,tw,th);if(vis[tl.d]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,deckF[tl.d].t);gl.drawArrays(gl.TRIANGLES,0,3)}else drawDeck(tl.d)}
+    if(tl.p)renderProg(tl.p,tw,th);else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,tw,th);if(vis[tl.d]){gl.useProgram(copyPr.p);bindT(copyPr,'s',0,dT[tl.d]);gl.drawArrays(gl.TRIANGLES,0,3)}else drawDeck(tl.d)}
     mvX.drawImage(cv,0,H-th,tw,th,tl.x,tl.y,tl.w,tl.h)}}
   gl.viewport(0,0,W,H);
   tT+=dt*S.tSpd;const cv2=S.cOn&&COVS[covSel],ov=S.oP||S.oS||S.oF||S.oK||S.oN||S.oR||cv2,ti=titleHas;
@@ -1855,6 +1925,7 @@ addEventListener('keydown',e=>{if(isTyping(e.target)||e.ctrlKey||e.metaKey||e.al
   if(e.target.matches?.('select')){if(/^(Arrow|Enter|Space|Home|End|Page|Tab|Escape)/.test(e.code))return;e.preventDefault();e.target.blur()}const c=e.code,sh=e.shiftKey;
   /* church mode: only window keys (help, displays, fullscreen, remote, multiview, REC, black) – no clip, scene or effect keys */
   if(window.CHM&&!(sh&&(c==='KeyM'||c==='KeyR'||c==='KeyD'||c==='Slash'))&&!['KeyF','KeyD','KeyJ','KeyH','KeyK'].includes(c))return;
+  if(window.ARM&&arKey(e,c,sh))return;
   if(sh&&/^Digit[1-9]$/.test(c)){const n=+c.slice(5);if(n<=7){const [k,l]=BFX[n-1];tgl(k,l)}else if(n===8)cycleSel('tAnim',1);else{for(const k of['oP','oS','oF','oK','oN','oR']){S[k]=0;$('t-'+k).setAttribute('aria-pressed','false')}toast('Overlay OFF',1000)}}
   else if(/^Digit[1-9]$/.test(c))launch(0,bankOf(0)[+c.slice(5)-1]);
   else if(sh&&c==='Digit0')tgl('cOn','Overlay custom');
@@ -2131,11 +2202,11 @@ function chStyleUI(){window.trSync&&typeof trSync==='function'&&trSync();$('chAn
 function chStyle(){chSave(CHST,CH);lyRefresh();chRenderGrid();chPreview()}
 function chSaveSongs(){chSave(CHK,SONGS);chSave(CHSV,SV)}
 let chMode=false;
-function setMode(church){if(church&&!chMode){chPrevFx={bZoom:S.bZoom,lOn:S.lOn};chFx('bZoom',0);chFx('lOn',0)}else if(!church&&chMode&&chPrevFx){for(const k in chPrevFx)if(chPrevFx[k])chFx(k,1);chPrevFx=null}chMode=church;window.CHM=church;document.body.classList.toggle('church',church);$('tabVJ').setAttribute('aria-selected',!church);$('tabCH').setAttribute('aria-selected',church);
+function setMode(church){if(church&&window.ARM)setArena(false);if(church&&!chMode){chPrevFx={bZoom:S.bZoom,lOn:S.lOn};chFx('bZoom',0);chFx('lOn',0)}else if(!church&&chMode&&chPrevFx){for(const k in chPrevFx)if(chPrevFx[k])chFx(k,1);chPrevFx=null}chMode=church;window.CHM=church;document.body.classList.toggle('church',church);$('tabVJ').setAttribute('aria-selected',!church);$('tabCH').setAttribute('aria-selected',church);
   const mon=$('mon');if(church)$('chMon').appendChild(mon);else $('center').insertBefore(mon,$('center').firstChild);
   try{localStorage.setItem('mixmotion-mode',church?'church':'vj')}catch(_){}if(church){chRenderLists();chRenderGrid();chRenderBg();chStyleUI()}
   if(S.res==='auto')setRes();if(mvOn)mvLayout?.()}
-$('tabVJ').addEventListener('click',()=>setMode(false));$('tabCH').addEventListener('click',()=>setMode(true));
+$('tabVJ').addEventListener('click',()=>{if(window.ARM)setArena(false);setMode(false)});$('tabCH').addEventListener('click',()=>setMode(true));
 $('chSv').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r)return;const i=+r.dataset.sv,a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='up'&&i>0){[SV[i-1],SV[i]]=[SV[i],SV[i-1]]}else if(a==='dn'&&i<SV.length-1){[SV[i+1],SV[i]]=[SV[i],SV[i+1]]}else if(a==='rm')SV.splice(i,1);else{chSelect(r.dataset.id);return}
   chSaveSongs();chRenderLists();chRenderNext()});
@@ -2765,6 +2836,238 @@ dz($('church'),e=>isFiles(e)&&'copy',e=>chImportFiles(e.dataTransfer.files));
 
 try{if(localStorage.getItem('mixmotion-mode')==='church')setTimeout(()=>setMode(true),0)}catch(_){}
 
+/* ---------- ARENA mode: layers × columns clip grid (like a pro VJ composition) ----------
+   Each layer plays one clip from its row; layers are blended bottom to top into the A and B sides of the mixer
+   (layers set to A or B only go to that side), then the master effects, overlays, outputs and REC work as usual. */
+const AR_FS=`#version 300 es
+precision highp float;in vec2 uv;out vec4 o;
+uniform sampler2D base,cur,prv;uniform vec2 res;
+uniform float op,bm,k,tt,zoom,rot,ox,oy,kal,mir,pix,rgb,hue,sat,bri,con,inv,hc,hp;
+vec3 hrot(vec3 c,float a){a*=6.2832;vec3 kk=vec3(.57735);float ca=cos(a);return c*ca+cross(kk,c)*sin(a)+kk*dot(kk,c)*(1.-ca);}
+float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 xf(vec2 u){float ra=res.x/res.y;vec2 q=u-.5-vec2(ox,oy)*.5;q.x*=ra;q/=zoom;float cs=cos(rot),sn=sin(rot);q=mat2(cs,sn,-sn,cs)*q;
+ if(kal>1.5){float a=atan(q.y,q.x),r=length(q),s=6.2832/kal;a=mod(a,s);a=abs(a-s*.5);q=vec2(cos(a),sin(a))*r;}
+ if(mir>.5)q.x=abs(q.x);q.x/=ra;vec2 r=q+.5;
+ if(pix>0.){vec2 n=vec2(ra,1.)*mix(220.,14.,pix);r=(floor(r*n)+.5)/n;}return r;}
+vec4 sm(sampler2D s,vec2 u){if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(0);vec2 f=vec2(rgb*.025,0.);vec4 c=texture(s,u);if(rgb>0.){c.r=texture(s,clamp(u+f,0.,1.)).r;c.b=texture(s,clamp(u-f,0.,1.)).b;}return c;}
+void main(){vec2 u=xf(uv);float m=k;vec4 a=vec4(0),p=vec4(0);
+ if(hc>.5){if(tt>2.5&&tt<3.5){vec2 z=(u-.5)/mix(.3,1.,k)+.5;a=sm(cur,z);}else a=sm(cur,u);}
+ if(hp>.5)p=sm(prv,u);
+ if(tt>1.5&&tt<2.5)m=1.-smoothstep(k*1.1-.1,k*1.1,uv.x);
+ else if(tt>3.5)m=step(h21(floor(uv*res/5.)),k);
+ vec4 l=mix(p,a,clamp(m,0.,1.));vec3 c=l.rgb;float la=l.a;
+ c=hrot(c,hue);c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,sat);c=(c-.5)*con+.5;c*=1.+bri;c=mix(c,1.-c,inv);c=clamp(c,0.,1.);
+ vec3 b=texture(base,uv).rgb;float w=la*op;vec3 r;
+ if(bm<.5)r=mix(b,c,w);
+ else if(bm<1.5)r=b+c*w;
+ else if(bm<2.5)r=1.-(1.-b)*(1.-c*w);
+ else if(bm<3.5)r=mix(b,b*c,w);
+ else if(bm<4.5){vec3 ov=mix(2.*b*c,1.-2.*(1.-b)*(1.-c),step(.5,b));r=mix(b,ov,w);}
+ else if(bm<5.5)r=mix(b,abs(b-c),w);
+ else if(bm<6.5)r=mix(b,max(b,c),w);
+ else if(bm<7.5)r=mix(b,min(b,c),w);
+ else if(bm<8.5)r=b-c*w;
+ else{float lk=smoothstep(.05,.3,dot(c,vec3(.299,.587,.114)));r=mix(b,c,w*lk);}
+ o=vec4(clamp(r,0.,1.),1.);}`;
+const arPr=prog(AR_FS);
+const AR_BL=['Normal','Add','Screen','Multiply','Overlay','Difference','Lighten','Darken','Subtract','Luma key'];
+const AR_TR=['Cut','Fade','Wipe','Zoom','Dissolve'];
+const AR_FX=[['zoom','Zoom',.1,4,.01,1],['rot','Rotasi',-3.1416,3.1416,.01,0],['spin','Putar/detik',-2,2,.01,0],['ox','Geser X',-2,2,.01,0],['oy','Geser Y',-2,2,.01,0],['kal','Kaleido',0,12,1,0],['pix','Piksel',0,1,.01,0],['rgb','RGB split',0,1,.01,0],
+  ['hue','Hue',-.5,.5,.005,0],['sat','Saturasi',0,2,.01,1],['bri','Terang',-1,1,.01,0],['con','Kontras',0,2,.01,1],['bzm','Denyut zoom',0,1,.01,0],['pls','Denyut opacity',0,1,.01,0]];
+const AR_FX0={mir:0,inv:0};for(const f of AR_FX)AR_FX0[f[0]]=f[5];
+let ARM=false;window.ARM=false;let AR=null,arF=[null,null],arTab='layer',arQ=[],arPend=[],arDirty=0,arCopy=null;
+const arId=()=>Math.random().toString(36).slice(2,8);
+const arFx=(o,k)=>o&&o[k]!=null?o[k]:AR_FX0[k];
+function arNewLayer(n){return{id:arId(),name:'Layer '+n,op:1,blend:0,side:0,byp:0,solo:0,tr:1,tdb:1,ap:0,apb:8,fx:{},cells:Array(AR?AR.cols.length:8).fill(null)}}
+function arCell(c){return{n:c.name,c,sp:1,hu:0,re:1,rs:1,fx:{}}}
+function arDefault(){AR={v:1,name:'Komposisi 1',cols:[1,2,3,4,5,6,7,8].map(i=>'Kolom '+i),layers:[],empty:1,sel:null};
+  for(let i=1;i<=4;i++)AR.layers.push(arNewLayer(i));
+  const g=n=>CLIPS.find(c=>c.type==='gen'&&c.name===n);
+  ['Plasma','Terowongan','Cincin','Grid retro','Spektrum','Poligon'].forEach((n,i)=>{const c=g(n);if(c)AR.layers[0].cells[i]=arCell(c)});
+  Object.assign(AR.layers[1],{blend:2,op:.7});['Bintang','Asap','Bokeh Emas'].forEach((n,i)=>{const c=g(n);if(c)AR.layers[1].cells[i*2]=arCell(c)});
+  AR.sel={l:AR.layers[0].id,c:0}}
+function arLoad(){try{const o=JSON.parse(localStorage.getItem('mixmotion-arena')||'null');if(o&&Array.isArray(o.layers)&&Array.isArray(o.cols)){arFromJson(o);return}}catch(_){}arDefault()}
+function arFromJson(o){const nC=Math.max(1,Math.min(64,o.cols.length|0));
+  AR={v:1,name:String(o.name||'Komposisi').slice(0,40),cols:o.cols.slice(0,64).map((s,i)=>String(s||'Kolom '+(i+1)).slice(0,24)),layers:[],empty:o.empty?1:0,sel:null};
+  for(const L of o.layers.slice(0,16)){const y=arNewLayer(AR.layers.length+1);
+    for(const k of['name','op','blend','side','byp','solo','tr','tdb','ap','apb'])if(L[k]!=null)y[k]=typeof y[k]==='string'?String(L[k]).slice(0,24):+L[k]||0;
+    y.fx=typeof L.fx==='object'&&L.fx?{...L.fx}:{};y.cells=Array.from({length:nC},(_,i)=>{const c=L.cells?.[i];if(!c||typeof c.n!=='string')return null;
+      return{n:c.n.slice(0,80),c:null,sp:+c.sp||1,hu:+c.hu||0,re:c.re==null?1:+c.re,rs:c.rs==null?1:+c.rs,fx:typeof c.fx==='object'&&c.fx?{...c.fx}:{}}});AR.layers.push(y)}
+  if(!AR.layers.length)AR.layers.push(arNewLayer(1));AR.sel={l:AR.layers[0].id,c:0};if(o.sel&&AR.layers.some(y=>y.id===o.sel.l))AR.sel=o.sel;
+  const idm={};o.layers.forEach((L,i)=>{if(L.id&&AR.layers[i]){idm[L.id]=AR.layers[i].id}});if(o.sel&&idm[o.sel.l])AR.sel={l:idm[o.sel.l],c:Math.min(nC-1,o.sel.c|0)}}
+function arJson(){return{v:1,app:'mixmotion-arena',name:AR.name,cols:AR.cols,empty:AR.empty,sel:AR.sel,layers:AR.layers.map(y=>({id:y.id,name:y.name,op:y.op,blend:y.blend,side:y.side,byp:y.byp,solo:y.solo,tr:y.tr,tdb:y.tdb,ap:y.ap,apb:y.apb,fx:y.fx,
+  cells:y.cells.map(c=>c?{n:c.c?.name||c.n,sp:c.sp,hu:c.hu,re:c.re,rs:c.rs,fx:c.fx}:null)}))}}
+function arSave(){clearTimeout(arDirty);arDirty=setTimeout(()=>{try{localStorage.setItem('mixmotion-arena',JSON.stringify(arJson()))}catch(_){}},400)}
+function arClip(cell){if(!cell)return null;if(cell.c&&CLIPS.includes(cell.c))return cell.c;const c=CLIPS.find(x=>x.name===cell.n)||null;cell.c=c;return c}
+const arLay=id=>AR.layers.find(y=>y.id===id);
+function arSelY(){return arLay(AR.sel?.l)||AR.layers[0]}
+/* ---- playback ---- */
+function arTrig(y,ci,now){if(S.quant&&!now){arPend=arPend.filter(p=>p[0]!==y);arPend.push([y,ci]);arRender();return}
+  const cell=ci==null?null:y.cells[ci];if(ci!=null&&!cell)return;const t=performance.now()/1000,dur=y.tr?y.tdb*60/S.bpm:0;
+  if(y.cur&&y.cur.cell===cell&&cell){y.cur.t=0;arRestart(cell);arRender();return}
+  y.prv=y.cur&&dur>0?y.cur:null;y.cur=cell?{cell,ci,t:0}:null;y.k=dur>0?0:1;y.t0=t;y.dur=dur;if(cell)arRestart(cell);
+  arPend=arPend.filter(p=>p[0]!==y);syncPlay();arRender()}
+function arRestart(cell){const c=arClip(cell);if(c?.type==='video'&&!c.cam){if(cell.rs!==0||c.el.ended)c.el.currentTime=0;c.hold=0;c.el.play().catch(()=>{})}}
+function arColumn(ci,now){if(S.quant&&!now){arPend=arPend.filter(p=>p[0]!=='col');arPend.push(['col',ci]);arRender();return}
+  for(const y of AR.layers){if(y.cells[ci])arTrig(y,ci,1);else if(AR.empty&&y.cur)arTrig(y,null,1)}AR.colLive=ci;arRender()}
+function arStopAll(){for(const y of AR.layers)if(y.cur)arTrig(y,null,1);arPend=[];AR.colLive=-1;arRender()}
+window.arBeat=()=>{if(!AR)return;const due=arPend;arPend=[];for(const [y,ci] of due){if(y==='col')arColumn(ci,1);else arTrig(y,ci,1)}
+  if(!ARM)return;for(const y of AR.layers){if(!y.ap||!y.cur||beatN%Math.max(1,y.apb)!==0)continue;const idx=y.cells.map((c,i)=>c?i:-1).filter(i=>i>=0);if(idx.length<2)continue;
+    let n;if(y.ap===2){const o=idx.filter(i=>i!==y.cur.ci);n=o[Math.floor(Math.random()*o.length)]}else n=idx[(idx.indexOf(y.cur.ci)+1)%idx.length];if(n!=null&&n!==y.cur.ci)arTrig(y,n,1)}};
+window.arUsed=()=>{if(!AR||!ARM)return[];const r=[];for(const y of AR.layers){if(y.cur)r.push(arClip(y.cur.cell));if(y.prv)r.push(arClip(y.prv.cell))}return r.filter(Boolean)};
+/* ---- render: called by frame0 instead of the decks; returns the A and B side textures ---- */
+function arFbo(o){if(!o||o.w!==DW||o.h!==DH){delFbo(o);o=mkFbo(DW,DH)}return o}
+function arFrame(dt){const t=performance.now()/1000,lv=Math.min(1,L.b);
+  for(const y of AR.layers){if(y.cur){const c=y.cur.cell;y.cur.t+=dt*c.sp*(1+lv*c.re*.6)}if(y.prv){const c=y.prv.cell;y.prv.t+=dt*c.sp*(1+lv*c.re*.6)}
+    if(y.k<1){y.k=Math.min(1,(t-y.t0)/Math.max(.001,y.dur));if(y.k>=1){y.prv=null;syncPlay()}}}
+  const solo=AR.layers.some(y=>y.solo&&!y.byp),act=AR.layers.filter(y=>!y.byp&&(!solo||y.solo)&&y.op>0&&(y.cur||y.prv));
+  for(const y of act){y.hc=0;y.hp=0;
+    const c=y.cur&&arClip(y.cur.cell);if(c){y.fc=arFbo(y.fc);gl.bindFramebuffer(gl.FRAMEBUFFER,y.fc.f);gl.viewport(0,0,DW,DH);drawSrc(c,y.cur.t,y.cur.cell.sp,y.cur.cell.hu,y.cur.cell.re);y.hc=1}
+    const p=y.prv&&y.k<1&&arClip(y.prv.cell);if(p){y.fp=arFbo(y.fp);gl.bindFramebuffer(gl.FRAMEBUFFER,y.fp.f);gl.viewport(0,0,DW,DH);drawSrc(p,y.prv.t,y.prv.cell.sp,y.prv.cell.hu,y.prv.cell.re);y.hp=1}}
+  const hasA=act.some(y=>y.side===1),hasB=act.some(y=>y.side===2);
+  if(!hasA&&!hasB){const ta=arComp(act,deckF[0]);return[ta,ta]}
+  return[arComp(act.filter(y=>y.side!==2),deckF[0]),arComp(act.filter(y=>y.side!==1),deckF[1])]}
+function arComp(list,dst){list=list.filter(y=>y.hc||y.hp);
+  if(!list.length){gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,DW,DH);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return dst.t}
+  arF[0]=arFbo(arF[0]);arF[1]=arFbo(arF[1]);const pr=arPr,t=performance.now()/1000;gl.useProgram(pr.p);gl.uniform2f(pr.u.res,W,H);let src=blankTex;
+  list.forEach((y,i)=>{const tg=i===list.length-1?dst:arF[i&1];gl.bindFramebuffer(gl.FRAMEBUFFER,tg.f);gl.viewport(0,0,DW,DH);
+    const cf=(y.cur||y.prv).cell.fx,lf=y.fx,a=k=>arFx(lf,k),b=k=>arFx(cf,k),be=S.bZoom?beatEnv:0;
+    bindT(pr,'base',0,src);bindT(pr,'cur',1,y.hc?y.fc.t:blankTex);bindT(pr,'prv',2,y.hp?y.fp.t:blankTex);
+    const v={op:y.op*(1-Math.max(a('pls'),b('pls'))*(1-beatEnv)),bm:y.blend,k:y.cur?y.k:1-y.k,tt:y.tr,hc:y.cur?y.hc:y.hp,hp:y.cur?y.hp:0,
+      zoom:a('zoom')*b('zoom')*(1+(a('bzm')+b('bzm'))*be*.15),rot:a('rot')+b('rot')+(a('spin')+b('spin'))*t,ox:a('ox')+b('ox'),oy:a('oy')+b('oy'),kal:Math.max(a('kal'),b('kal')),mir:Math.max(a('mir'),b('mir')),
+      pix:Math.max(a('pix'),b('pix')),rgb:a('rgb')+b('rgb'),hue:a('hue')+b('hue'),sat:a('sat')*b('sat'),bri:a('bri')+b('bri'),con:a('con')*b('con'),inv:Math.max(a('inv'),b('inv'))};
+    /* a layer that is being cleared fades its old clip out: draw it as the current texture with falling k */
+    if(!y.cur&&y.hp){bindT(pr,'cur',1,y.fp.t);v.hc=1;v.hp=0;v.tt=y.tr===3||y.tr===2?1:y.tr;v.k=1-y.k}
+    for(const kk in v)U1(pr,kk,v[kk]);gl.drawArrays(gl.TRIANGLES,0,3);src=tg.t});
+  return dst.t}
+/* small live previews of each layer (layer headers and the LAYER tab), drawn into the canvas corner and copied */
+function arPreviews(){const cs=document.querySelectorAll('#arG canvas[data-pv], #arPL canvas[data-pv]');
+  for(const k of cs){const y=arLay(k.dataset.pv);const w=k.width,h=k.height,x=k.getContext('2d');
+    if(!y||!(y.hc&&y.fc)){x.fillStyle='#000';x.fillRect(0,0,w,h);continue}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(copyPr.p);bindT(copyPr,'s',0,y.fc.t);gl.drawArrays(gl.TRIANGLES,0,3);x.drawImage(cv,0,H-h,w,h,0,0,w,h)}}
+/* ---- UI ---- */
+const arEsc=s=>esc(String(s));
+function arRender(){if(!AR||!ARM)return;const g=$('arG'),C=AR.cols.length,sel=AR.sel||{};
+  g.style.gridTemplateColumns=`168px repeat(${C},minmax(72px,1fr)) 30px`;
+  let h=`<div class="arCorner"><button id="arStop" data-midi title="Hentikan semua layer (Shift+Backspace)">■ STOP</button></div>`;
+  AR.cols.forEach((n,i)=>{const pc=arPend.some(p=>p[0]==='col'&&p[1]===i);h+=`<button class="arCol${AR.colLive===i?' live':''}${pc?' pend':''}" id="arc-${i}" data-midi data-col="${i}" title="Picu semua layer di kolom ini (${i<9?i+1:''}) · klik dua kali untuk ganti nama · klik kanan dua kali untuk hapus">${i<9?`<kbd>${i+1}</kbd>`:''}${arEsc(n)}</button>`});
+  h+=`<button class="arAdd" id="arAddC2" title="Tambah kolom">+</button>`;
+  [...AR.layers].reverse().forEach(y=>{const li=AR.layers.indexOf(y),isSel=sel.l===y.id;
+    h+=`<div class="arLh${isSel?' sel':''}${y.byp?' byp':''}" data-ly="${y.id}"><div class="r1"><span class="nm" title="Klik dua kali untuk ganti nama">${arEsc(y.name)}</span>`+
+      `<button class="sd s${y.side}" id="arls-${li}" data-midi data-la="side" title="Sisi crossfader: A, B, atau keduanya">${['A|B','A','B'][y.side]}</button>`+
+      `<button id="arlb-${li}" data-midi data-la="byp" aria-pressed="${!!y.byp}" title="Bypass (matikan layer)">B</button><button id="arlS-${li}" data-midi data-la="solo" aria-pressed="${!!y.solo}" title="Solo">S</button><button id="arlx-${li}" data-midi data-la="clr" title="Hentikan layer">✕</button></div>`+
+      `<div class="r2"><canvas data-pv="${y.id}" width="64" height="36"></canvas><div class="r3"><input type="range" id="arlo-${li}" data-midi data-lo="${y.id}" min="0" max="1" step="0.01" value="${y.op}" aria-label="Opacity ${arEsc(y.name)}" style="--p:${y.op*100}%"><span>${AR_BL[y.blend]} · ${Math.round(y.op*100)}%</span></div></div></div>`;
+    y.cells.forEach((cell,ci)=>{const c=arClip(cell),live=y.cur&&y.cur.ci===ci&&y.cur.cell===cell,pd=arPend.some(p=>p[0]===y&&p[1]===ci),s=isSel&&sel.c===ci;
+      h+=`<button class="arC${cell?'':' em'}${live?' live':''}${pd?' pend':''}${s?' sel':''}${cell&&!c?' miss':''}" id="arx-${li}-${ci}" data-midi data-l="${y.id}" data-c="${ci}" draggable="${!!cell}" title="${cell?arEsc(cell.c?.name||cell.n)+(c?'':' (media belum dimuat)')+' · klik = mainkan · klik kanan = kosongkan':'Slot kosong · seret media/sumber ke sini'}">`+
+        (cell?`<span class="sw" style="background:${c?c.sw:'#222'}"></span><b>${arEsc(c?.name||cell.n)}</b>`:'')+`</button>`});
+    h+=`<span></span>`});
+  g.innerHTML=h;$('arEmpty').setAttribute('aria-pressed',!!AR.empty);if(document.activeElement!==$('arName'))$('arName').value=AR.name;arProps()}
+function arProps(){if(!AR)return;document.querySelectorAll('#arTabs [data-at]').forEach(b=>b.setAttribute('aria-selected',b.dataset.at===arTab));
+  document.querySelectorAll('#arPB>[data-ap]').forEach(p=>p.hidden=p.dataset.ap!==arTab);
+  if(arTab==='layer')arPropLayer();else if(arTab==='clip')arPropClip();else if(arTab==='src')arPropSrc()}
+function arFxHtml(o,pre){return`<div class="arFx">${AR_FX.map(([k,l,a,b,s])=>{const v=arFx(o,k);return`<label class="fd"><span>${l}</span><input type="range" id="arf-${pre}-${k}" data-midi data-af="${k}" min="${a}" max="${b}" step="${s}" value="${v}" style="--p:${(v-a)/(b-a)*100}%" title="Klik dua kali = reset"><output>${(+v).toFixed(s>=1?0:2)}</output></label>`}).join('')}</div>
+  <div class="btns arTg"><button data-ag="mir" id="arg-${pre}-mir" data-midi aria-pressed="${!!arFx(o,'mir')}">CERMIN</button><button data-ag="inv" id="arg-${pre}-inv" data-midi aria-pressed="${!!arFx(o,'inv')}">INVERT</button><button data-ag="reset" id="arg-${pre}-reset">RESET EFEK</button></div>`}
+function arPropLayer(){const y=arSelY(),P=$('arPL');if(!y){P.innerHTML='';return}const li=AR.layers.indexOf(y);
+  const opt=(arr,v)=>arr.map((n,i)=>`<option value="${i}"${+v===i?' selected':''}>${n}</option>`).join('');
+  P.innerHTML=`<div class="arSide"><canvas data-pv="${y.id}" width="192" height="108"></canvas>
+    <div class="arRow"><input type="text" id="arLN" value="${arEsc(y.name)}" maxlength="24" aria-label="Nama layer"><button id="arLU" title="Naikkan layer">▲</button><button id="arLD" title="Turunkan layer">▼</button><button id="arLDel" class="red" title="Hapus layer">HAPUS</button></div></div>
+  <div class="arSet"><label>Blend<select data-ls="blend">${opt(AR_BL,y.blend)}</select></label><label>Crossfader<select data-ls="side">${opt(['A dan B','Hanya A','Hanya B'],y.side)}</select></label>
+    <label>Transisi<select data-ls="tr">${opt(AR_TR,y.tr)}</select></label><label>Durasi<select data-ls="tdb">${[.25,.5,1,2,4,8,16].map(b=>`<option value="${b}"${y.tdb===b?' selected':''}>${b} beat</option>`).join('')}</select></label>
+    <label>Autopilot<select data-ls="ap">${opt(['Mati','Berikutnya','Acak'],y.ap)}</select></label><label>Tiap<select data-ls="apb">${[1,2,4,8,16,32,64].map(b=>`<option value="${b}"${y.apb===b?' selected':''}>${b} beat</option>`).join('')}</select></label>
+    <p class="note">Layer ${li+1} dari ${AR.layers.length}. Efek layer berlaku untuk semua klip di layer ini.</p></div>
+  <div class="arFxW" data-fx="layer">${arFxHtml(y.fx,'L')}</div>`}
+function arSelCell(){const y=arSelY();return y?{y,ci:AR.sel?.c??0,cell:y.cells[AR.sel?.c??0]}:{}}
+function arPropClip(){const {y,ci,cell}=arSelCell(),P=$('arPC');if(!cell){P.innerHTML=`<p class="note" style="padding:12px">Pilih slot berisi klip di grid. Slot kosong: pilih sumber di tab SUMBER atau seret media ke slot.</p>`;return}
+  const c=arClip(cell),sl=(k,l,a,b,s,v)=>`<label class="fd"><span>${l}</span><input type="range" id="arcp-${k}" data-midi data-cp="${k}" min="${a}" max="${b}" step="${s}" value="${v}" style="--p:${(v-a)/(b-a)*100}%"><output>${(+v).toFixed(2)}</output></label>`;
+  P.innerHTML=`<div class="arSide"><div class="arTh" style="background:${c?c.sw:'#222'}"></div><b class="arCn">${arEsc(c?.name||cell.n)}</b><span class="note">${arEsc(y.name)} · ${arEsc(AR.cols[ci])}${c?'':' · media belum dimuat'}</span></div>
+  <div class="arSet">${sl('sp','Kecepatan',0,4,.01,cell.sp)}${sl('hu','Warna (gen)',0,1,.01,cell.hu)}${sl('re','Reaksi audio',0,2,.01,cell.re)}<p class="note">Efek klip ditambahkan di atas efek layer.</p></div>
+  <div class="arFxW" data-fx="clip">${arFxHtml(cell.fx,'C')}<div class="btns arTg"><button id="arCPlay" class="pri">MAINKAN</button><button id="arCRs" aria-pressed="${cell.rs!==0}" title="Video mulai dari awal setiap dipicu">DARI AWAL</button><button id="arCDup" title="Salin ke slot kosong berikutnya di kanan">DUPLIKAT →</button><button id="arCDel" class="red">KOSONGKAN</button></div></div>`}
+function arPropSrc(){const q=($('arSQ')?.value||'').toLowerCase(),P=$('arPSL');if(!P)return;
+  P.innerHTML=CLIPS.map((c,i)=>!q||c.name.toLowerCase().includes(q)?`<button class="lt" draggable="true" data-i="${i}" title="Klik = masukkan ke slot terpilih · klik dua kali = masukkan dan mainkan"><span class="sw" style="background:${c.sw}"></span><b>${arEsc(c.name)}</b><i>${c.type==='gen'?'GEN':c.cam?'CAM':c.type==='video'?'VIDEO':'GAMBAR'}</i></button>`:'').join('')}
+function arPut(y,ci,c,play){if(!y||ci==null||!c)return;y.cells[ci]=arCell(c);AR.sel={l:y.id,c:ci};arSave();if(play)arTrig(y,ci,1);arRender()}
+window.arOnPush=c=>{if(!AR||!arQ.length)return;const [lid,ci]=arQ.shift(),y=arLay(lid);if(y&&ci<AR.cols.length)arPut(y,ci,c)};
+function arSetFx(o,k,v){if(v===AR_FX0[k])delete o[k];else o[k]=v}
+/* ---- mode switch ---- */
+const rackHome=[$('rack').parentNode,$('rack').nextSibling];
+function setArena(on){if(on&&window.CHM)setMode(false);if(!AR)arLoad();ARM=window.ARM=on;document.body.classList.toggle('arena',on);
+  $('tabAR').setAttribute('aria-selected',on);$('tabVJ').setAttribute('aria-selected',!on&&!window.CHM);
+  if(on)$('arPK').appendChild($('rack'));else rackHome[0].insertBefore($('rack'),rackHome[1]);
+  try{localStorage.setItem('mixmotion-mode',on?'arena':(window.CHM?'church':'vj'))}catch(_){}
+  $('libInfo').textContent=on?'Seret media ke slot Arena, atau pakai tab SUMBER di bawah.':'Arahkan kursor ke media: +A/+B memasukkan ke list deck, P1/P2… langsung ke program. Bisa juga diseret ke deck.';
+  arRender();syncPlay();if(S.res==='auto')setRes();if(mvOn)mvLayout?.()}
+$('tabAR').addEventListener('click',()=>setArena(true));
+/* ---- grid events ---- */
+const arGEl=$('arG');
+arGEl.addEventListener('click',e=>{if(document.body.classList.contains('learn'))return;const t=e.target;
+  if(t.closest('#arStop')){arStopAll();return}if(t.closest('#arAddC2')){arAddCol();return}
+  const col=t.closest('.arCol');if(col){arColumn(+col.dataset.col);return}
+  const b=t.closest('.arC');if(b){const y=arLay(b.dataset.l),ci=+b.dataset.c;AR.sel={l:y.id,c:ci};if(y.cells[ci]){arTrig(y,ci);if(arTab==='src')arTab='clip'}arRender();arSave();return}
+  const la=t.closest('[data-la]');if(la){const y=arLay(la.closest('.arLh').dataset.ly);const a=la.dataset.la;
+    if(a==='side')y.side=(y.side+1)%3;else if(a==='byp')y.byp=y.byp?0:1;else if(a==='solo')y.solo=y.solo?0:1;else if(a==='clr')arTrig(y,null,1);arSave();arRender();return}
+  const lh=t.closest('.arLh');if(lh&&!t.closest('input')){AR.sel={l:lh.dataset.ly,c:AR.sel?.c??0};arTab='layer';arRender()}});
+arGEl.addEventListener('input',e=>{const r=e.target.closest('[data-lo]');if(!r)return;const y=arLay(r.dataset.lo);y.op=+r.value;r.style.setProperty('--p',y.op*100+'%');r.nextElementSibling.textContent=`${AR_BL[y.blend]} · ${Math.round(y.op*100)}%`;arSave()});
+arGEl.addEventListener('dblclick',e=>{const col=e.target.closest('.arCol'),nm=e.target.closest('.arLh .nm');
+  if(col)arRename(col,AR.cols[+col.dataset.col],v=>{AR.cols[+col.dataset.col]=v});
+  else if(nm){const y=arLay(nm.closest('.arLh').dataset.ly);arRename(nm,y.name,v=>{y.name=v})}});
+let arDelArm=null;
+arGEl.addEventListener('contextmenu',e=>{const b=e.target.closest('.arC'),col=e.target.closest('.arCol');
+  if(b){e.preventDefault();const y=arLay(b.dataset.l),ci=+b.dataset.c;if(!y.cells[ci])return;if(y.cur?.ci===ci&&y.cur.cell===y.cells[ci])arTrig(y,null,1);y.cells[ci]=null;arSave();arRender();return}
+  if(col){e.preventDefault();const ci=+col.dataset.col;if(AR.cols.length<2)return;if(arDelArm===ci){arDelCol(ci);arDelArm=null;return}arDelArm=ci;col.classList.add('del');col.title='Klik kanan sekali lagi untuk menghapus kolom';setTimeout(()=>{arDelArm=null;col.classList.remove('del')},2500)}});
+function arRename(el,old,set){const i=document.createElement('input');i.type='text';i.value=old;i.maxLength=24;i.className='arRn';el.replaceChildren(i);i.focus();i.select();
+  const done=ok=>{if(ok&&i.value.trim())set(i.value.trim().slice(0,24));arSave();arRender()};i.addEventListener('keydown',e=>{if(e.key==='Enter')done(1);else if(e.key==='Escape')done(0)});i.addEventListener('blur',()=>done(1),{once:true})}
+function arAddCol(){if(AR.cols.length>=64)return;AR.cols.push('Kolom '+(AR.cols.length+1));AR.layers.forEach(y=>y.cells.push(null));arSave();arRender()}
+function arDelCol(ci){AR.cols.splice(ci,1);for(const y of AR.layers){const c=y.cells.splice(ci,1)[0];if(y.cur?.ci===ci)arTrig(y,null,1);else if(y.cur&&y.cur.ci>ci)y.cur.ci--}
+  if(AR.sel&&AR.sel.c>=AR.cols.length)AR.sel.c=AR.cols.length-1;AR.colLive=-1;arSave();arRender()}
+function arAddLayer(){if(AR.layers.length>=16){toast('Maksimal 16 layer');return}const y=arNewLayer(AR.layers.length+1);AR.layers.push(y);AR.sel={l:y.id,c:AR.sel?.c||0};arSave();arRender()}
+/* drag and drop: library or source tiles onto a slot, slots between slots (Ctrl = copy), files from the computer */
+arGEl.addEventListener('dragstart',e=>{const b=e.target.closest('.arC');if(!b)return;e.dataTransfer.setData('text/x-ar-cell',b.dataset.l+','+b.dataset.c);e.dataTransfer.effectAllowed='copyMove'});
+arGEl.addEventListener('dragover',e=>{const b=e.target.closest('.arC');if(!b)return;const ty=[...e.dataTransfer.types];if(!ty.some(x=>x==='Files'||x==='text/x-mm-clip'||x==='text/x-ar-cell'))return;e.preventDefault();e.stopPropagation();
+  arGEl.querySelectorAll('.arC.drop').forEach(x=>x!==b&&x.classList.remove('drop'));b.classList.add('drop')});
+arGEl.addEventListener('dragleave',e=>{e.target.closest?.('.arC')?.classList.remove('drop')});
+arGEl.addEventListener('drop',e=>{const b=e.target.closest('.arC');if(!b)return;e.preventDefault();e.stopPropagation();b.classList.remove('drop');const y=arLay(b.dataset.l),ci=+b.dataset.c;
+  if(e.dataTransfer.files.length){[...e.dataTransfer.files].forEach((f,i)=>{if(ci+i<AR.cols.length)arQ.push([y.id,ci+i]);addMedia(f,-1)});return}
+  const cv0=e.dataTransfer.getData('text/x-ar-cell');if(cv0){const [lid,c0]=cv0.split(','),y0=arLay(lid),cell=y0?.cells[+c0];if(!cell||(y0===y&&+c0===ci))return;
+    y.cells[ci]={...cell,fx:{...cell.fx}};if(!e.ctrlKey&&!e.altKey){if(y0.cur?.cell===cell)arTrig(y0,null,1);y0.cells[+c0]=null}AR.sel={l:y.id,c:ci};arSave();arRender();return}
+  const li=e.dataTransfer.getData('text/x-mm-clip');if(li!=='')arPut(y,ci,CLIPS[+li])});
+/* header buttons */
+$('arAddL').addEventListener('click',arAddLayer);$('arAddC').addEventListener('click',arAddCol);
+$('arEmpty').addEventListener('click',()=>{AR.empty=AR.empty?0:1;arSave();arRender();toast(AR.empty?'Slot kosong di kolom menghentikan layer':'Slot kosong di kolom membiarkan layer tetap jalan',2500)});
+$('arName').addEventListener('change',e=>{AR.name=e.target.value.trim().slice(0,40)||'Komposisi';arSave()});
+$('arExp').addEventListener('click',()=>{const b=new Blob([JSON.stringify(arJson(),null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(AR.name||'komposisi').replace(/[^\w\- ]+/g,'')+'.mixarena.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('arImpF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.layers)||!Array.isArray(o.cols))throw 0;arStopAll();arFromJson(o);arSave();arRender();
+  const miss=AR.layers.flatMap(y=>y.cells).filter(c=>c&&!arClip(c)).length;toast('Komposisi dimuat: '+AR.name+(miss?` · ${miss} media belum ada di library, impor media dengan nama yang sama`:''),5000)}catch(_){toast('File komposisi tidak valid')}});
+/* properties panel */
+$('arTabs').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(!b)return;arTab=b.dataset.at;try{localStorage.setItem('mixmotion-artab',arTab)}catch(_){}arProps()});
+$('arPB').addEventListener('input',e=>{const t=e.target;
+  const af=t.dataset.af;if(af){const o=t.closest('[data-fx]').dataset.fx==='layer'?arSelY()?.fx:arSelCell().cell?.fx;if(!o)return;arSetFx(o,af,+t.value);t.style.setProperty('--p',(t.value-t.min)/(t.max-t.min)*100+'%');t.nextElementSibling.textContent=(+t.value).toFixed(+t.step>=1?0:2);arSave();return}
+  const cp=t.dataset.cp;if(cp){const c=arSelCell().cell;if(!c)return;c[cp]=+t.value;t.style.setProperty('--p',(t.value-t.min)/(t.max-t.min)*100+'%');t.nextElementSibling.textContent=(+t.value).toFixed(2);arSave();return}
+  if(t.id==='arSQ')arPropSrc()});
+$('arPB').addEventListener('change',e=>{const t=e.target,k=t.dataset.ls;if(k){const y=arSelY();y[k]=+t.value;t.blur();arSave();arRender();return}if(t.id==='arLN'){const y=arSelY();y.name=t.value.trim().slice(0,24)||y.name;arSave();arRender()}});
+$('arPB').addEventListener('dblclick',e=>{const t=e.target.closest('input[type=range]');if(!t)return;const d=t.dataset.af?AR_FX0[t.dataset.af]:t.dataset.cp==='sp'?1:t.dataset.cp==='re'?1:t.dataset.cp?0:null;if(d==null)return;t.value=d;t.dispatchEvent(new Event('input',{bubbles:true}))});
+$('arPB').addEventListener('click',e=>{if(document.body.classList.contains('learn'))return;const t=e.target.closest('button');if(!t)return;const {y,ci,cell}=arSelCell();
+  const ag=t.dataset.ag;if(ag){const o=t.closest('[data-fx]').dataset.fx==='layer'?arSelY()?.fx:cell?.fx;if(!o)return;if(ag==='reset'){for(const k in o)delete o[k]}else arSetFx(o,ag,arFx(o,ag)?0:1);arSave();arProps();return}
+  if(t.id==='arLU'||t.id==='arLD'){const L=AR.layers,i=L.indexOf(arSelY()),j=i+(t.id==='arLU'?1:-1);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];arSave();arRender();return}
+  if(t.id==='arLDel'){if(AR.layers.length<2)return;if(!t.dataset.arm){t.dataset.arm=1;t.textContent='HAPUS?';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='HAPUS'}},2500);return}
+    const yy=arSelY();AR.layers.splice(AR.layers.indexOf(yy),1);delFbo(yy.fc);delFbo(yy.fp);AR.sel={l:AR.layers[0].id,c:AR.sel?.c||0};arSave();arRender();syncPlay();return}
+  if(t.id==='arCPlay'&&cell){arTrig(y,ci,1);return}
+  if(t.id==='arCRs'&&cell){cell.rs=cell.rs===0?1:0;arSave();arProps();return}
+  if(t.id==='arCDel'&&cell){if(y.cur?.cell===cell)arTrig(y,null,1);y.cells[ci]=null;arSave();arRender();return}
+  if(t.id==='arCDup'&&cell){const n=y.cells.indexOf(null,ci+1);if(n<0){toast('Tidak ada slot kosong di kanan');return}y.cells[n]={...cell,fx:{...cell.fx}};AR.sel={l:y.id,c:n};arSave();arRender();return}
+  const lt=t.closest('#arPSL .lt');if(lt){const c=CLIPS[+lt.dataset.i];if(!y){return}arPut(y,ci,c);toast(`${c.name} → ${y.name} · ${AR.cols[ci]}`,1500)}});
+$('arPB').addEventListener('dblclick',e=>{const lt=e.target.closest('#arPSL .lt');if(!lt)return;const {y,ci}=arSelCell();if(y)arPut(y,ci,CLIPS[+lt.dataset.i],1)});
+$('arPB').addEventListener('dragstart',e=>{const lt=e.target.closest('#arPSL .lt');if(!lt)return;e.dataTransfer.setData('text/x-mm-clip',lt.dataset.i);e.dataTransfer.effectAllowed='copy'});
+/* keys in ARENA: 1–9 column, Q–O select layer, , . previous/next column, Backspace stop layer, Shift+Backspace stop all */
+function arKey(e,c,sh){if(!ARM)return false;
+  if(!sh&&/^Digit[1-9]$/.test(c)){const i=+c.slice(5)-1;if(i<AR.cols.length)arColumn(i);return true}
+  if(!sh&&c.startsWith('Key')&&KB.includes(c.slice(3))){const i=KB.indexOf(c.slice(3));if(i<AR.layers.length){AR.sel={l:AR.layers[i].id,c:AR.sel?.c||0};arTab='layer';arRender()}return true}
+  if(c==='Period'||c==='Comma'){const n=Math.max(0,Math.min(AR.cols.length-1,(AR.colLive>=0?AR.colLive:-1)+(c==='Period'?1:-1)));arColumn(n);return true}
+  if(c==='Backspace'||c==='Delete'){e.preventDefault();if(sh)arStopAll();else{const y=arSelY();if(y)arTrig(y,null,1)}return true}
+  return false}
+try{arTab=localStorage.getItem('mixmotion-artab')||'layer'}catch(_){}
+try{if(localStorage.getItem('mixmotion-mode')==='arena')setTimeout(()=>setArena(true),0)}catch(_){}
+
+window.arRefresh=()=>{if(ARM)arRender()};
+$('arCam').addEventListener('click',()=>$('libCam').click());
 /* ---------- Boot ---------- */
 const isPhone=()=>/iPhone|iPod|Android.+Mobile|Windows Phone|Mobi/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
 function start(data){if(isPhone()){$('mob').classList.add('show');$('mobGo').addEventListener('click',()=>{$('mob').classList.remove('show');boot(data)},{once:true});return}boot(data)}
