@@ -6,6 +6,13 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
 
 ## Fitur
 
+- **Mode ARENA (tab VJ | ARENA | GEREJA):** tampilan komposisi ala aplikasi VJ pro. Grid **layer × kolom**: tiap baris adalah layer yang ditumpuk dari bawah ke atas, tiap kolom adalah satu bagian/scene. Klik slot = klip main di layer itu; klik judul kolom (atau tombol 1–9) = semua layer berganti sekaligus. Dibangun di atas mesin yang sama, jadi crossfader, efek master, overlay, teks, DISPLAY, program, multiview dan REC tetap bekerja.
+  - **Layer:** opacity (bisa MIDI), 10 mode blend (Normal, Add, Screen, Multiply, Overlay, Difference, Lighten, Darken, Subtract, Luma key), bypass, solo, stop, sisi crossfader (A|B, A, B), transisi per layer (Cut, Fade, Wipe, Zoom, Dissolve) dengan durasi dalam beat, autopilot (berikutnya / acak tiap N beat), preview live, naik/turun, ganti nama, hapus. Sampai 16 layer dan 64 kolom.
+  - **Efek per layer dan per klip:** zoom, rotasi, putar terus, geser X/Y (untuk picture-in-picture), kaleido, cermin, piksel, RGB split, hue, saturasi, terang, kontras, invert, denyut zoom dan denyut opacity mengikuti beat. Efek klip ditumpuk di atas efek layer.
+  - **Klip:** kecepatan, warna, reaksi audio, video mulai dari awal saat dipicu, duplikat, kosongkan. KUANTISASI membuat klip/kolom berganti tepat di ketukan berikutnya.
+  - **Sumber:** generator, media dan kamera bisa diklik ke slot terpilih atau diseret ke slot mana saja; file dari komputer bisa langsung dijatuhkan ke slot; slot bisa dipindah (Ctrl = salin).
+  - **Komposisi:** tersimpan otomatis di browser, bisa EKSPOR/IMPOR sebagai file `.mixarena.json` (media dicocokkan lewat nama). Tab KOMPOSISI berisi efek master, beat FX, audio, overlay, teks dan scene.
+  - **Pintasan Arena:** 1–9 kolom, Q–O pilih layer, , / . kolom sebelum/berikut, Backspace stop layer (Shift = semua). Semua tombol slot, kolom, layer dan slider efek bisa di-MIDI learn.
 - **Logo dan warna tema:** logo MixMotion (huruf M biru dengan tombol play) dipakai sebagai ikon tab dan di bilah atas. Warna tema mengikuti logo: biru untuk tombol utama, tab dan pilihan aktif; merah tetap dipakai untuk tanda LIVE/ON AIR, REC dan hapus supaya mudah dibedakan.
 
 - Dua deck (A/B) dengan crossfader, 5 mode blend, dan transisi Fade, Wipe, Dissolve dan Iris yang durasinya mengikuti beat (1–16 beat).
