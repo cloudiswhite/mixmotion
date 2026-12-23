@@ -12,6 +12,7 @@ Bagian dari keluarga aplikasi **MixDeck**. Aplikasi MixDeck lain bisa terhubung 
   - **Klip:** kecepatan, warna, reaksi audio, video mulai dari awal saat dipicu, duplikat, kosongkan. KUANTISASI membuat klip/kolom berganti tepat di ketukan berikutnya.
   - **Sumber:** generator, media dan kamera bisa diklik ke slot terpilih atau diseret ke slot mana saja; file dari komputer bisa langsung dijatuhkan ke slot; slot bisa dipindah (Ctrl = salin).
   - **Komposisi:** tersimpan otomatis di browser, bisa EKSPOR/IMPOR sebagai file `.mixarena.json` (media dicocokkan lewat nama). Tab KOMPOSISI berisi efek master, beat FX, audio, overlay, teks dan scene.
+  - **Dari HP:** di remote HP (REMOTE → scan QR) ada tab **ARENA**: grid slot dengan gambar kecil, tombol kolom, ◀ KOLOM / KOLOM ▶, STOP SEMUA, dan per layer sisi crossfader, bypass, solo, stop serta slider opacity. Bila laptop belum di mode Arena, HP bisa membukanya.
   - **Pintasan Arena:** 1–9 kolom, Q–O pilih layer, , / . kolom sebelum/berikut, Backspace stop layer (Shift = semua). Semua tombol slot, kolom, layer dan slider efek bisa di-MIDI learn.
 - **Logo dan warna tema:** logo MixMotion (huruf M biru dengan tombol play) dipakai sebagai ikon tab dan di bilah atas. Warna tema mengikuti logo: biru untuk tombol utama, tab dan pilihan aktif; merah tetap dipakai untuk tanda LIVE/ON AIR, REC dan hapus supaya mudah dibedakan.
 
